@@ -80,7 +80,7 @@ test.describe("Whitelabel branding", () => {
       "src",
       WHITELABEL.appIcon,
     );
-    await expect(page.getByText("elmo", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("CiteStream", { exact: true })).toHaveCount(0);
   });
 
   test("Elmo's version and project links are hidden", async ({ page }) => {

@@ -99,13 +99,14 @@ export const SortByModel: Story = {
 	},
 };
 
-/** Quotes open on praise, with mixed and criticism a tab away. */
+/** Quotes open on praise, with mixed and criticism a click away. */
 export const QuotesBySide: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const tabs = await canvas.findAllByRole("tab");
-		await expect(tabs.map((tab) => tab.textContent)).toEqual(["praise", "mixed", "criticism"]);
-		await expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+		const tabs = await Promise.all(
+			["Praise", "Mixed", "Criticism"].map((name) => canvas.findByRole("button", { name })),
+		);
+		await expect(tabs[0]).toHaveAttribute("aria-pressed", "true");
 		await expect(canvas.getByText(/easiest CRM to get running/)).toBeInTheDocument();
 
 		await userEvent.click(tabs[1]);

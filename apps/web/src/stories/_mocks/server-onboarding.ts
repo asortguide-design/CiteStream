@@ -8,6 +8,12 @@ import type { OnboardingSuggestion } from "@workspace/lib/onboarding";
 let _suggestion: OnboardingSuggestion | null = null;
 let _delayMs = 0;
 let _shouldThrow: string | null = null;
+let _waiting = false;
+
+/** As if no background worker were there to take the job. */
+export function setMockOnboardingWaiting(waiting: boolean) {
+	_waiting = waiting;
+}
 
 export function setMockOnboardingSuggestion(suggestion: OnboardingSuggestion | null) {
 	_suggestion = suggestion;
@@ -33,9 +39,9 @@ export const startAnalyzeBrandFn = async (_args: { data: unknown }) => {
 };
 
 export const getAnalyzeBrandStatusFn = async (_args: { data: unknown }) => {
-	if (_cancelled) return { status: "pending" as const };
+	if (_cancelled) return { status: "pending" as const, waiting: _waiting };
 	if (_shouldThrow) return { status: "failed" as const, error: _shouldThrow };
-	if (Date.now() < _readyAt) return { status: "pending" as const };
+	if (Date.now() < _readyAt) return { status: "pending" as const, waiting: _waiting };
 	if (!_suggestion) {
 		throw new Error("setMockOnboardingSuggestion() not called");
 	}

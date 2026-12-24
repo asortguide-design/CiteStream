@@ -14,6 +14,7 @@ import {
 	setMockOnboardingDelay,
 	setMockOnboardingError,
 	setMockOnboardingSuggestion,
+	setMockOnboardingWaiting,
 } from "./_mocks/server-onboarding";
 import { setMockBrand } from "./_mocks/use-brands";
 
@@ -47,6 +48,9 @@ const MOCK_BRAND = {
 	website: "https://acme.com",
 	prompts: [],
 	competitors: [],
+	trackedTargets: [
+		{ value: "chatgpt", model: "chatgpt", premium: false, tier: "api", intervalHours: 24, replication: 1 },
+	],
 };
 
 function useWizardSetup({
@@ -81,8 +85,8 @@ function AutoAnalyze() {
 	useEffect(() => {
 		const id = window.setTimeout(() => {
 			const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("button"));
-			const analyze = buttons.find((b) => /analyze brand/i.test(b.textContent ?? ""));
-			analyze?.click();
+			const research = buttons.find((b) => /research for me/i.test(b.textContent ?? ""));
+			research?.click();
 		}, 0);
 		return () => window.clearTimeout(id);
 	}, []);
@@ -96,7 +100,7 @@ function AutoAnalyze() {
  */
 export const Setup = () => {
 	setMockOnboardingPlatformState(null);
-	return <BrandOnboarding brandId="mock-brand-id" brandName="Acme" platformState={null} />;
+	return <BrandOnboarding organizationSlug="acme" brandId="mock-brand-id" brandName="Acme" platformState={null} />;
 };
 
 const CLOUD_PLATFORM_STATE = {
@@ -119,7 +123,14 @@ const CLOUD_PLATFORM_STATE = {
 export const SetupPlatformStep: StoryObj = {
 	render: () => {
 		setMockOnboardingPlatformState(CLOUD_PLATFORM_STATE);
-		return <BrandOnboarding brandId="mock-brand-id" brandName="Acme" platformState={CLOUD_PLATFORM_STATE} />;
+		return (
+			<BrandOnboarding
+				organizationSlug="acme"
+				brandId="mock-brand-id"
+				brandName="Acme"
+				platformState={CLOUD_PLATFORM_STATE}
+			/>
+		);
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -133,7 +144,7 @@ export const SetupPlatformStep: StoryObj = {
 		expect(gemini).not.toBeChecked();
 		expect(gemini).toHaveAttribute("aria-disabled", "true");
 		expect(canvas.getByText("4 of 4 selected")).toBeInTheDocument();
-		expect(canvas.getByRole("button", { name: /complete setup/i })).toBeEnabled();
+		expect(canvas.getByRole("button", { name: /continue/i })).toBeEnabled();
 	},
 };
 
@@ -149,7 +160,7 @@ export const SetupSinglePlatformPlan: StoryObj = {
 			defaultSelected: ["chatgpt"],
 		};
 		setMockOnboardingPlatformState(state);
-		return <BrandOnboarding brandId="mock-brand-id" brandName="Acme" platformState={state} />;
+		return <BrandOnboarding organizationSlug="acme" brandId="mock-brand-id" brandName="Acme" platformState={state} />;
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -160,7 +171,7 @@ export const SetupSinglePlatformPlan: StoryObj = {
 		const checkbox = await canvas.findByRole("checkbox", { name: /chatgpt/i });
 		expect(checkbox).toBeChecked();
 		expect(checkbox).toHaveAttribute("aria-disabled", "true");
-		expect(canvas.getByRole("button", { name: /complete setup/i })).toBeEnabled();
+		expect(canvas.getByRole("button", { name: /continue/i })).toBeEnabled();
 	},
 };
 
@@ -193,9 +204,14 @@ export const Review: StoryObj = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByDisplayValue("Acme")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+		await expect(await canvas.findByText("Globex")).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
 		await expect(canvas.getAllByDisplayValue("best widgets").length).toBeGreaterThan(0);
+		await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+		await expect(await canvas.findByText("ChatGPT")).toBeVisible();
 		await expect(
-			canvas.getByRole("button", { name: `Start tracking (${RICH_SUGGESTION.suggestedPrompts.length} new prompts)` }),
+			canvas.getByRole("button", { name: `Start with ${RICH_SUGGESTION.suggestedPrompts.length} Questions` }),
 		).toBeEnabled();
 	},
 };
@@ -214,9 +230,9 @@ export const ReviewRejectsCoveredDomain: StoryObj = {
 		const canvas = within(canvasElement);
 		const documentBody = within(canvasElement.ownerDocument.body);
 
-		await canvas.findByText("Brand details");
-		// Brand name and website are plain inputs, so domains is the first combobox.
-		const [domainsInput] = canvas.getAllByRole("combobox");
+		await canvas.findByRole("heading", { name: "Your Brand" });
+		// Name and website are plain inputs, then other names, then domains.
+		const [, domainsInput] = canvas.getAllByRole("combobox");
 		await userEvent.click(domainsInput);
 
 		const search = await documentBody.findByPlaceholderText("Add domain...");
@@ -249,8 +265,8 @@ export const ReviewPasteSkipsCoveredDomains: StoryObj = {
 		const canvas = within(canvasElement);
 		const documentBody = within(canvasElement.ownerDocument.body);
 
-		await canvas.findByText("Brand details");
-		const [domainsInput] = canvas.getAllByRole("combobox");
+		await canvas.findByRole("heading", { name: "Your Brand" });
+		const [, domainsInput] = canvas.getAllByRole("combobox");
 		await userEvent.click(domainsInput);
 		await userEvent.click(await documentBody.findByPlaceholderText("Add domain..."));
 		await userEvent.paste("blog.acme.com, acme.io, shop.acme.io");
@@ -277,7 +293,7 @@ export const ReviewDropsCoveredSuggestions: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByText("Brand details");
+		await canvas.findByRole("heading", { name: "Your Brand" });
 		await expect(canvas.findByText("acme.co.uk")).resolves.toBeVisible();
 		expect(canvas.queryByText("blog.acme.com")).toBeNull();
 		expect(canvas.queryByText("eu.acme.co.uk")).toBeNull();
@@ -304,8 +320,9 @@ export const AnalyzeError: StoryObj = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(await canvas.findByText("Brand analysis failed. Please try again.")).toBeVisible();
-		await expect(canvas.getByRole("button", { name: /analyze brand/i })).toBeEnabled();
+		await expect(await canvas.findByText(/Brand analysis failed/)).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Try Again" })).toBeEnabled();
+		await expect(canvas.getByRole("button", { name: "Fill In by Hand" })).toBeEnabled();
 	},
 };
 
@@ -317,13 +334,45 @@ export const Cancel: StoryObj = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 
-		await userEvent.click(await canvas.findByRole("button", { name: /analyze brand/i }));
+		await userEvent.click(await canvas.findByRole("button", { name: /research for me/i }));
 
 		await userEvent.click(await canvas.findByRole("button", { name: /^cancel$/i }));
 
 		await waitFor(() => {
-			expect(canvas.getByRole("button", { name: /analyze brand/i })).toBeEnabled();
+			expect(canvas.getByRole("button", { name: /research for me/i })).toBeEnabled();
 		});
 		expect(canvas.queryByRole("button", { name: /^cancel$/i })).toBeNull();
 	},
+};
+
+/** Nothing depends on the research: the same steps work empty. */
+export const ByHand: StoryObj = {
+	render: () => {
+		useWizardSetup({ brand: MOCK_BRAND, suggestion: null });
+		return <PromptWizard onComplete={() => {}} />;
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(await canvas.findByRole("button", { name: "Fill In by Hand" }));
+		const next = () => userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+		await next();
+		await expect(await canvas.findByRole("heading", { name: "Your Competitors" })).toBeVisible();
+		await next();
+		await expect(await canvas.findByRole("heading", { name: "Questions to Ask" })).toBeVisible();
+		await next();
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("Add at least one question to continue.");
+	},
+};
+
+/** No background worker: said plainly, long before the time limit. */
+export const NoWorker = () => {
+	setMockOnboardingWaiting(true);
+	useWizardSetup({ brand: MOCK_BRAND, suggestion: RICH_SUGGESTION, delayMs: 600_000 });
+	useEffect(() => () => setMockOnboardingWaiting(false), []);
+	return (
+		<>
+			<PromptWizard onComplete={() => {}} />
+			<AutoAnalyze />
+		</>
+	);
 };

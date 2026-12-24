@@ -1,8 +1,7 @@
 /**
  * The mode components are rendered directly rather than through the file route,
- * because Route.useSearch() isn't modeled by the router mock. Everything the
- * sales panel shows — engine coverage, the runs-per-day comparison — comes from
- * packages/config, so these stories are also where a plan change shows up first.
+ * because Route.useSearch() isn't modeled by the router mock. Beside
+ * the form is one made-up answer, read the way the product reads real ones.
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { DEFAULT_CHART_COLORS } from "@workspace/config/constants";
@@ -63,7 +62,7 @@ export default {
 	],
 } satisfies Meta;
 
-/** Cloud — Google, password recovery, and the pitch for signing up with us. */
+/** Cloud — Google, password recovery, and the pricing link. */
 export const Cloud: StoryObj = {
 	render: () => <EmailPasswordLogin isCloud canRegister />,
 	play: async ({ canvasElement }) => {

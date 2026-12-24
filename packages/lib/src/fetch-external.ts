@@ -9,7 +9,7 @@ export interface ExternalResponse {
 
 export async function fetchExternal(
 	url: string,
-	options: { headers?: Record<string, string>; signal?: AbortSignal; maxBytes: number },
+	options: { headers?: Record<string, string>; signal?: AbortSignal; maxBytes: number; followRedirect?: boolean },
 ): Promise<ExternalResponse> {
 	const stream = got.stream(url, {
 		agent: { http: globalHttpAgent, https: globalHttpsAgent },
@@ -17,6 +17,7 @@ export async function fetchExternal(
 		signal: options.signal,
 		retry: { limit: 0 },
 		throwHttpErrors: false,
+		followRedirect: options.followRedirect ?? true,
 	});
 	const response: ExternalResponse = { status: 0, headers: {}, body: "" };
 	stream.on("response", ({ statusCode, headers }) => Object.assign(response, { status: statusCode, headers }));

@@ -3,8 +3,9 @@ import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
 import { brandOf, LANDSCAPE_METRICS, type Landscape, type LandscapeMetric } from "@/lib/landscape";
 import { lookbackSchema } from "@/lib/lookback";
+import { type RivalAhead, rivalAhead } from "@/lib/overview-headline";
 import { promptScopeFields, promptScopeOf } from "@/lib/prompt-scope";
-import { getMentionTotals } from "@/lib/rollup-read";
+import { getMentionTotals, getPerPromptDailyCompetitors, getPerPromptRunStats } from "@/lib/rollup-read";
 import { getCompetitiveLandscape } from "@/server/analytics-core";
 import { resolveBrandWindow } from "@/server/brand-window";
 import { resolveFilteredPrompts } from "@/server/prompt-resolution";
@@ -24,6 +25,8 @@ export interface DashboardSummaryResponse {
 	/** Shares are fractions of 1; position is an average place, 1 being named first. */
 	cards: Record<LandscapeMetric, OverviewCard>;
 	landscape: Landscape;
+	/** Over every answer in the period; null when no rival leads the brand on any question. */
+	rivalAhead: RivalAhead | null;
 }
 
 function card(series: OverviewCard["series"]): OverviewCard {
@@ -53,15 +56,15 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
 		const { timezone, fromDateStr, toDateStr } = await resolveBrandWindow(data.brandId, data.lookback, data.timezone);
 		const window = { from: fromDateStr, to: toDateStr, timezone };
 		const filters = { model: data.model, ...promptScopeOf(data) };
-		const prompts = resolveFilteredPrompts(data.brandId, promptScopeOf(data));
-		const [landscape, promptCount, totals] = await Promise.all([
+		const [landscape, prompts] = await Promise.all([
 			getCompetitiveLandscape(data.brandId, window, filters),
-			prompts.then((p) => p.length),
-			prompts.then((p) =>
-				p.length === 0
-					? null
-					: getMentionTotals({ ...window, brandId: data.brandId, promptIds: p.map((x) => x.id), model: data.model }),
-			),
+			resolveFilteredPrompts(data.brandId, promptScopeOf(data)),
+		]);
+		const scope = { ...window, brandId: data.brandId, promptIds: prompts.map((x) => x.id), model: data.model };
+		const [totals, perPrompt, perPromptRivals] = await Promise.all([
+			getMentionTotals(scope),
+			getPerPromptRunStats(scope),
+			getPerPromptDailyCompetitors(scope),
 		]);
 		// Every card is the brand's own line in the landscape, so each matches its row and its page.
 		const brand = brandOf(landscape);
@@ -73,10 +76,11 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
 		) as DashboardSummaryResponse["cards"];
 
 		return {
-			totalPrompts: promptCount,
-			totalRuns: totals?.runs ?? 0,
-			lastUpdatedAt: totals?.last_run_at ?? null,
+			totalPrompts: prompts.length,
+			totalRuns: totals.runs,
+			lastUpdatedAt: totals.last_run_at,
 			cards,
 			landscape,
+			rivalAhead: rivalAhead(perPrompt, perPromptRivals),
 		};
 	});

@@ -10,7 +10,7 @@ import { type BrandTrackingState, brandTrackingState } from "@workspace/lib/bran
 import { cleanAndValidateDomain } from "@workspace/lib/citations/domain-categories";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
-import { type Brand, brands, competitors, prompts } from "@workspace/lib/db/schema";
+import { type Brand, brands, type Competitor, competitors, prompts } from "@workspace/lib/db/schema";
 import {
 	claimBrandSlug,
 	claimNewBrandSlug,
@@ -44,6 +44,8 @@ import { validateWebsiteUrl } from "@/lib/brand-website";
 import type { TrackedTarget } from "@/lib/model-filter";
 import { type LocaleUse, localesInUse } from "@/lib/prompt-scope";
 import { m } from "@/paraglide/messages";
+import { recordActivity } from "@/server/activity";
+import { nameList } from "@/server/name-list";
 
 /**
  * Targets rather than model ids: a model can appear twice, since scraped and
@@ -360,6 +362,7 @@ export const updateBrandFn = createServerFn({ method: "POST" })
 			throw new Error("Failed to update brand");
 		}
 
+		await recordActivity(session, { brandId: data.brandId, kind: "brand.updated", subject: result[0].name });
 		return result[0];
 	});
 
@@ -372,6 +375,17 @@ export const getCompetitors = createServerFn({ method: "GET" })
 			where: eq(competitors.brandId, data.brandId),
 		});
 	});
+
+type CompetitorFields = Pick<Competitor, "name" | "domains" | "aliases">;
+
+/** Names added, removed or edited, since a save replaces every row. */
+function changedCompetitors(before: CompetitorFields[], after: CompetitorFields[]): string[] {
+	const keyOf = ({ name, domains, aliases }: CompetitorFields) => JSON.stringify([name, domains, aliases]);
+	const [old, current] = [before, after].map((rows) => new Set(rows.map(keyOf)));
+	return [...before.filter((row) => !current.has(keyOf(row))), ...after.filter((row) => !old.has(keyOf(row)))].map(
+		(row) => row.name,
+	);
+}
 
 export const updateCompetitors = createServerFn({ method: "POST" })
 	.validator(
@@ -387,7 +401,7 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 		}),
 	)
 	.handler(async ({ data }) => {
-		await requireBrandSession(data.brandId);
+		const session = await requireBrandSession(data.brandId);
 
 		// A bulk replace, so the list submitted is the list the brand ends up with.
 		assertAllowed(decideCompetitorCap(data.competitors.length));
@@ -405,8 +419,8 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 			};
 		});
 
-		return db.transaction(async (tx) => {
-			await tx.delete(competitors).where(eq(competitors.brandId, data.brandId));
+		const { before, after } = await db.transaction(async (tx) => {
+			const before = await tx.delete(competitors).where(eq(competitors.brandId, data.brandId)).returning();
 
 			if (cleanedCompetitors.length > 0) {
 				await tx.insert(competitors).values(
@@ -419,10 +433,20 @@ export const updateCompetitors = createServerFn({ method: "POST" })
 				);
 			}
 
-			return tx.query.competitors.findMany({
+			const after = await tx.query.competitors.findMany({
 				where: eq(competitors.brandId, data.brandId),
 			});
+			return { before, after };
 		});
+		const changed = changedCompetitors(before, after);
+		if (changed.length > 0) {
+			await recordActivity(session, {
+				brandId: data.brandId,
+				kind: "competitors.updated",
+				subject: nameList(changed),
+			});
+		}
+		return after;
 	});
 
 export const addDomainToBrandFn = createServerFn({ method: "POST" })
@@ -503,7 +527,7 @@ export const createCompetitorFromDomainFn = createServerFn({ method: "POST" })
 
 		// Check and insert under one lock: otherwise two requests on a brand's
 		// last competitor slot both pass the check.
-		return await withQuotaLock(org.id, async (tx) => {
+		const created = await withQuotaLock(org.id, async (tx) => {
 			await assertCompetitorCap(data.brandId, 1, tx);
 
 			const [result] = await tx
@@ -517,4 +541,6 @@ export const createCompetitorFromDomainFn = createServerFn({ method: "POST" })
 
 			return result;
 		});
+		await recordActivity(session, { brandId: data.brandId, kind: "competitors.updated", subject: created.name });
+		return created;
 	});

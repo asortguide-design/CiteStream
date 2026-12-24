@@ -37,7 +37,9 @@ import { promptsGainingPremium } from "@/lib/run-config-changes";
 import { responseSortSchema, sentimentFilterSchema } from "@/lib/sentiment";
 import { isRedditDomain, summarizeSubreddits } from "@/lib/subreddits";
 import { getTimezoneLookbackRange, resolveTimezone } from "@/lib/timezone-utils";
+import { recordActivity } from "@/server/activity";
 import { resolveBrandLookbackDays } from "@/server/brand-window";
+import { nameList } from "@/server/name-list";
 import { promptLanguageDetector } from "@/server/prompt-language";
 import { settleVariantParents } from "@/server/prompt-parents";
 import { parentsForInserts, planPromptSave } from "@/server/prompt-save";
@@ -506,7 +508,7 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 		}),
 	)
 	.handler(async ({ data }) => {
-		await requireBrandSession(data.brandId);
+		const session = await requireBrandSession(data.brandId);
 
 		const brand = await db.query.brands.findFirst({
 			where: eq(brands.id, data.brandId),
@@ -599,6 +601,18 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 		// its own, so it is due immediately — but the prompt's next job is a whole
 		// cadence away, and the customer has just paid for the slot.
 		await expeditePromptRuns(promptsGainingPremium(existingById, saved));
+
+		const changed = saved.filter((prompt) => {
+			const before = existingById.get(prompt.id);
+			return !before || before.value !== prompt.value || before.enabled !== prompt.enabled;
+		});
+		if (changed.length > 0) {
+			await recordActivity(session, {
+				brandId: data.brandId,
+				kind: "prompts.updated",
+				subject: nameList(changed.map((prompt) => prompt.value)),
+			});
+		}
 
 		return saved;
 	});

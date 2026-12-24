@@ -4,6 +4,7 @@ import {
 	bigint,
 	boolean,
 	check,
+	date,
 	doublePrecision,
 	index,
 	integer,
@@ -20,7 +21,7 @@ import {
 	uuid,
 } from "drizzle-orm/pg-core";
 import type { RunMentionAssessments } from "../mentions";
-import { organization } from "./schema-auth";
+import { organization, user } from "./schema-auth";
 
 // Re-exported so `import * as schema` sees the auth tables. That file is
 // generated: run `pnpm run generate:auth-schema` to refresh it.
@@ -628,3 +629,343 @@ export const backgroundMigrations = pgTable("background_migrations", {
 }).enableRLS();
 
 export type BackgroundMigration = typeof backgroundMigrations.$inferSelect;
+
+const brandKey = () =>
+	text("brand_id")
+		.notNull()
+		.references(() => brands.id, { onDelete: "cascade" });
+const createdAtColumn = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
+const updatedAtColumn = () =>
+	timestamp("updated_at", { withTimezone: true })
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull();
+
+export const personas = pgTable(
+	"personas",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		name: text("name").notNull(),
+		role: text("role").notNull(),
+		priorities: text("priorities").array().notNull().default([]),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [uniqueIndex("personas_brand_id_name_idx").on(table.brandId, table.name)],
+).enableRLS();
+
+/** A persona's wording of a tracked prompt is a prompt of its own, so it runs and reports like any other. */
+export const personaPrompts = pgTable(
+	"persona_prompts",
+	{
+		personaId: uuid("persona_id")
+			.notNull()
+			.references(() => personas.id, { onDelete: "cascade" }),
+		sourcePromptId: uuid("source_prompt_id")
+			.notNull()
+			.references(() => prompts.id, { onDelete: "cascade" }),
+		promptId: uuid("prompt_id")
+			.notNull()
+			.references(() => prompts.id, { onDelete: "cascade" }),
+	},
+	(table) => [
+		primaryKey({ name: "persona_prompts_pk", columns: [table.personaId, table.sourcePromptId] }),
+		uniqueIndex("persona_prompts_prompt_id_idx").on(table.promptId),
+	],
+).enableRLS();
+
+export const brandActions = pgTable(
+	"brand_actions",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		title: text("title").notNull(),
+		detail: text("detail").notNull().default(""),
+		/** creation | existing-content | outreach | social | technical | accuracy */
+		category: text("category").notNull(),
+		/** manual | opportunity | site-health | fact-check | outreach | change */
+		source: text("source").notNull().default("manual"),
+		/** Identifies the finding an action came from, so adding it twice is a no-op. */
+		sourceKey: text("source_key"),
+		/** todo | doing | done | dismissed */
+		status: text("status").notNull().default("todo"),
+		/** high | medium | low */
+		priority: text("priority").notNull().default("medium"),
+		assigneeId: text("assignee_id").references(() => user.id, { onDelete: "set null" }),
+		dueOn: date("due_on"),
+		promptIds: uuid("prompt_ids").array().notNull().default([]),
+		/** The brand's mention rate on `promptIds` when work started; what the lift is measured from. */
+		baselineVisibility: doublePrecision("baseline_visibility"),
+		baselineRuns: integer("baseline_runs"),
+		startedAt: timestamp("started_at", { withTimezone: true }),
+		completedAt: timestamp("completed_at", { withTimezone: true }),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [
+		index("brand_actions_brand_id_status_idx").on(table.brandId, table.status),
+		uniqueIndex("brand_actions_brand_id_source_key_idx").on(table.brandId, table.sourceKey),
+	],
+).enableRLS();
+
+export const contentDrafts = pgTable(
+	"content_drafts",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		actionId: uuid("action_id").references(() => brandActions.id, { onDelete: "set null" }),
+		title: text("title").notNull(),
+		/** comparison | guide | faq | landing-page | listicle */
+		format: text("format").notNull(),
+		promptIds: uuid("prompt_ids").array().notNull().default([]),
+		brief: jsonb("brief"),
+		/** Markdown. */
+		body: text("body").notNull().default(""),
+		/** draft | review | published */
+		status: text("status").notNull().default("draft"),
+		publishedUrl: text("published_url"),
+		model: text("model"),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [index("content_drafts_brand_id_updated_at_idx").on(table.brandId, table.updatedAt)],
+).enableRLS();
+
+export const outreachTargets = pgTable(
+	"outreach_targets",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		url: text("url").notNull(),
+		domain: text("domain").notNull(),
+		pageTitle: text("page_title"),
+		/** shortlisted | contacted | replied | won | declined */
+		status: text("status").notNull().default("shortlisted"),
+		contactName: text("contact_name"),
+		contactEmail: text("contact_email"),
+		notes: text("notes").notNull().default(""),
+		pitchSubject: text("pitch_subject"),
+		pitchBody: text("pitch_body"),
+		lastContactedAt: timestamp("last_contacted_at", { withTimezone: true }),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [uniqueIndex("outreach_targets_brand_id_url_idx").on(table.brandId, table.url)],
+).enableRLS();
+
+/** Every audit is kept, so a recheck can say what it fixed. */
+export const siteAudits = pgTable(
+	"site_audits",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		url: text("url").notNull(),
+		score: integer("score").notNull(),
+		result: jsonb("result").notNull(),
+		createdAt: createdAtColumn(),
+	},
+	(table) => [index("site_audits_brand_id_created_at_idx").on(table.brandId, table.createdAt)],
+).enableRLS();
+
+/** Google rankings or backlinks for one site, as they stood when checked or imported. Every check is kept. */
+export const searchSnapshots = pgTable(
+	"search_snapshots",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		/** keywords | backlinks */
+		kind: text("kind").notNull(),
+		/** The brand's own site, or a tracked competitor's. */
+		domain: text("domain").notNull(),
+		/** search_console | import | dataforseo */
+		source: text("source").notNull(),
+		country: text("country"),
+		result: jsonb("result").notNull(),
+		createdAt: createdAtColumn(),
+	},
+	(table) => [
+		index("search_snapshots_brand_id_kind_domain_created_at_idx").on(
+			table.brandId,
+			table.kind,
+			table.domain,
+			table.createdAt,
+		),
+	],
+).enableRLS();
+
+/** Which of the two sources a brand shows its rankings and links from. No row means the defaults below. */
+export const searchSettings = pgTable("search_settings", {
+	brandId: text("brand_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	searchConsoleOn: boolean("search_console_on").notNull().default(true),
+	/** Off until someone turns it on, because its checks cost money. */
+	dataforseoOn: boolean("dataforseo_on").notNull().default(false),
+	/** The Search Console property, its reader's address and key; all null until connected. */
+	propertyUrl: text("property_url"),
+	accountEmail: text("account_email"),
+	encryptedCredentials: text("encrypted_credentials"),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
+export const brandFacts = pgTable(
+	"brand_facts",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		topic: text("topic").notNull(),
+		statement: text("statement").notNull(),
+		sourceUrl: text("source_url"),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [index("brand_facts_brand_id_idx").on(table.brandId)],
+).enableRLS();
+
+/** Runs already checked, and the facts they were checked against, so a recheck only pays for what changed. */
+export const factCheckedRuns = pgTable(
+	"fact_checked_runs",
+	{
+		runId: uuid("run_id")
+			.primaryKey()
+			.references(() => promptRuns.id, { onDelete: "cascade" }),
+		brandId: brandKey(),
+		factsStamp: text("facts_stamp").notNull(),
+		checkedAt: timestamp("checked_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [index("fact_checked_runs_brand_id_idx").on(table.brandId)],
+).enableRLS();
+
+export const factFindings = pgTable(
+	"fact_findings",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		runId: uuid("run_id")
+			.notNull()
+			.references(() => promptRuns.id, { onDelete: "cascade" }),
+		factId: uuid("fact_id")
+			.notNull()
+			.references(() => brandFacts.id, { onDelete: "cascade" }),
+		/** Verbatim from the answer. */
+		claim: text("claim").notNull(),
+		explanation: text("explanation").notNull(),
+		/** open | confirmed | dismissed */
+		status: text("status").notNull().default("open"),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [
+		uniqueIndex("fact_findings_run_id_fact_id_idx").on(table.runId, table.factId),
+		index("fact_findings_brand_id_status_idx").on(table.brandId, table.status),
+	],
+).enableRLS();
+
+export const brandValueSettings = pgTable("brand_value_settings", {
+	brandId: text("brand_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	currency: text("currency").notNull().default("USD"),
+	/** Share of people asking a question who act on a named brand; 0 to 1. */
+	clickRate: doublePrecision("click_rate").notNull().default(0.05),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
+export const promptValues = pgTable(
+	"prompt_values",
+	{
+		promptId: uuid("prompt_id")
+			.primaryKey()
+			.references(() => prompts.id, { onDelete: "cascade" }),
+		brandId: brandKey(),
+		monthlySearches: integer("monthly_searches").notNull(),
+		valuePerVisit: doublePrecision("value_per_visit").notNull(),
+		/** manual | estimate */
+		source: text("source").notNull().default("manual"),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [index("prompt_values_brand_id_idx").on(table.brandId)],
+).enableRLS();
+
+/** A frozen copy of the figures, so a link keeps showing what was sent. */
+export const sharedReports = pgTable(
+	"shared_reports",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		token: text("token").notNull().unique(),
+		title: text("title").notNull(),
+		snapshot: jsonb("snapshot").notNull(),
+		createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+		expiresAt: timestamp("expires_at", { withTimezone: true }),
+		revokedAt: timestamp("revoked_at", { withTimezone: true }),
+		views: integer("views").notNull().default(0),
+		createdAt: createdAtColumn(),
+	},
+	(table) => [index("shared_reports_brand_id_created_at_idx").on(table.brandId, table.createdAt)],
+).enableRLS();
+
+export const trafficConnections = pgTable("traffic_connections", {
+	brandId: text("brand_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	propertyId: text("property_id").notNull(),
+	/** The service account's email, shown so its owner can tell which one is connected. */
+	accountEmail: text("account_email").notNull(),
+	encryptedCredentials: text("encrypted_credentials").notNull(),
+	lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+	lastError: text("last_error"),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
+export const trafficDaily = pgTable(
+	"traffic_daily",
+	{
+		brandId: brandKey(),
+		day: date("day").notNull(),
+		/** The assistant that sent the visit, e.g. chatgpt. */
+		assistant: text("assistant").notNull(),
+		landingPage: text("landing_page").notNull().default(""),
+		/** ga4 | csv */
+		origin: text("origin").notNull(),
+		sessions: integer("sessions").notNull(),
+		conversions: doublePrecision("conversions").notNull().default(0),
+		revenue: doublePrecision("revenue").notNull().default(0),
+	},
+	(table) => [
+		primaryKey({
+			name: "traffic_daily_pk",
+			columns: [table.brandId, table.day, table.assistant, table.landingPage, table.origin],
+		}),
+	],
+).enableRLS();
+
+export const activityLog = pgTable(
+	"activity_log",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+		/** Kept beside the id so an entry still reads after the account is gone. */
+		actorName: text("actor_name").notNull(),
+		/** Dotted, e.g. action.created; see `ACTIVITY_KINDS`. */
+		kind: text("kind").notNull(),
+		subject: text("subject").notNull(),
+		createdAt: createdAtColumn(),
+	},
+	(table) => [index("activity_log_brand_id_created_at_idx").on(table.brandId, table.createdAt)],
+).enableRLS();
+
+export type Persona = typeof personas.$inferSelect;
+export type BrandAction = typeof brandActions.$inferSelect;
+export type ContentDraft = typeof contentDrafts.$inferSelect;
+export type OutreachTarget = typeof outreachTargets.$inferSelect;
+export type SiteAudit = typeof siteAudits.$inferSelect;
+export type SearchSnapshot = typeof searchSnapshots.$inferSelect;
+export type BrandFact = typeof brandFacts.$inferSelect;
+export type FactFinding = typeof factFindings.$inferSelect;
+export type SharedReport = typeof sharedReports.$inferSelect;
+export type ActivityEntry = typeof activityLog.$inferSelect;

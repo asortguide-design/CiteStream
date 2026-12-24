@@ -1,6 +1,8 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { PassThrough } from "node:stream";
+import got from "got";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { fetchExternal } from "./fetch-external";
 
 let server: Server;
@@ -33,3 +35,17 @@ it.each(["127.0.0.1", "localhost", "[::1]", "[::ffff:127.0.0.1]", "2130706433", 
 		expect(connections).toBe(0);
 	},
 );
+
+it("hands back a redirect instead of following it when asked", async () => {
+	const stream = vi.spyOn(got, "stream").mockImplementation((() => {
+		const body = new PassThrough();
+		queueMicrotask(() => {
+			body.emit("response", { statusCode: 302, headers: { location: "https://elsewhere.example/" } });
+			body.end("moved");
+		});
+		return body;
+	}) as unknown as typeof got.stream);
+	const response = await fetchExternal("https://shop.example/", { maxBytes: 1024, followRedirect: false });
+	expect(response).toMatchObject({ status: 302, headers: { location: "https://elsewhere.example/" } });
+	expect(stream).toHaveBeenCalledWith("https://shop.example/", expect.objectContaining({ followRedirect: false }));
+});

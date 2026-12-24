@@ -253,6 +253,27 @@
       "when": 1794852715565,
       "tag": "0035_prompt_markets",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798038671204,
+      "tag": "0036_insight_to_action",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798073453686,
+      "tag": "0037_search_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798074400146,
+      "tag": "0038_search_settings",
+      "breakpoints": true
     }
   ]
 }

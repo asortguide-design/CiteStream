@@ -1,5 +1,5 @@
 /** Whitelabel never falls back to these; it must set its own branding. */
-export const DEFAULT_APP_NAME = "Elmo";
+export const DEFAULT_APP_NAME = "CiteStream";
 export const DEFAULT_APP_ICON = "/icons/elmo-icon.svg";
 export const DEFAULT_APP_URL = "http://localhost:3000/";
 
@@ -14,77 +14,77 @@ export const API_DOCS_URL = "https://www.elmohq.com/docs/api";
 /** Public identifier for the support chat, shared by the app and the marketing site. */
 export const CRISP_WEBSITE_ID = "2f79a110-4e29-41a8-b45d-4993df6ff487";
 
-export const ELMO_BRAND_COLOR = "#2563eb"; // blue-600
+export const ELMO_BRAND_COLOR = "#0f3345";
 export const ELMO_BRAND_FONT = "Titan One";
-export const ELMO_THEME_COLOR = "#2563eb";
+export const ELMO_THEME_COLOR = "#0f3345";
 export const ELMO_BACKGROUND_COLOR = "#ffffff";
 
 /**
- * Whitelabel overrides these via VITE_CHART_COLORS. Hue order is load-bearing:
- * charts assign colors by slot, and this order keeps the first four furthest
- * apart under protanopia and deuteranopia.
+ * Whitelabel overrides these via VITE_CHART_COLORS. The first is the brand's own petrol, and hue
+ * order is load-bearing: charts assign colors by slot, and every pair of the first five stays
+ * apart on white under protanopia and deuteranopia.
  */
 export const DEFAULT_CHART_COLORS = [
 	// Base
-	"#2563eb",
-	"#efb118",
-	"#ff8ab7",
-	"#9c6b4e",
-	"#7cb342",
-	"#b07aa1",
-	"#a463f2",
-	"#3ca951",
-	"#9498a0",
-	"#ff725c",
-	"#38b2ac",
+	"#005f8a",
+	"#c2512f",
+	"#d09a1c",
+	"#3fb39a",
+	"#a869b5",
+	"#6d8b2f",
+	"#5b7fc4",
+	"#a5662a",
+	"#4a9ad1",
+	"#c2607f",
+	"#7550a8",
 	// Dark
-	"#0b43bc",
-	"#bb8807",
-	"#fa478c",
-	"#714932",
-	"#58842a",
-	"#934d7f",
-	"#7c1af4",
-	"#247a35",
-	"#5e6d8d",
-	"#f9381a",
-	"#22817c",
+	"#004465",
+	"#9b2c01",
+	"#9b7103",
+	"#0b8671",
+	"#82458e",
+	"#4c6701",
+	"#3a5b9d",
+	"#804600",
+	"#1b72a6",
+	"#993b5c",
+	"#583288",
 	// Light
-	"#6d94e8",
-	"#ebc566",
-	"#f877a9",
-	"#b09382",
-	"#9fc17b",
-	"#c6a9be",
-	"#b282ed",
-	"#6fbe7f",
-	"#a9b3c6",
-	"#f88877",
-	"#6ec4c0",
+	"#629bc0",
+	"#ec8d71",
+	"#ebbf6c",
+	"#80d4bf",
+	"#d09cdb",
+	"#9eb973",
+	"#90afe9",
+	"#d19c6f",
+	"#84c2ef",
+	"#e895ad",
+	"#a98dd7",
 	// Muted
-	"#5178cd",
-	"#d0aa49",
-	"#eb84ac",
-	"#967664",
-	"#839b69",
-	"#af88a4",
-	"#ae87de",
-	"#62936c",
-	"#8e9ab4",
-	"#ea8e80",
-	"#5f9b98",
+	"#4b7590",
+	"#be7762",
+	"#cdac6f",
+	"#7cbaa9",
+	"#ad86b5",
+	"#859965",
+	"#7b93be",
+	"#a98160",
+	"#7aa8ca",
+	"#c08192",
+	"#8470a7",
 	// Deep
-	"#0e3486",
-	"#84620b",
-	"#f9156d",
-	"#493327",
-	"#3e5822",
-	"#6b435f",
-	"#6513c9",
-	"#1e5229",
-	"#49566e",
-	"#db2206",
-	"#1c5451",
+	"#012e45",
+	"#6d1c01",
+	"#6d4e00",
+	"#0a5e4e",
+	"#5c2b67",
+	"#344700",
+	"#233e73",
+	"#592f01",
+	"#004f79",
+	"#6f233e",
+	"#3d1e63",
 ];
 
 /** Here rather than beside the auth server so the deployment policy rules can

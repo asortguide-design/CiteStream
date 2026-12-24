@@ -139,6 +139,7 @@ export const mockDashboardSummary = {
 		position: headline("position"),
 	},
 	landscape: mockLandscape,
+	rivalAhead: { name: "HubSpot", questions: 6 },
 };
 
 export const mockShareOfVoice = {

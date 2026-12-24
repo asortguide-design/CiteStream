@@ -58,7 +58,7 @@ export function fanOutQueries(result: { fan_out_queries?: unknown }): string[] {
 	return nonEmptyStrings(result.fan_out_queries);
 }
 
-function authFetch(url: string | URL | Request, init?: RequestInit): Promise<Response> {
+export function dfsAuthFetch(url: string | URL | Request, init?: RequestInit): Promise<Response> {
 	const username = getCredential("DATAFORSEO_LOGIN");
 	const password = getCredential("DATAFORSEO_PASSWORD");
 	if (!username || !password) {
@@ -72,11 +72,11 @@ function authFetch(url: string | URL | Request, init?: RequestInit): Promise<Res
 }
 
 export function createDfsSerpApi() {
-	return new client.SerpApi("https://api.dataforseo.com", { fetch: authFetch });
+	return new client.SerpApi("https://api.dataforseo.com", { fetch: dfsAuthFetch });
 }
 
 export function createDfsAiApi() {
-	return new client.AiOptimizationApi("https://api.dataforseo.com", { fetch: authFetch });
+	return new client.AiOptimizationApi("https://api.dataforseo.com", { fetch: dfsAuthFetch });
 }
 
 export function assertPromptLength(prompt: string) {
