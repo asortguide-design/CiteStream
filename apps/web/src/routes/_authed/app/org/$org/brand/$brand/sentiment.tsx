@@ -1,20 +1,21 @@
-import { IconArrowDown, IconArrowUp, IconInfoCircle } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { useMemo, useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { CompanyTrendChart } from "@/components/company-trend-chart";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
+import { InfoTitle } from "@/components/info-tip";
+import { EmptyState, LoadFailed, Marked, Section } from "@/components/kit";
 import { ModelGrid } from "@/components/overview/competitive-landscape";
 import { FilterSection, PageHeader } from "@/components/page-header";
 import { InlineMarkdown } from "@/components/response-markdown";
-import { RingChart } from "@/components/ring-chart";
+import { Segmented } from "@/components/segmented";
 import { SentimentBar } from "@/components/sentiment-filter";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrandSentiment } from "@/hooks/use-brand-sentiment";
@@ -23,11 +24,12 @@ import { useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { useCompetitiveLandscape } from "@/hooks/use-share-of-voice";
-import { useCompanyColors } from "@/lib/company-colors";
+import { OTHERS_COLOR, useCompanyColors } from "@/lib/company-colors";
 import { brandOf, chartedCompanies, type Landscape } from "@/lib/landscape";
 import { METRIC_META } from "@/lib/overview-metrics";
 import { pageHead } from "@/lib/route-head";
 import { SENTIMENT_STYLES, SENTIMENTS, sentimentTotal } from "@/lib/sentiment";
+import { formatPercent } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import type { PromptSentiment, SentimentQuote } from "@/server/analytics-core";
@@ -38,71 +40,53 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/sentime
 	component: SentimentPage,
 });
 
-/** Side-by-side cards share a header height, so a title beside a control lines up with one beside none. */
-const ROW_HEADER = "flex min-h-8 flex-row items-center";
-
-function TitleWithInfo({ title, children }: { title: string; children: React.ReactNode }) {
-	return (
-		<CardTitle className="flex items-center gap-1.5">
-			{title}
-			<Tooltip>
-				<TooltipTrigger
-					aria-label={m.about_title({ title })}
-					render={<IconInfoCircle className="size-3.5 cursor-help text-muted-foreground" />}
-				/>
-				<TooltipContent className="max-w-xs text-sm font-normal">{children}</TooltipContent>
-			</Tooltip>
-		</CardTitle>
-	);
-}
-
-/** The top row's two cards; they sit in the page's grid so their columns line up with the row below. */
+/** The score, how the answers behind it split, and how both compare over time. */
 function SentimentOverview({ landscape, colors }: { landscape: Landscape; colors: Map<string, string> }) {
 	const brand = brandOf(landscape);
+	const answers = sentimentTotal(brand.sentiments);
 	return (
-		<>
-			<Card>
-				<CardHeader>
-					<TitleWithInfo title={m.sentiment()}>{m.how_ai_answers_that()}</TitleWithInfo>
-				</CardHeader>
-				<CardContent>
-					<RingChart
-						center={brand.totals.sentiment === null ? "—" : METRIC_META.sentiment.format(brand.totals.sentiment)}
-						slices={SENTIMENTS.map((sentiment) => ({
-							name: SENTIMENT_STYLES[sentiment].label,
-							value: brand.sentiments[sentiment],
-							color: SENTIMENT_STYLES[sentiment].color,
-							emphasis: false,
-						}))}
-					/>
-				</CardContent>
-			</Card>
-			<Card>
-				<CardHeader>
-					<TitleWithInfo title={m.sentiment_trends()}>{m.your_sentiment_score_each()}</TitleWithInfo>
-				</CardHeader>
-				<CardContent>
-					<CompanyTrendChart
-						dates={landscape.dates}
-						companies={chartedCompanies(landscape, "sentiment").map((c) => ({
-							name: c.name,
-							isBrand: c.isBrand,
-							color: colors.get(c.name) ?? "#94a3b8",
-							values: c.series.sentiment,
-						}))}
-						format={METRIC_META.sentiment.format}
-						height={220}
-					/>
-				</CardContent>
-			</Card>
-		</>
+		<div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+			<Section title={<InfoTitle title={m.sentiment()}>{m.how_ai_answers_that()}</InfoTitle>}>
+				<p className="text-4xl font-semibold tracking-tight">
+					<Marked>
+						{brand.totals.sentiment === null ? "—" : METRIC_META.sentiment.format(brand.totals.sentiment)}
+					</Marked>
+					<span className="ml-2 text-sm font-normal tracking-normal text-muted-foreground">{m.out_of_100()}</span>
+				</p>
+				<SentimentBar counts={brand.sentiments} className="mt-5" />
+				<ul className="mt-3 divide-y text-sm">
+					{SENTIMENTS.map((sentiment) => (
+						<li key={sentiment} className="flex items-center gap-2 py-1.5">
+							<span className="size-2.5 rounded-full" style={{ background: SENTIMENT_STYLES[sentiment].color }} />
+							{SENTIMENT_STYLES[sentiment].label}
+							<span className="ml-auto text-muted-foreground tabular-nums">
+								{answers > 0 ? formatPercent(brand.sentiments[sentiment], answers) : "—"}
+							</span>
+						</li>
+					))}
+				</ul>
+			</Section>
+			<Section title={<InfoTitle title={m.sentiment_trends()}>{m.your_sentiment_score_each()}</InfoTitle>}>
+				<CompanyTrendChart
+					dates={landscape.dates}
+					companies={chartedCompanies(landscape, "sentiment").map((c) => ({
+						name: c.name,
+						isBrand: c.isBrand,
+						color: colors.get(c.name) ?? OTHERS_COLOR,
+						values: c.series.sentiment,
+					}))}
+					format={METRIC_META.sentiment.format}
+					height={240}
+				/>
+			</Section>
+		</div>
 	);
 }
 
 const QUOTE_SIDES = {
-	praise: m.no_positive_answers_in,
-	mixed: m.no_mixed_answers_in,
-	criticism: m.no_negative_answers_in,
+	praise: { label: m.praise, none: m.no_positive_answers_in },
+	mixed: { label: m.mixed, none: m.no_mixed_answers_in },
+	criticism: { label: m.criticism, none: m.no_negative_answers_in },
 } as const;
 
 type QuoteSide = keyof typeof QUOTE_SIDES;
@@ -111,51 +95,40 @@ function Quotes({ quotesBySide }: { quotesBySide: Record<QuoteSide, SentimentQuo
 	const [side, setSide] = useState<QuoteSide>("praise");
 	const quotes = quotesBySide[side];
 	return (
-		<Card>
-			<CardHeader className={`${ROW_HEADER} flex-wrap justify-between gap-4`}>
-				<TitleWithInfo title={m.what_ai_says_about()}>{m.the_passages_from_this()}</TitleWithInfo>
-				<div role="tablist" aria-label={m.sentiment()} className="inline-flex rounded-lg bg-muted p-0.5 text-sm">
-					{(Object.keys(QUOTE_SIDES) as QuoteSide[]).map((value) => (
-						<button
-							key={value}
-							type="button"
-							role="tab"
-							aria-selected={side === value}
-							onClick={() => setSide(value)}
-							className={cn(
-								"rounded-md px-3 py-1 capitalize transition-colors",
-								side === value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-							)}
-						>
-							{value}
-						</button>
+		<Section
+			title={<InfoTitle title={m.what_ai_says_about()}>{m.the_passages_from_this()}</InfoTitle>}
+			actions={
+				<Segmented
+					label={m.sentiment()}
+					value={side}
+					onChange={setSide}
+					segments={(Object.keys(QUOTE_SIDES) as QuoteSide[]).map((value) => ({
+						value,
+						label: QUOTE_SIDES[value].label(),
+					}))}
+				/>
+			}
+			flush
+		>
+			{quotes.length === 0 ? (
+				<p className="px-4 pb-4 text-sm text-muted-foreground">{QUOTE_SIDES[side].none()}</p>
+			) : (
+				<div className="divide-y border-t">
+					{quotes.map((quote) => (
+						<QuoteRow key={quote.runId} quote={quote} />
 					))}
 				</div>
-			</CardHeader>
-			<CardContent>
-				{quotes.length === 0 ? (
-					<p className="py-8 text-center text-sm text-muted-foreground">{QUOTE_SIDES[side]()}</p>
-				) : (
-					<div className="divide-y">
-						{quotes.map((quote) => (
-							<QuoteRow key={quote.runId} quote={quote} />
-						))}
-					</div>
-				)}
-			</CardContent>
-		</Card>
+			)}
+		</Section>
 	);
 }
 
 function QuoteRow({ quote }: { quote: SentimentQuote }) {
 	const { label, iconId } = getModelMeta(quote.model);
 	return (
-		<figure className="flex gap-3 py-3 first:pt-0 last:pb-0">
-			<span
-				className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border bg-muted/40"
-				title={label}
-			>
-				<ModelIcon iconId={iconId} className="size-3.5" />
+		<figure className="flex gap-3 px-4 py-3">
+			<span className="mt-0.5 shrink-0" title={label}>
+				<ModelIcon iconId={iconId} className="size-4.5" />
 			</span>
 			<div className="min-w-0 space-y-1">
 				<blockquote className="line-clamp-3 text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_strong]:font-semibold">
@@ -212,7 +185,7 @@ function SortableHead({
 	const Arrow = sort.desc ? IconArrowDown : IconArrowUp;
 	return (
 		<TableHead
-			className={cn("text-right", className)}
+			className={cn("text-right last:pr-4", className)}
 			aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}
 		>
 			<button
@@ -261,18 +234,15 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 		);
 	}, [prompts, sort]);
 	return (
-		<Card>
-			<CardHeader>
-				<TitleWithInfo title={m.sentiment_by_prompt()}>{m.every_answer_in_period()}</TitleWithInfo>
-			</CardHeader>
-			<CardContent>
-				{prompts.length === 0 ? (
-					<p className="py-8 text-center text-sm text-muted-foreground">{m.no_prompt_mentions_you()}</p>
-				) : (
+		<Section title={<InfoTitle title={m.sentiment_by_prompt()}>{m.every_answer_in_period()}</InfoTitle>} flush>
+			{prompts.length === 0 ? (
+				<p className="px-4 pb-4 text-sm text-muted-foreground">{m.no_prompt_mentions_you()}</p>
+			) : (
+				<div className="border-t">
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead className="w-[40%]">{m.prompt()}</TableHead>
+								<TableHead className="w-[40%] pl-4">{m.prompt()}</TableHead>
 								<TableHead className="w-[24%] max-sm:min-w-16">{m.sentiment()}</TableHead>
 								<SortableHead
 									className="max-sm:hidden"
@@ -301,7 +271,7 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 						<TableBody>
 							{rows.map((p) => (
 								<TableRow key={p.promptId}>
-									<TableCell className="whitespace-normal">
+									<TableCell className="pl-4 whitespace-normal">
 										<BrandPromptLink
 											promptId={p.promptId}
 											search={{ tab: "responses" }}
@@ -323,16 +293,16 @@ function PromptTable({ prompts }: { prompts: PromptSentiment[] }) {
 									<TableCell className="text-right tabular-nums max-sm:hidden">
 										<SentimentAnswersLink prompt={p} sentiment="positive" />
 									</TableCell>
-									<TableCell className="text-right tabular-nums max-sm:hidden">
+									<TableCell className="pr-4 text-right tabular-nums max-sm:hidden">
 										<SentimentAnswersLink prompt={p} sentiment="negative" />
 									</TableCell>
 								</TableRow>
 							))}
 						</TableBody>
 					</Table>
-				)}
-			</CardContent>
-		</Card>
+				</div>
+			)}
+		</Section>
 	);
 }
 
@@ -343,8 +313,12 @@ function SentimentPage() {
 	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const filters = { lookback, model: modelParam, tags, countries, languages };
-	const { data, isLoading, error } = useBrandSentiment(brandId, filters);
-	const { data: landscape, error: landscapeError } = useCompetitiveLandscape(brandId, filters);
+	const { data, isLoading, error, refetch } = useBrandSentiment(brandId, filters);
+	const {
+		data: landscape,
+		error: landscapeError,
+		refetch: refetchLandscape,
+	} = useCompetitiveLandscape(brandId, filters);
 	const colors = useCompanyColors(landscape);
 
 	const infoContent = (
@@ -358,36 +332,33 @@ function SentimentPage() {
 	let content: React.ReactNode;
 	if ((error && !data) || (landscapeError && !landscape)) {
 		content = (
-			<Card>
-				<CardContent className="py-8 text-center text-muted-foreground">{m.couldnt_load_sentiment_right()}</CardContent>
-			</Card>
+			<LoadFailed
+				onRetry={() => {
+					void refetch();
+					void refetchLandscape();
+				}}
+			/>
 		);
 	} else if ((isLoading && !data) || !landscape) {
 		content = <Skeleton className="h-[320px] w-full" />;
 	} else if (!data || brandOf(landscape).totals.sentiment === null) {
-		content = (
-			<Card>
-				<CardContent className="py-8 text-center text-muted-foreground">{m.no_answers_mention_you()}</CardContent>
-			</Card>
-		);
+		content = <EmptyState title={m.no_data_yet()}>{m.no_answers_mention_you()}</EmptyState>;
 	} else {
 		content = (
 			<TooltipProvider delay={150}>
-				<div className="flex flex-col gap-6">
-					<div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-[auto_minmax(0,1fr)]">
-						<SentimentOverview landscape={landscape} colors={colors} />
-						<Card>
-							<CardHeader className={ROW_HEADER}>
-								<TitleWithInfo title={m.sentiment_by_model()}>{m.each_companys_sentiment_score()}</TitleWithInfo>
-							</CardHeader>
-							{/* A long field of competitors scrolls in place rather than stretching the page. */}
-							<CardContent className="max-h-[560px] overflow-auto">
-								<ModelGrid landscape={landscape} metric="sentiment" />
-							</CardContent>
-						</Card>
-						<Quotes quotesBySide={data} />
-					</div>
+				<div className="space-y-5">
+					<SentimentOverview landscape={landscape} colors={colors} />
+					<Quotes quotesBySide={data} />
 					<PromptTable prompts={data.prompts} />
+					<Section
+						title={<InfoTitle title={m.sentiment_by_model()}>{m.each_companys_sentiment_score()}</InfoTitle>}
+						flush
+					>
+						{/* A long field of competitors scrolls in place rather than stretching the page. */}
+						<div className="max-h-[560px] overflow-auto border-t">
+							<ModelGrid landscape={landscape} metric="sentiment" />
+						</div>
+					</Section>
 				</div>
 			</TooltipProvider>
 		);

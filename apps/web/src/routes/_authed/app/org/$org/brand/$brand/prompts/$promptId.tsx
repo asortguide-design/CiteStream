@@ -1,23 +1,21 @@
-import { IconInfoCircle } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { Market } from "@workspace/config/markets";
 import { Badge } from "@workspace/ui/components/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type CitationData, CitationsDisplay } from "@/components/citations-display";
 import {
-	InfoTip,
 	QueryWordsSection,
 	UnknownQueriesNote,
 	type VariationModelCount,
 	VariationsList,
 } from "@/components/fanout-sections";
+import { InfoTitle } from "@/components/info-tip";
+import { EmptyState, LoadFailed, Pill, Section } from "@/components/kit";
 import { ListPagination } from "@/components/list-pagination";
 import { LookbackSelector, useLookbackPeriod } from "@/components/lookback-selector";
+import { PageHeader } from "@/components/page-header";
 import { ProgressBarChart } from "@/components/progress-bar-chart";
 import { type PromptVariant, PromptVariantsMenu } from "@/components/prompt-variants";
 import { ResponseCard, ResponseCardSkeletons } from "@/components/response-card";
@@ -31,6 +29,7 @@ import { usePromptRunsOnly } from "@/hooks/use-prompt-runs-only";
 import { usePromptStats } from "@/hooks/use-prompt-stats";
 import { useQueryFanout } from "@/hooks/use-query-fanout";
 import { useBrandParams } from "@/hooks/use-route-params";
+import { useRunSources } from "@/hooks/use-run-sources";
 import { type SentimentSearch, useSentimentSearch, validateSentimentSearch } from "@/hooks/use-sentiment-search";
 import { useSiteIcons } from "@/hooks/use-site-icons";
 import { promptKeywords } from "@/lib/fanout-analysis";
@@ -112,19 +111,36 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/prompts
 function usePromptMetadata(brandId: string, promptId: string) {
 	const [promptMeta, setPromptMeta] = useState<PromptMetadata | null>(null);
 	const [isMetaLoading, setIsMetaLoading] = useState(true);
+	const [metaFailed, setMetaFailed] = useState(false);
 
-	useEffect(() => {
+	const loadMeta = useCallback(() => {
 		if (!brandId || !promptId) return;
 		setIsMetaLoading(true);
+		setMetaFailed(false);
 		getPromptMetadataFn({ data: { brandId, promptId } })
 			.then((data) => {
 				if (data) setPromptMeta(data);
 			})
-			.catch(console.error)
+			.catch(() => setMetaFailed(true))
 			.finally(() => setIsMetaLoading(false));
 	}, [brandId, promptId]);
 
-	return { promptMeta, isMetaLoading };
+	useEffect(loadMeta, [loadMeta]);
+
+	return { promptMeta, isMetaLoading, metaFailed, loadMeta };
+}
+
+/** The reload of each request that failed. */
+const retriesFor = (requests: [failed: unknown, retry: () => unknown][]) =>
+	requests.filter(([failed]) => failed).map(([, retry]) => retry);
+
+/** Stands in for the page when the prompt or its figures cannot be shown. */
+function PromptUnavailable({ title, onRetry }: { title: string; onRetry?: () => void }) {
+	return (
+		<PageHeader title={title || m.prompt_details()} subtitle="" actions={onRetry && <LookbackSelector />}>
+			{onRetry ? <LoadFailed onRetry={onRetry} /> : <EmptyState title={m.no_prompt_data_found()} />}
+		</PageHeader>
+	);
 }
 
 function PromptHeader({
@@ -154,7 +170,7 @@ function PromptHeader({
 					{isMetaLoading ? (
 						<Skeleton className="h-8 w-[28rem] max-w-full" />
 					) : (
-						<h1 className="text-2xl font-semibold tracking-tight leading-tight break-words">{title}</h1>
+						<h1 className="text-2xl leading-tight font-bold tracking-tight break-words">{title}</h1>
 					)}
 				</div>
 				<div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -176,39 +192,26 @@ function PromptHeader({
 				</div>
 			) : (
 				<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-					{promptMeta?.enabled ? (
-						<span className="inline-flex items-center gap-1.5 text-green-700">
-							<span className="relative flex h-2 w-2">
-								<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-								<span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
-							</span>
-							{m.active()}
-						</span>
-					) : (
-						<span className="text-muted-foreground">{m.disabled()}</span>
-					)}
+					<Pill tone={promptMeta?.enabled ? "positive" : "neutral"}>
+						{promptMeta?.enabled ? m.active() : m.disabled()}
+					</Pill>
 
 					{promptMeta?.nextRunAt && (
-						<>
-							<span className="text-border">|</span>
-							<span className="text-muted-foreground">
-								<RichMessage
-									message={m.next_run_date}
-									inputs={{
-										date: new Date(promptMeta.nextRunAt).toLocaleString(getLocale(), {
-											month: "short",
-											day: "numeric",
-											hour: "numeric",
-											minute: "2-digit",
-										}),
-									}}
-									tags={{ date: (children) => <span className="text-foreground tabular-nums">{children}</span> }}
-								/>
-							</span>
-						</>
+						<span className="text-muted-foreground">
+							<RichMessage
+								message={m.next_run_date}
+								inputs={{
+									date: new Date(promptMeta.nextRunAt).toLocaleString(getLocale(), {
+										month: "short",
+										day: "numeric",
+										hour: "numeric",
+										minute: "2-digit",
+									}),
+								}}
+								tags={{ date: (children) => <span className="text-foreground tabular-nums">{children}</span> }}
+							/>
+						</span>
 					)}
-
-					{hasTags && <span className="text-border">|</span>}
 
 					{hasTags && (
 						<div className="flex items-center gap-1.5">
@@ -225,8 +228,6 @@ function PromptHeader({
 							))}
 						</div>
 					)}
-
-					<span className="text-border">|</span>
 
 					<Link
 						to="/app/org/$org/brand/$brand/settings/prompts"
@@ -293,7 +294,7 @@ function PromptHistoryPage() {
 	const [visitedTabs, setVisitedTabs] = useState<Set<PromptDetailTab>>(() => new Set([activeTab]));
 	const [currentPage, setCurrentPage] = useState(1);
 	const sentimentSearch = useSentimentSearch(() => setCurrentPage(1));
-	const { promptMeta, isMetaLoading } = usePromptMetadata(brandId, promptId);
+	const { promptMeta, isMetaLoading, metaFailed, loadMeta } = usePromptMetadata(brandId, promptId);
 
 	const { data: brand } = useBrand(brandId);
 	const { domainFor } = useSiteIcons(brandId);
@@ -309,6 +310,7 @@ function PromptHistoryPage() {
 		data: promptStats,
 		isLoading: isStatsLoading,
 		error: statsError,
+		refetch: refetchStats,
 	} = usePromptStats(shouldFetchStats ? promptId : "", { lookback, variants: variantsFilter });
 	const aggregations = promptStats?.aggregations;
 
@@ -317,6 +319,7 @@ function PromptHistoryPage() {
 		data: runsData,
 		isLoading: isRunsLoading,
 		error: runsError,
+		refetch: refetchRuns,
 	} = usePromptRunsOnly(shouldFetchRuns ? promptId : "", {
 		page: currentPage,
 		limit: RUNS_PER_PAGE,
@@ -343,43 +346,28 @@ function PromptHistoryPage() {
 		setCurrentPage(1);
 	}, []);
 
-	const handlePageChange = (newPage: number) => {
-		if (newPage >= 1 && newPage <= totalPages) {
-			setCurrentPage(newPage);
-		}
-	};
+	const handlePageChange = (newPage: number) => setCurrentPage(Math.min(Math.max(newPage, 1), totalPages));
 
-	const mentionStats = aggregations?.mentionStats || [];
-	const citationStats = aggregations?.citationStats;
+	const { mentionStats = [], citationStats, totalRuns } = aggregations ?? {};
 
-	if (statsError || runsError) {
+	const retries = retriesFor([
+		[metaFailed, loadMeta],
+		[statsError, refetchStats],
+		[runsError, refetchRuns],
+	]);
+	if (retries.length > 0) {
 		return (
-			<div className="space-y-6">
-				<div className="flex justify-between items-start">
-					<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
-					<LookbackSelector onLookbackChange={handleLookbackChange} />
-				</div>
-				<Card>
-					<CardContent className="pt-6">
-						<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_prompt()}</div>
-					</CardContent>
-				</Card>
-			</div>
+			<PromptUnavailable
+				title={title}
+				onRetry={() => {
+					for (const retry of retries) void retry();
+				}}
+			/>
 		);
 	}
 
-	if (!isMetaLoading && !promptMeta) {
-		return (
-			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">{m.prompt_details()}</h1>
-				<Card>
-					<CardContent className="pt-6">
-						<div className="text-muted-foreground">{m.no_prompt_data_found()}</div>
-					</CardContent>
-				</Card>
-			</div>
-		);
-	}
+	if (!isMetaLoading && !promptMeta) return <PromptUnavailable title={title} />;
+	const brandName = brand?.name;
 
 	return (
 		<div className="space-y-0">
@@ -392,39 +380,15 @@ function PromptHistoryPage() {
 				onLookbackChange={handleLookbackChange}
 			/>
 
-			<div className="border-b border-border">
-				<div className="flex items-end justify-between">
-					<nav className="-mb-px flex gap-6" aria-label={m.tabs()}>
-						{TABS.map(({ key, label }) => (
-							<button
-								key={key}
-								type="button"
-								onClick={() => handleTabChange(key)}
-								className={`cursor-pointer whitespace-nowrap pb-3 text-sm font-medium transition-colors border-b-2 ${
-									activeTab === key
-										? "border-foreground text-foreground"
-										: "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
-								}`}
-							>
-								{label}
-							</button>
-						))}
-					</nav>
-					{aggregations?.totalRuns != null && (
-						<span className="pb-3 text-xs text-muted-foreground tabular-nums">
-							{m.total_runs_in_period({ totalRuns: aggregations.totalRuns.toLocaleString(getLocale()) })}
-						</span>
-					)}
-				</div>
-			</div>
+			<PromptTabs activeTab={activeTab} onChange={handleTabChange} totalRuns={totalRuns} />
 
 			<div className="pt-6 space-y-6">
 				{activeTab === "mentions" && (
 					<MentionsTab
 						isLoading={isStatsLoading}
 						mentionStats={mentionStats}
-						totalRuns={aggregations?.totalRuns || 0}
-						brandName={brand?.name}
+						totalRuns={totalRuns ?? 0}
+						brandName={brandName}
 						domainFor={domainFor}
 					/>
 				)}
@@ -441,7 +405,7 @@ function PromptHistoryPage() {
 						isLoading={isStatsLoading}
 						citationStats={citationStats}
 						brandId={brandId}
-						brandName={brand?.name}
+						brandName={brandName}
 					/>
 				)}
 
@@ -454,7 +418,7 @@ function PromptHistoryPage() {
 						isLoading={isRunsLoading}
 						currentPage={currentPage}
 						onPageChange={handlePageChange}
-						brandName={brand?.name}
+						brandName={brandName}
 						domainFor={domainFor}
 						promptOf={promptOf}
 					/>
@@ -464,20 +428,52 @@ function PromptHistoryPage() {
 	);
 }
 
+function PromptTabs({
+	activeTab,
+	onChange,
+	totalRuns,
+}: {
+	activeTab: PromptDetailTab;
+	onChange: (tab: PromptDetailTab) => void;
+	totalRuns: number | undefined;
+}) {
+	return (
+		<div className="border-b border-border">
+			<div className="flex items-end justify-between">
+				<nav className="-mb-px flex gap-6 overflow-x-auto" aria-label={m.tabs()}>
+					{TABS.map(({ key, label }) => (
+						<button
+							key={key}
+							type="button"
+							aria-current={activeTab === key ? "page" : undefined}
+							onClick={() => onChange(key)}
+							className={`cursor-pointer whitespace-nowrap pb-3 text-sm font-medium transition-colors border-b-2 ${
+								activeTab === key
+									? "border-primary text-foreground"
+									: "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+							}`}
+						>
+							{label}
+						</button>
+					))}
+				</nav>
+				{totalRuns != null && (
+					<span className="pb-3 text-sm whitespace-nowrap text-muted-foreground max-sm:hidden">
+						{m.total_runs_in_period({ totalRuns: totalRuns.toLocaleString(getLocale()) })}
+					</span>
+				)}
+			</div>
+		</div>
+	);
+}
+
 function TabLoadingSkeleton({ lines = 3 }: { lines?: number }) {
 	return (
-		<Card>
-			<CardHeader>
-				<Skeleton className="h-5 w-32 mb-2" />
-				<Skeleton className="h-4 w-80" />
-			</CardHeader>
-			<Separator />
-			<CardContent className="space-y-4 pt-6">
-				{skeletonRows(lines).map((row) => (
-					<Skeleton key={row} className="h-8 w-full" />
-				))}
-			</CardContent>
-		</Card>
+		<div className="space-y-4 rounded-lg border p-4">
+			{skeletonRows(lines).map((row) => (
+				<Skeleton key={row} className="h-8 w-full" />
+			))}
+		</div>
 	);
 }
 
@@ -499,7 +495,7 @@ function MentionsTab({
 	if (isLoading) return <TabLoadingSkeleton lines={5} />;
 
 	if (mentionStats.length === 0) {
-		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_mention_data_available()}</div>;
+		return <EmptyState title={m.no_mention_data_available()} />;
 	}
 
 	const brandMentionPct = Math.round(
@@ -507,59 +503,46 @@ function MentionsTab({
 	);
 
 	return (
-		<Card className="gap-4">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-1.5 text-base">
-					{m.mentions()}
-					<Tooltip>
-						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">
-							<p>
-								<RichMessage
-									message={m.only_competitors_from_your}
-									tags={{
-										link: (children) => (
-											<Link
-												to="/app/org/$org/brand/$brand/settings/competitors"
-												params={brandParams}
-												className="underline"
-											>
-												{children}
-											</Link>
-										),
-									}}
-								/>
-							</p>
-							<p className="mt-2">{m.if_competitor_isnt_showing()}</p>
-						</TooltipContent>
-					</Tooltip>
-				</CardTitle>
-				<CardDescription>
-					<RichMessage
-						message={m.brand_name_was_mentioned_in}
-						inputs={{
-							brandName: brandName ?? "",
-							percent: brandMentionPct,
-							totalRuns: totalRuns.toLocaleString(getLocale()),
-						}}
-						tags={{ percent: (children) => <strong>{children}</strong> }}
-					/>
-				</CardDescription>
-			</CardHeader>
-			<Separator />
-			<CardContent>
-				<ProgressBarChart
-					items={mentionStats.map((stat) => ({
-						label: stat.name,
-						count: stat.count,
-						icon: <SiteIcon domain={domainFor(stat.name)} size="md" />,
-					}))}
-					defaultColor="#3b82f6"
-					customTotal={totalRuns || 1}
-					highlightLabel={brandName}
+		<Section
+			title={
+				<InfoTitle title={m.mentions()}>
+					<p>
+						<RichMessage
+							message={m.only_competitors_from_your}
+							tags={{
+								link: (children) => (
+									<Link to="/app/org/$org/brand/$brand/settings/competitors" params={brandParams} className="underline">
+										{children}
+									</Link>
+								),
+							}}
+						/>
+					</p>
+					<p className="mt-2">{m.if_competitor_isnt_showing()}</p>
+				</InfoTitle>
+			}
+			description={
+				<RichMessage
+					message={m.brand_name_was_mentioned_in}
+					inputs={{
+						brandName: brandName ?? "",
+						percent: brandMentionPct,
+						totalRuns: totalRuns.toLocaleString(getLocale()),
+					}}
+					tags={{ percent: (children) => <strong>{children}</strong> }}
 				/>
-			</CardContent>
-		</Card>
+			}
+		>
+			<ProgressBarChart
+				items={mentionStats.map((stat) => ({
+					label: stat.name,
+					count: stat.count,
+					icon: <SiteIcon domain={domainFor(stat.name)} size="md" />,
+				}))}
+				customTotal={totalRuns || 1}
+				highlightLabel={brandName}
+			/>
+		</Section>
 	);
 }
 
@@ -577,7 +560,7 @@ function WebQueriesTab({
 	// Same pipeline as the Query Fan-Out page, scoped to these prompts — echo and
 	// "unavailable" sentinels filtered, and (unlike the brand-wide page) every
 	// variation returned.
-	const { data, isLoading, error } = useQueryFanout(brandId, { lookback, promptIds });
+	const { data, isLoading, error, refetch } = useQueryFanout(brandId, { lookback, promptIds });
 
 	// query → per-model counts, for the inline "2× ChatGPT" breakdown. byModel
 	// lists are uncapped in single-prompt mode, so every variation resolves.
@@ -596,10 +579,10 @@ function WebQueriesTab({
 
 	if (isLoading && !data) return <TabLoadingSkeleton lines={6} />;
 	if (error && !data) {
-		return <div className="py-12 text-center text-muted-foreground text-sm">{m.couldnt_load_web_queries()}</div>;
+		return <LoadFailed onRetry={() => refetch()} />;
 	}
 	if (!data || data.totalQueries === 0) {
-		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_web_query_data()}</div>;
+		return <EmptyState title={m.no_web_query_data()} />;
 	}
 
 	return (
@@ -609,29 +592,20 @@ function WebQueriesTab({
 				<TabsTrigger value="words">{m.query_words()}</TabsTrigger>
 			</TabsList>
 			<TabsContent value="fanout">
-				<Card>
-					<CardHeader>
-						<CardTitle className="flex items-center gap-1.5 text-base">
-							{m.prompt_fan_out()}
-							<InfoTip>{m.every_distinct_search_engines()}</InfoTip>
-						</CardTitle>
-						<CardDescription>
-							{m.distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
-						</CardDescription>
-					</CardHeader>
-					<Separator />
-					<CardContent>
-						<div className="mb-3 space-y-1 empty:hidden">
-							<UnknownQueriesNote byModel={data.byModel} />
-						</div>
-						<VariationsList
-							variations={data.topQueries}
-							keywords={promptKeywords(promptValue)}
-							totalUnique={data.uniqueQueries}
-							modelCounts={modelCounts}
-						/>
-					</CardContent>
-				</Card>
+				<Section
+					title={<InfoTitle title={m.prompt_fan_out()}>{m.every_distinct_search_engines()}</InfoTitle>}
+					description={m.distinct_searches({ uniqueQueries: data.uniqueQueries.toLocaleString(getLocale()) })}
+				>
+					<div className="mb-3 space-y-1 empty:hidden">
+						<UnknownQueriesNote byModel={data.byModel} />
+					</div>
+					<VariationsList
+						variations={data.topQueries}
+						keywords={promptKeywords(promptValue)}
+						totalUnique={data.uniqueQueries}
+						modelCounts={modelCounts}
+					/>
+				</Section>
 			</TabsContent>
 			<TabsContent value="words">
 				<QueryWordsSection terms={data.terms} wordChanges={data.wordChanges} />
@@ -654,7 +628,7 @@ function CitationsTab({
 	if (isLoading) return <TabLoadingSkeleton lines={6} />;
 
 	if (!citationStats || citationStats.totalCitations === 0) {
-		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_citation_data_available()}</div>;
+		return <EmptyState title={m.no_citation_data_available()} />;
 	}
 
 	return (
@@ -692,15 +666,19 @@ function ResponsesTab({
 	domainFor: (name: string) => string | undefined;
 	promptOf?: (promptId: string) => string | undefined;
 }) {
+	const { data: sources } = useRunSources(
+		useBrandId(),
+		runs.map((run) => run.id),
+	);
 	if (isLoading && runs.length === 0 && !sentimentFilterCounts) return <ResponseCardSkeletons count={3} />;
 
 	if (!sentimentFilterCounts || sentimentFilterCounts.all === 0) {
-		return <div className="py-12 text-center text-muted-foreground text-sm">{m.no_prompt_runs_found()}</div>;
+		return <EmptyState title={m.no_prompt_runs_found()} />;
 	}
 
 	return (
 		<div className="space-y-4">
-			<h3 className="text-base font-medium">{m.individual_prompt_runs()}</h3>
+			<h2 className="text-base font-semibold">{m.individual_prompt_runs()}</h2>
 
 			<SentimentFilterCard
 				counts={sentimentFilterCounts}
@@ -710,9 +688,7 @@ function ResponsesTab({
 				onSortChange={sentimentSearch.setSort}
 			/>
 
-			{runs.length === 0 && (
-				<div className="py-12 text-center text-muted-foreground text-sm">{m.no_runs_match_this()}</div>
-			)}
+			{runs.length === 0 && <EmptyState title={m.no_runs_match_this()} />}
 
 			{runs.map((run) => (
 				<ResponseCard
@@ -722,6 +698,7 @@ function ResponsesTab({
 					prompt={promptOf?.(run.promptId)}
 					brandName={brandName}
 					domainFor={domainFor}
+					sources={sources?.[run.id]}
 				/>
 			))}
 

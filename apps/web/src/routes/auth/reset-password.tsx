@@ -15,7 +15,6 @@ import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import { z } from "zod";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
-import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 
@@ -89,16 +88,13 @@ export function ResetPasswordForm({
 		}
 	}
 
-	const panel = <SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />;
-	const footer = <SalesFooterLinks source={source} />;
-
 	if (linkError || !token) {
 		return (
 			<AuthSplitLayout
 				title={m.reset_link_invalid_or()}
 				subtitle={m.reset_links_are_single()}
-				pitch={panel}
-				footer={footer}
+				isCloud={isCloud}
+				source={source}
 			>
 				{/* The only thing to do from here, so it carries the weight the other
 				    pages give their submit button. */}
@@ -110,7 +106,7 @@ export function ResetPasswordForm({
 	}
 
 	return (
-		<AuthSplitLayout title={m.choose_new_password()} pitch={panel} footer={footer}>
+		<AuthSplitLayout title={m.choose_new_password()} isCloud={isCloud} source={source}>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (
 					<Alert variant="destructive">

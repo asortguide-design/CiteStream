@@ -18,7 +18,6 @@ import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
-import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
@@ -82,15 +81,13 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 		setLoading(false);
 	}
 
-	const panel = <SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />;
-
 	if (submitted) {
 		return (
 			<AuthSplitLayout
 				title={m.check_your_email()}
 				subtitle={email ? m.if_account_exists_for({ email }) : m.a_reset_link_is()}
-				pitch={panel}
-				footer={<SalesFooterLinks source={source} />}
+				isCloud={isCloud}
+				source={source}
 			>
 				<BackToSignIn />
 			</AuthSplitLayout>
@@ -101,8 +98,8 @@ export function ForgotPasswordForm({ isCloud, submitted: initiallySubmitted = fa
 		<AuthSplitLayout
 			title={m.reset_your_password()}
 			subtitle={m.enter_your_email_and()}
-			pitch={panel}
-			footer={<SalesFooterLinks source={source} />}
+			isCloud={isCloud}
+			source={source}
 		>
 			<form onSubmit={handleSubmit} className="space-y-4 w-full">
 				{error && (

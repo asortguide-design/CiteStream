@@ -6,8 +6,6 @@ export type Grade = "good" | "fair" | "poor";
 export interface MetricMeta {
 	label: string;
 	short: string;
-	/** For tight spots, like the landscape's measure switch on a phone. */
-	abbr?: string;
 	info: string;
 	format: (value: number) => string;
 	formatChange: (change: number) => string;
@@ -47,7 +45,6 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 		get short() {
 			return m.share_of_voice();
 		},
-		abbr: "SoV",
 		get info() {
 			return m.your_brands_share_of();
 		},
@@ -87,26 +84,5 @@ export const METRIC_META: Record<LandscapeMetric, MetricMeta> = {
 		formatChange: (change) => Math.abs(change).toFixed(1),
 		grade: (value) => (value <= 1.5 ? "good" : value <= 2.5 ? "fair" : "poor"),
 		page: "/app/org/$org/brand/$brand/visibility",
-	},
-};
-
-export const GRADE_STYLES: Record<Grade, { card: string; text: string; stroke: string; fill: string }> = {
-	good: {
-		card: "bg-emerald-50 border-emerald-200",
-		text: "text-emerald-700",
-		stroke: "#059669",
-		fill: "#a7f3d0",
-	},
-	fair: {
-		card: "bg-amber-50 border-amber-200",
-		text: "text-amber-700",
-		stroke: "#d97706",
-		fill: "#fde68a",
-	},
-	poor: {
-		card: "bg-rose-50 border-rose-200",
-		text: "text-rose-700",
-		stroke: "#e11d48",
-		fill: "#fecdd3",
 	},
 };

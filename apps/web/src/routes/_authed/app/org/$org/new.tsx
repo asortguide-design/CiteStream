@@ -5,7 +5,9 @@ import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { PlatformSelectionStep } from "@/components/platform-selection-step";
+import { StepList, setupSteps } from "@/components/setup/step-list";
 import { WriteErrorMessage } from "@/components/write-error-message";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useOrganizationsChanged } from "@/hooks/use-organizations";
 import { useOrganizationParams } from "@/hooks/use-route-params";
 import { validateWebsiteUrl } from "@/lib/brand-website";
@@ -45,6 +47,7 @@ function NewBrandPage() {
 	const organizationsChanged = useOrganizationsChanged();
 	const navigate = useNavigate();
 	const writeError = useWriteErrorMessage();
+	const steps = setupSteps(useDeploymentMode() === "cloud");
 
 	const createBrand = async (brandName: string, website: string, enabledModels: string[] | null) => {
 		setIsLoading(true);
@@ -121,6 +124,7 @@ function NewBrandPage() {
 	if (step === "platforms" && platformState) {
 		return (
 			<FullPageCard
+				steps={<StepList steps={steps} current="assistants" />}
 				title={m.create_brand_name({ brandName: details.brandName })}
 				subtitle={m.choose_which_ai_platforms()}
 			>
@@ -140,6 +144,7 @@ function NewBrandPage() {
 
 	return (
 		<FullPageCard
+			steps={<StepList steps={steps} current="website" />}
 			title={m.create_new_brand()}
 			subtitle={m.start_tracking_brand_in({ organizationName })}
 			showBackButton
@@ -172,7 +177,7 @@ function NewBrandPage() {
 				</div>
 
 				{error && (
-					<p className="text-sm text-destructive">
+					<p role="alert" className="text-sm text-negative">
 						<WriteErrorMessage message={error} />
 					</p>
 				)}

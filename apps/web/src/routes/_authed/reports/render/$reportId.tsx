@@ -6,6 +6,7 @@
  */
 import { createFileRoute, notFound, useRouteContext } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { DEFAULT_APP_NAME } from "@workspace/config/constants";
 import type { ClientConfig } from "@workspace/config/types";
 import {
 	analyzeByEngine,
@@ -877,7 +878,7 @@ function CallToActionPage({ branding }: { branding?: ClientConfig["branding"] })
 				<div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-10 text-center">
 					<h2 className="text-2xl font-bold text-slate-800 mb-2">{m.ready_to_optimize_your()}</h2>
 					<p className="text-slate-600 text-base mb-8">
-						{m.take_your_brands_ai({ appName: branding?.name || m.elmo() })}
+						{m.take_your_brands_ai({ appName: branding?.name || DEFAULT_APP_NAME })}
 					</p>
 
 					<div className="grid grid-cols-3 gap-6 mb-8">
@@ -906,7 +907,7 @@ function CallToActionPage({ branding }: { branding?: ClientConfig["branding"] })
 
 					<div className="pt-6 border-t border-blue-200">
 						<p className="text-slate-800 font-medium mb-2">
-							{m.get_started_with_app_name({ appName: branding?.name || m.elmo() })}
+							{m.get_started_with_app_name({ appName: branding?.name || DEFAULT_APP_NAME })}
 						</p>
 						<p className="text-slate-600 text-sm text-balance">
 							<RichMessage

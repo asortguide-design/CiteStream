@@ -29,7 +29,7 @@ function SkillPage() {
 	return (
 		<div className="max-w-4xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.skill()}</h1>
+				<h1 className="text-2xl font-bold tracking-tight">{m.skill()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
 					<RichMessage
 						message={m.the_name_skill_teaches}
@@ -40,7 +40,7 @@ function SkillPage() {
 			</header>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.install()}</h2>
+				<h2 className="text-base font-semibold">{m.install()}</h2>
 				<CodeBlock code={INSTALL_COMMAND} />
 				<p className="text-sm text-muted-foreground">
 					<RichMessage
@@ -58,7 +58,7 @@ function SkillPage() {
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.connect_it_to_your()}</h2>
+				<h2 className="text-base font-semibold">{m.connect_it_to_your()}</h2>
 				<p className="text-sm text-muted-foreground">
 					<RichMessage
 						message={m.with_this_deployment_connected}
@@ -74,7 +74,7 @@ function SkillPage() {
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.try_asking()}</h2>
+				<h2 className="text-base font-semibold">{m.try_asking()}</h2>
 				<ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
 					{EXAMPLE_ASKS.map((ask) => (
 						<li key={ask.name}>{ask()}</li>

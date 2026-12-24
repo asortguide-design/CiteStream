@@ -18,7 +18,6 @@ import { Label } from "@workspace/ui/components/label";
 import { Separator } from "@workspace/ui/components/separator";
 import { useState } from "react";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
-import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
 import { RichMessage } from "@/components/rich-message";
@@ -131,8 +130,8 @@ export function RegisterForm({
 		<AuthSplitLayout
 			title={isCloud ? m.start_tracking_your_ai() : m.create_your_admin_account()}
 			subtitle={isCloud ? m.plans_start_at_cloud({ price: CLOUD_ENTRY_PRICE_USD }) : m.this_is_owner_account()}
-			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
-			footer={<SalesFooterLinks source={source} />}
+			isCloud={isCloud}
+			source={source}
 		>
 			{isCloud && (
 				<div className="space-y-4 w-full pb-4">

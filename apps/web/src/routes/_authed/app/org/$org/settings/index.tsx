@@ -4,6 +4,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
+import { PageHeader } from "@/components/page-header";
 import { SlugField } from "@/components/slug-field";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { useOrganization, useOrganizationsChanged } from "@/hooks/use-organizations";
@@ -57,19 +58,11 @@ function OrganizationSettingsPage() {
 	}
 
 	return (
-		<div className="max-w-2xl space-y-6">
-			<h1 className="text-3xl font-bold">{m.organization()}</h1>
-
-			<form onSubmit={handleSave} className="space-y-4">
+		<PageHeader title={m.organization()} subtitle={m.the_organizations_name_and()}>
+			<form onSubmit={handleSave} className="max-w-sm space-y-4">
 				<div className="space-y-2">
 					<Label htmlFor="organization-name">{m.organization_name()}</Label>
-					<Input
-						id="organization-name"
-						value={name}
-						onChange={(e) => setName(e.target.value)}
-						required
-						className="w-72"
-					/>
+					<Input id="organization-name" value={name} onChange={(e) => setName(e.target.value)} required />
 				</div>
 
 				<SlugField
@@ -78,11 +71,10 @@ function OrganizationSettingsPage() {
 					prefix={ORG_URL_PREFIX}
 					value={slug}
 					onChange={setSlug}
-					className="w-72"
 				/>
 
 				{error && (
-					<div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
+					<div role="alert" className="rounded-md bg-negative-soft px-3 py-2 text-sm text-negative">
 						<WriteErrorMessage message={error} />
 					</div>
 				)}
@@ -91,6 +83,6 @@ function OrganizationSettingsPage() {
 					{saving ? m.saving() : m.save()}
 				</Button>
 			</form>
-		</div>
+		</PageHeader>
 	);
 }

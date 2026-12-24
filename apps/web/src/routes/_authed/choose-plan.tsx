@@ -111,7 +111,7 @@ function ActivatingOrganization({ organizationId }: { organizationId?: string })
 	return (
 		<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-8 text-center">
 			<Spinner className="size-8 text-muted-foreground" />
-			<h1 className="text-2xl font-bold">{m.activating_your_organization()}</h1>
+			<h1 className="text-2xl font-bold tracking-tight">{m.activating_your_organization()}</h1>
 			<p className="text-muted-foreground">{m.payment_received_finishing_setup()}</p>
 		</div>
 	);
@@ -151,11 +151,11 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 	};
 
 	return (
-		<div className="mx-auto max-w-6xl space-y-8 p-8">
-			<div className="space-y-2 text-center">
-				<h1 className="text-3xl font-bold">{m.choose_your_plan()}</h1>
+		<div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
+			<div className="space-y-2">
+				<h1 className="text-2xl font-bold tracking-tight">{m.choose_your_plan()}</h1>
 				<p className="text-muted-foreground">{m.start_tracking_how_ai()}</p>
-				<div className="flex items-center justify-center gap-3 pt-2">
+				<div className="flex flex-wrap items-center gap-3 pt-2">
 					<span className={annual ? "text-muted-foreground" : "font-medium"}>{m.monthly()}</span>
 					<Switch checked={annual} onCheckedChange={setAnnual} aria-label={m.annual_billing()} />
 					<span className={annual ? "font-medium" : "text-muted-foreground"}>
@@ -195,7 +195,7 @@ function PlanPicker({ paywall }: { paywall: PaywallRequired }) {
 
 			<LegalConsentNotice action="subscribing" />
 
-			<p className="text-center text-sm text-muted-foreground">
+			<p className="text-sm text-muted-foreground">
 				{m.need_more_brands_any()}{" "}
 				<a className="underline" href="mailto:hello@elmohq.com?subject=Elmo%20Cloud%20custom%20plan">
 					{m.talk_to_us_about()}

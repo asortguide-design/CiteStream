@@ -6,6 +6,8 @@ import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select";
 import { useState } from "react";
+import { PageHeader } from "@/components/page-header";
+import { ConfirmDialog } from "@/components/prove/confirm-dialog";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { trackEvent } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
@@ -42,6 +44,7 @@ function TeamSettingsPage() {
 	const [inviteRole, setInviteRole] = useState<"member" | "admin">("member");
 	const [inviting, setInviting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [removing, setRemoving] = useState<TeamData["members"][number] | null>(null);
 
 	async function handleInvite(e: React.FormEvent) {
 		e.preventDefault();
@@ -60,14 +63,10 @@ function TeamSettingsPage() {
 		}
 	}
 
-	async function handleRemove(memberId: string) {
-		setError(null);
-		try {
-			await removeTeamMemberFn({ data: { organizationId, memberId } });
-			await router.invalidate();
-		} catch (err) {
-			setError(writeError(err, m.failed_to_remove_member()));
-		}
+	async function handleRemove() {
+		if (!removing) return;
+		await removeTeamMemberFn({ data: { organizationId, memberId: removing.id } });
+		await router.invalidate();
 	}
 
 	async function handleCancel(invitationId: string) {
@@ -81,100 +80,116 @@ function TeamSettingsPage() {
 	}
 
 	return (
-		<div className="space-y-6">
-			<h1 className="text-3xl font-bold">{m.team()}</h1>
+		<PageHeader title={m.team()} subtitle={m.invite_teammates_and_manage()}>
+			<div className="max-w-3xl space-y-6">
+				{error && (
+					<Alert variant="destructive">
+						<AlertDescription>
+							<WriteErrorMessage message={error} />
+						</AlertDescription>
+					</Alert>
+				)}
 
-			{error && (
-				<Alert variant="destructive">
-					<AlertDescription>
-						<WriteErrorMessage message={error} />
-					</AlertDescription>
-				</Alert>
-			)}
+				<form onSubmit={handleInvite} className="flex flex-wrap items-end gap-3">
+					<div className="flex flex-col gap-2">
+						<Label htmlFor="invite-email">{m.email()}</Label>
+						<Input
+							id="invite-email"
+							type="email"
+							placeholder="teammate@example.com"
+							value={inviteEmail}
+							onChange={(e) => setInviteEmail(e.target.value)}
+							required
+							autoComplete="off"
+							data-lpignore="true"
+							data-1p-ignore
+							data-bwignore
+							className="w-64"
+						/>
+					</div>
+					<div className="flex flex-col gap-2">
+						<Label htmlFor="invite-role">{m.role()}</Label>
+						<Select
+							items={{ member: m.member(), admin: m.admin() }}
+							value={inviteRole}
+							onValueChange={(value) => setInviteRole(value as "member" | "admin")}
+						>
+							<SelectTrigger id="invite-role" className="w-32">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="member">{m.member()}</SelectItem>
+								<SelectItem value="admin">{m.admin()}</SelectItem>
+							</SelectContent>
+						</Select>
+					</div>
+					<Button type="submit" disabled={inviting}>
+						{inviting ? m.inviting() : m.invite()}
+					</Button>
+				</form>
 
-			<form onSubmit={handleInvite} className="flex flex-wrap items-end gap-3">
-				<div className="flex flex-col gap-2">
-					<Label htmlFor="invite-email">{m.email()}</Label>
-					<Input
-						id="invite-email"
-						type="email"
-						placeholder="teammate@example.com"
-						value={inviteEmail}
-						onChange={(e) => setInviteEmail(e.target.value)}
-						required
-						autoComplete="off"
-						data-lpignore="true"
-						data-1p-ignore
-						data-bwignore
-						className="w-64"
-					/>
-				</div>
-				<div className="flex flex-col gap-2">
-					<Label htmlFor="invite-role">{m.role()}</Label>
-					<Select
-						items={{ member: m.member(), admin: m.admin() }}
-						value={inviteRole}
-						onValueChange={(value) => setInviteRole(value as "member" | "admin")}
-					>
-						<SelectTrigger id="invite-role" className="w-32">
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="member">{m.member()}</SelectItem>
-							<SelectItem value="admin">{m.admin()}</SelectItem>
-						</SelectContent>
-					</Select>
-				</div>
-				<Button type="submit" disabled={inviting}>
-					{inviting ? m.inviting() : m.invite()}
-				</Button>
-			</form>
-
-			<div className="space-y-3">
-				<h2 className="text-lg font-semibold">{m.members()}</h2>
-				<div className="divide-y rounded-md border">
-					{members.map((member) => (
-						<div key={member.id} className="flex items-center justify-between gap-3 p-3">
-							<div className="min-w-0">
-								<p className="truncate font-medium">{member.name}</p>
-								<p className="truncate text-sm text-muted-foreground">{member.email}</p>
-							</div>
-							<div className="flex shrink-0 items-center gap-3">
-								<Badge variant="secondary">{roleLabel(member.role)}</Badge>
-								{member.userId !== currentUserId && (
-									<Button type="button" variant="outline" size="sm" onClick={() => handleRemove(member.id)}>
-										{m.remove()}
-									</Button>
-								)}
-							</div>
-						</div>
-					))}
-				</div>
-			</div>
-
-			{invitations.length > 0 && (
 				<div className="space-y-3">
-					<h2 className="text-lg font-semibold">{m.pending_invitations()}</h2>
-					<div className="divide-y rounded-md border">
-						{invitations.map((inv) => (
-							<div key={inv.id} className="flex items-center justify-between gap-3 p-3">
+					<h2 className="text-base font-semibold">{m.members()}</h2>
+					<div className="divide-y rounded-lg border">
+						{members.map((member) => (
+							<div key={member.id} className="flex items-center justify-between gap-3 p-3">
 								<div className="min-w-0">
-									<p className="truncate font-medium">{inv.email}</p>
-									<p className="text-sm text-muted-foreground">
-										{m.expires_date({ date: new Date(inv.expiresAt).toLocaleDateString(getLocale()) })}
-									</p>
+									<p className="truncate font-medium">{member.name}</p>
+									<p className="truncate text-sm text-muted-foreground">{member.email}</p>
 								</div>
 								<div className="flex shrink-0 items-center gap-3">
-									<Badge variant="secondary">{roleLabel(inv.role ?? "member")}</Badge>
-									<Button type="button" variant="outline" size="sm" onClick={() => handleCancel(inv.id)}>
-										{m.cancel()}
-									</Button>
+									<Badge variant="secondary">{roleLabel(member.role)}</Badge>
+									{member.userId !== currentUserId && (
+										<Button
+											type="button"
+											variant="outline"
+											size="sm"
+											aria-label={m.remove_member_named({ name: member.name })}
+											onClick={() => setRemoving(member)}
+										>
+											{m.remove()}
+										</Button>
+									)}
 								</div>
 							</div>
 						))}
 					</div>
 				</div>
-			)}
-		</div>
+
+				{invitations.length > 0 && (
+					<div className="space-y-3">
+						<h2 className="text-base font-semibold">{m.pending_invitations()}</h2>
+						<div className="divide-y rounded-lg border">
+							{invitations.map((inv) => (
+								<div key={inv.id} className="flex items-center justify-between gap-3 p-3">
+									<div className="min-w-0">
+										<p className="truncate font-medium">{inv.email}</p>
+										{inv.expiresAt && (
+											<p className="text-sm text-muted-foreground">
+												{m.expires_date({ date: new Date(inv.expiresAt).toLocaleDateString(getLocale()) })}
+											</p>
+										)}
+									</div>
+									<div className="flex shrink-0 items-center gap-3">
+										<Badge variant="secondary">{roleLabel(inv.role ?? "member")}</Badge>
+										<Button type="button" variant="outline" size="sm" onClick={() => handleCancel(inv.id)}>
+											{m.cancel()}
+										</Button>
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
+				)}
+				<ConfirmDialog
+					open={removing !== null}
+					onOpenChange={(open) => !open && setRemoving(null)}
+					title={m.remove_member_title({ name: removing?.name ?? "" })}
+					description={m.remove_member_detail()}
+					confirmLabel={m.remove()}
+					onConfirm={handleRemove}
+				/>
+			</div>
+		</PageHeader>
 	);
 }

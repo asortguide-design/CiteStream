@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { startCredentialRefresh } from "@workspace/lib/secrets";
 import { AD_TAG_CSP } from "@workspace/ui/lib/ad-tags";
+import { isPrivateLink, PRIVATE_LINK_HEADERS } from "@/lib/private-link";
 import { paraglideMiddleware } from "@/paraglide/server";
 
 // Not awaited: the app has to serve sign-in and settings whether or not the
@@ -44,8 +45,9 @@ const SECURITY_HEADERS: Record<string, string> = {
 	"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
 };
 
-function addSecurityHeaders(response: Response): Response {
-	for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+function addSecurityHeaders(request: Request, response: Response): Response {
+	const extra = isPrivateLink(new URL(request.url).pathname) ? PRIVATE_LINK_HEADERS : {};
+	for (const [key, value] of Object.entries({ ...SECURITY_HEADERS, ...extra })) {
 		response.headers.set(key, value);
 	}
 	return response;
@@ -58,7 +60,7 @@ export default createServerEntry(
 		fetch: (request: Request) =>
 			Sentry.withIsolationScope(async () => {
 				const response = await paraglideMiddleware(request, () => handler.fetch(request));
-				return addSecurityHeaders(response);
+				return addSecurityHeaders(request, response);
 			}),
 	}),
 );

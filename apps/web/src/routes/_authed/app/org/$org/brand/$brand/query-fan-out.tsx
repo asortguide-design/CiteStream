@@ -1,6 +1,5 @@
 import { IconChevronDown, IconChevronRight, IconSearch } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Input } from "@workspace/ui/components/input";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
@@ -9,9 +8,12 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useMemo, useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { FanoutEngineStatusCard, fanoutByModel } from "@/components/fanout-engine-status";
-import { InfoTip, QueryWordsSection, VariationLine } from "@/components/fanout-sections";
+import { QueryWordsSection, VariationLine } from "@/components/fanout-sections";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
 import { HistoryButton } from "@/components/history-button";
+import { InfoFigures } from "@/components/info-figures";
+import { InfoTitle } from "@/components/info-tip";
+import { EmptyState, LoadFailed, Section } from "@/components/kit";
 import { FilterSection, PageHeader } from "@/components/page-header";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
@@ -58,7 +60,7 @@ function QueryFanoutPage() {
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const availableTags = promptsSummary?.availableTags ?? [];
 
-	const { data, isLoading, error } = useQueryFanout(brandId, {
+	const { data, isLoading, error, refetch } = useQueryFanout(brandId, {
 		lookback,
 		tags,
 		countries,
@@ -72,15 +74,15 @@ function QueryFanoutPage() {
 	if (isLoading && !data) {
 		content = <LoadingState />;
 	} else if (error && !data) {
-		content = <EmptyState message={m.couldnt_load_query_fan()} />;
+		content = <LoadFailed onRetry={() => refetch()} />;
 	} else if (!data || data.totalRuns === 0) {
 		// totalRuns counts only web-search-enabled runs — a brand whose models all
 		// run without web search lands here even with plenty of runs.
 		content = (
 			<TooltipProvider delay={150}>
-				<div className="space-y-6">
+				<div className="space-y-5">
 					<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
-					<EmptyState message={m.no_runs_with_web()} />
+					<EmptyState title={m.no_data_yet()}>{m.no_runs_with_web()}</EmptyState>
 				</div>
 			</TooltipProvider>
 		);
@@ -89,17 +91,17 @@ function QueryFanoutPage() {
 		// above the explanation rather than hiding everything.
 		content = (
 			<TooltipProvider delay={150}>
-				<div className="space-y-6">
+				<div className="space-y-5">
 					<StatRow data={data} />
 					<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
-					<EmptyState message={m.no_web_queries_in()} />
+					<EmptyState title={m.no_data_yet()}>{m.no_web_queries_in()}</EmptyState>
 				</div>
 			</TooltipProvider>
 		);
 	} else {
 		content = (
 			<TooltipProvider delay={150}>
-				<div className="space-y-6">
+				<div className="space-y-5">
 					<StatRow data={data} />
 					{fanoutByModel(trackedTargets).some((e) => e.support.status !== "supported") && (
 						<FanoutEngineStatusCard targets={trackedTargets} model={modelParam} />
@@ -142,20 +144,6 @@ function QueryFanoutPage() {
 }
 
 type FanoutData = NonNullable<ReturnType<typeof useQueryFanout>["data"]>;
-
-function StatCard({ label, value, tip }: { label: string; value: React.ReactNode; tip: React.ReactNode }) {
-	return (
-		<Card className="py-4">
-			<CardContent className="max-sm:px-4">
-				<div className="text-muted-foreground flex items-center gap-1 text-xs sm:text-sm">
-					{label}
-					<InfoTip>{tip}</InfoTip>
-				</div>
-				<div className="mt-1.5 text-2xl font-bold tabular-nums sm:text-3xl">{value}</div>
-			</CardContent>
-		</Card>
-	);
-}
 
 function RunsTooltip({ breakdown }: { breakdown: FanoutData["byModel"] }) {
 	return (
@@ -203,65 +191,39 @@ function StatRow({ data }: { data: FanoutData }) {
 	// OpenRouter) are left off rather than listed as 0.
 	const breakdown = data.byModel.filter((m) => m.fanoutRuns > 0).sort((a, b) => b.fanoutRuns - a.fanoutRuns);
 	return (
-		<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-			<StatCard
-				label={m.search_prompt_runs()}
-				value={data.totalRuns.toLocaleString(getLocale())}
-				tip={m.how_many_times_your()}
-			/>
-			<StatCard
-				label={m.prompt_runs_w_unknown()}
-				value={(data.totalRuns - data.fanoutRuns).toLocaleString(getLocale())}
-				tip={<UnknownRunsTooltip byModel={data.byModel} />}
-			/>
-			<StatCard
-				label={m.prompt_runs_w_known()}
-				value={data.fanoutRuns.toLocaleString(getLocale())}
-				tip={<RunsTooltip breakdown={breakdown} />}
-			/>
-			<StatCard
-				label={m.average_fan_out()}
-				value={data.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
-				tip={m.average_queries_per_run()}
-			/>
-		</div>
+		<InfoFigures
+			figures={[
+				{
+					label: m.average_fan_out(),
+					value: data.avgQueriesPerFanoutRun.toLocaleString(getLocale()),
+					info: m.average_queries_per_run(),
+				},
+				{
+					label: m.search_prompt_runs(),
+					value: data.totalRuns.toLocaleString(getLocale()),
+					info: m.how_many_times_your(),
+				},
+				{
+					label: m.prompt_runs_w_known(),
+					value: data.fanoutRuns.toLocaleString(getLocale()),
+					info: <RunsTooltip breakdown={breakdown} />,
+				},
+				{
+					label: m.prompt_runs_w_unknown(),
+					value: (data.totalRuns - data.fanoutRuns).toLocaleString(getLocale()),
+					info: <UnknownRunsTooltip byModel={data.byModel} />,
+				},
+			]}
+		/>
 	);
 }
 
 function LoadingState() {
 	return (
-		<div className="space-y-6">
-			<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-				{["a", "b", "c", "d"].map((k) => (
-					<Card key={k} className="py-4">
-						<CardContent className="space-y-2">
-							<Skeleton className="h-4 w-28" />
-							<Skeleton className="h-8 w-16" />
-						</CardContent>
-					</Card>
-				))}
-			</div>
-			<Card>
-				<CardHeader>
-					<Skeleton className="h-6 w-48" />
-				</CardHeader>
-				<CardContent className="space-y-4">
-					<Skeleton className="h-4 w-3/4" />
-					<Skeleton className="h-4 w-2/3" />
-					<Skeleton className="h-4 w-1/2" />
-				</CardContent>
-			</Card>
+		<div className="space-y-5">
+			<Skeleton className="h-20 w-full" />
+			<Skeleton className="h-96 w-full" />
 		</div>
-	);
-}
-
-function EmptyState({ message }: { message: string }) {
-	return (
-		<Card>
-			<CardContent className="py-8">
-				<div className="text-muted-foreground text-center">{message}</div>
-			</CardContent>
-		</Card>
 	);
 }
 
@@ -281,10 +243,11 @@ function SortHead<K extends string>({
 	return (
 		<button
 			type="button"
+			aria-pressed={sort === k}
 			onClick={() => setSort(k)}
 			className={cn(
-				"hover:text-foreground cursor-pointer uppercase tracking-wide",
-				sort === k ? "text-foreground" : "",
+				"hover:text-foreground cursor-pointer",
+				sort === k && "text-foreground underline decoration-2 underline-offset-4",
 			)}
 		>
 			{label}
@@ -321,93 +284,86 @@ function Prompts({ prompts }: { prompts: PromptFanoutStat[] }) {
 		});
 
 	return (
-		<Card className="gap-4">
-			<CardHeader>
-				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-					<div>
-						<CardTitle className="flex items-center gap-1.5 text-base">
-							{m.prompts()}
-							<InfoTip>{m.each_prompts_fan_out()}</InfoTip>
-						</CardTitle>
-						<CardDescription>{m.the_web_searches_each()}</CardDescription>
-					</div>
-					<div className="relative w-full shrink-0 sm:w-64">
-						<IconSearch className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2" />
-						<Input
-							value={search}
-							onChange={(e) => setSearch(e.target.value)}
-							placeholder={m.search_prompts()}
-							className="h-8 pl-8 text-sm"
-						/>
-					</div>
+		<Section
+			title={<InfoTitle title={m.prompts()}>{m.each_prompts_fan_out()}</InfoTitle>}
+			description={m.the_web_searches_each()}
+			actions={
+				<div className="relative w-full sm:w-64">
+					<IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+					<Input
+						value={search}
+						onChange={(e) => setSearch(e.target.value)}
+						placeholder={m.search_prompts()}
+						aria-label={m.search_prompts()}
+						className="h-8 pl-8 text-sm"
+					/>
 				</div>
-			</CardHeader>
-			<CardContent>
-				<div className={cn(GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
-					<span />
-					<span className="uppercase tracking-wide">{m.prompt()}</span>
-					<span className="text-right">
-						<SortHead k="queries" label={m.queries()} sort={sort} setSort={setSort} />
-					</span>
-					<span className="text-right max-sm:hidden">
-						<SortHead k="avg" label={m.avg_prompt_run()} sort={sort} setSort={setSort} />
-					</span>
-				</div>
-				<div className="divide-border divide-y">
-					{rows.map((p) => {
-						const isOpen = expanded.has(p.promptId);
-						const keywords = isOpen ? promptKeywords(p.promptValue) : null;
-						return (
-							<div key={p.promptId} className="py-1">
-								<button
-									type="button"
-									onClick={() => toggle(p.promptId)}
-									className={cn(GRID, "hover:bg-muted/50 w-full cursor-pointer rounded-sm py-2 text-left")}
-									aria-expanded={isOpen}
-								>
-									<span className="text-muted-foreground">
-										{isOpen ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
+			}
+		>
+			<div className={cn(GRID, "border-b py-2 text-xs font-medium text-muted-foreground")}>
+				<span />
+				<span>{m.prompt()}</span>
+				<span className="text-right">
+					<SortHead k="queries" label={m.queries()} sort={sort} setSort={setSort} />
+				</span>
+				<span className="text-right max-sm:hidden">
+					<SortHead k="avg" label={m.avg_prompt_run()} sort={sort} setSort={setSort} />
+				</span>
+			</div>
+			<div className="divide-border divide-y">
+				{rows.map((p) => {
+					const isOpen = expanded.has(p.promptId);
+					const keywords = isOpen ? promptKeywords(p.promptValue) : null;
+					return (
+						<div key={p.promptId} className="py-1">
+							<button
+								type="button"
+								onClick={() => toggle(p.promptId)}
+								className={cn(GRID, "hover:bg-muted/50 w-full cursor-pointer rounded-sm py-2 text-left")}
+								aria-expanded={isOpen}
+							>
+								<span className="text-muted-foreground">
+									{isOpen ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
+								</span>
+								<span className="min-w-0">
+									<span className="line-clamp-2 text-sm font-medium sm:block sm:truncate" title={p.promptValue}>
+										{p.promptValue || m.untitled_prompt()}
 									</span>
-									<span className="min-w-0">
-										<span className="line-clamp-2 text-sm font-medium sm:block sm:truncate" title={p.promptValue}>
-											{p.promptValue || m.untitled_prompt()}
-										</span>
-										<span className="text-muted-foreground text-xs">
-											{m.variations_count({ uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()) })}
-										</span>
+									<span className="text-muted-foreground text-xs">
+										{m.variations_count({ uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()) })}
 									</span>
-									<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString(getLocale())}</span>
-									<span className="text-right text-sm tabular-nums max-sm:hidden">
-										{p.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
-									</span>
-								</button>
-								{isOpen && keywords && (
-									<div className="border-border mb-3 ml-8 mr-2 space-y-2 border-l pl-4">
-										{p.variations.map((v) => (
-											<VariationLine key={v.query} variation={v} keywords={keywords} />
-										))}
-										{p.uniqueQueries > p.variations.length && (
-											<div className="text-muted-foreground text-xs">
-												{m.top_queries_shown({
-													shown: p.variations.length,
-													uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()),
-												})}
-											</div>
-										)}
-										<div className="pt-1">
-											<HistoryButton promptId={p.promptId} tab="web-queries" />
+								</span>
+								<span className="text-right text-sm tabular-nums">{p.totalQueries.toLocaleString(getLocale())}</span>
+								<span className="text-right text-sm tabular-nums max-sm:hidden">
+									{p.avgQueriesPerFanoutRun.toLocaleString(getLocale())}
+								</span>
+							</button>
+							{isOpen && keywords && (
+								<div className="border-border mb-3 ml-8 mr-2 space-y-2 border-l pl-4">
+									{p.variations.map((v) => (
+										<VariationLine key={v.query} variation={v} keywords={keywords} />
+									))}
+									{p.uniqueQueries > p.variations.length && (
+										<div className="text-muted-foreground text-xs">
+											{m.top_queries_shown({
+												shown: p.variations.length,
+												uniqueQueries: p.uniqueQueries.toLocaleString(getLocale()),
+											})}
 										</div>
+									)}
+									<div className="pt-1">
+										<HistoryButton promptId={p.promptId} tab="web-queries" />
 									</div>
-								)}
-							</div>
-						);
-					})}
-					{rows.length === 0 && (
-						<div className="text-muted-foreground py-6 text-center text-sm">{m.no_prompts_match_your_search()}</div>
-					)}
-				</div>
-			</CardContent>
-		</Card>
+								</div>
+							)}
+						</div>
+					);
+				})}
+				{rows.length === 0 && (
+					<div className="text-muted-foreground py-6 text-center text-sm">{m.no_prompts_match_your_search()}</div>
+				)}
+			</div>
+		</Section>
 	);
 }
 
@@ -430,74 +386,68 @@ function TopQueries({ data }: { data: FanoutData }) {
 		});
 
 	return (
-		<Card className="gap-4">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-1.5 text-base">
-					{m.top_queries()}
-					<InfoTip>{m.the_searches_with_widest()}</InfoTip>
-				</CardTitle>
-				<CardDescription>{m.the_searches_that_recur()}</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<div className={cn(TOP_GRID, "text-muted-foreground/80 border-b py-2 text-[11px] font-medium")}>
-					<span />
-					<span className="uppercase tracking-wide">{m.query()}</span>
-					<span className="text-right">
-						<SortHead k="prompts" label={m.prompts()} sort={sort} setSort={setSort} />
-					</span>
-					<span className="text-right">
-						<SortHead k="runs" label={m.prompt_runs()} sort={sort} setSort={setSort} />
-					</span>
-				</div>
-				<div className="divide-border divide-y">
-					{rows.map((q) => {
-						const isOpen = expanded.has(q.query);
-						return (
-							<div key={q.query} className="py-1">
-								<button
-									type="button"
-									onClick={() => toggle(q.query)}
-									className={cn(TOP_GRID, "hover:bg-muted/50 w-full cursor-pointer rounded-sm py-2 text-left")}
-									aria-expanded={isOpen}
-								>
-									<span className="text-muted-foreground">
-										{isOpen ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
-									</span>
-									<span className="min-w-0 truncate text-sm" title={q.query}>
-										{q.query}
-									</span>
-									<span className="text-right text-sm tabular-nums">{q.prompts.toLocaleString(getLocale())}</span>
-									<span className="text-right text-sm tabular-nums">{q.runs.toLocaleString(getLocale())}</span>
-								</button>
-								{isOpen && (
-									<div className="border-border mb-3 ml-8 mr-2 space-y-1.5 border-l pl-4">
-										{q.promptRefs.map((p) => (
-											<div key={p.promptId} className="flex items-baseline justify-between gap-4">
-												<BrandPromptLink
-													promptId={p.promptId}
-													search={{ tab: "web-queries" }}
-													className="min-w-0 truncate text-sm hover:underline"
-												>
-													{p.promptValue || m.untitled_prompt()}
-												</BrandPromptLink>
-												<span
-													className="text-muted-foreground shrink-0 text-sm tabular-nums"
-													title={m.runs_of_this_prompt()}
-												>
-													{p.runs.toLocaleString(getLocale())}×
-												</span>
-											</div>
-										))}
-									</div>
-								)}
-							</div>
-						);
-					})}
-					{rows.length === 0 && (
-						<div className="text-muted-foreground py-6 text-center text-sm">{m.no_queries_for_this()}</div>
-					)}
-				</div>
-			</CardContent>
-		</Card>
+		<Section
+			title={<InfoTitle title={m.top_queries()}>{m.the_searches_with_widest()}</InfoTitle>}
+			description={m.the_searches_that_recur()}
+		>
+			<div className={cn(TOP_GRID, "border-b py-2 text-xs font-medium text-muted-foreground")}>
+				<span />
+				<span>{m.query()}</span>
+				<span className="text-right">
+					<SortHead k="prompts" label={m.prompts()} sort={sort} setSort={setSort} />
+				</span>
+				<span className="text-right">
+					<SortHead k="runs" label={m.prompt_runs()} sort={sort} setSort={setSort} />
+				</span>
+			</div>
+			<div className="divide-border divide-y">
+				{rows.map((q) => {
+					const isOpen = expanded.has(q.query);
+					return (
+						<div key={q.query} className="py-1">
+							<button
+								type="button"
+								onClick={() => toggle(q.query)}
+								className={cn(TOP_GRID, "hover:bg-muted/50 w-full cursor-pointer rounded-sm py-2 text-left")}
+								aria-expanded={isOpen}
+							>
+								<span className="text-muted-foreground">
+									{isOpen ? <IconChevronDown className="size-4" /> : <IconChevronRight className="size-4" />}
+								</span>
+								<span className="min-w-0 truncate text-sm" title={q.query}>
+									{q.query}
+								</span>
+								<span className="text-right text-sm tabular-nums">{q.prompts.toLocaleString(getLocale())}</span>
+								<span className="text-right text-sm tabular-nums">{q.runs.toLocaleString(getLocale())}</span>
+							</button>
+							{isOpen && (
+								<div className="border-border mb-3 ml-8 mr-2 space-y-1.5 border-l pl-4">
+									{q.promptRefs.map((p) => (
+										<div key={p.promptId} className="flex items-baseline justify-between gap-4">
+											<BrandPromptLink
+												promptId={p.promptId}
+												search={{ tab: "web-queries" }}
+												className="min-w-0 truncate text-sm hover:underline"
+											>
+												{p.promptValue || m.untitled_prompt()}
+											</BrandPromptLink>
+											<span
+												className="text-muted-foreground shrink-0 text-sm tabular-nums"
+												title={m.runs_of_this_prompt()}
+											>
+												{p.runs.toLocaleString(getLocale())}×
+											</span>
+										</div>
+									))}
+								</div>
+							)}
+						</div>
+					);
+				})}
+				{rows.length === 0 && (
+					<div className="text-muted-foreground py-6 text-center text-sm">{m.no_queries_for_this()}</div>
+				)}
+			</div>
+		</Section>
 	);
 }

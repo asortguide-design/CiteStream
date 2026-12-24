@@ -1,12 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useMemo } from "react";
 import { CitationsDisplay } from "@/components/citations-display";
 import { ALL_MODELS_VALUE } from "@/components/filter-bar";
 import { FilteredListShell } from "@/components/filtered-list-shell";
+import { EmptyState, LoadFailed } from "@/components/kit";
 import { PageHeader } from "@/components/page-header";
 import { RichMessage } from "@/components/rich-message";
 import { useBrandId } from "@/hooks/use-brand-id";
@@ -42,7 +42,7 @@ function CitationsPage() {
 		languages: filters.languages,
 		model: modelParam,
 	};
-	const { data: citationData, isLoading, error: citationsError } = useCitations(brandId, citationFilters);
+	const { data: citationData, isLoading, error: citationsError, refetch } = useCitations(brandId, citationFilters);
 	const tagsKey = filters.tags.join(",");
 
 	const competitors = citationData?.competitors;
@@ -93,37 +93,17 @@ function CitationsPage() {
 				showModelSelector
 				isLoading={showFullSkeleton}
 				loadingState={
-					<Card>
-						<CardHeader>
-							<Skeleton className="h-6 w-48" />
-						</CardHeader>
-						<CardContent>
-							<div className="space-y-4">
-								<Skeleton className="h-4 w-3/4" />
-								<Skeleton className="h-4 w-1/2" />
-								<Skeleton className="h-4 w-2/3" />
-							</div>
-						</CardContent>
-					</Card>
+					<div className="space-y-5">
+						<Skeleton className="h-20 w-full" />
+						<Skeleton className="h-96 w-full" />
+					</div>
 				}
 				isError={Boolean(citationsError) || !citationData}
-				errorState={
-					<Card>
-						<CardContent className="pt-6">
-							<div className="text-red-600 text-sm bg-red-50 p-3 rounded-md">{m.failed_to_load_citation()}</div>
-						</CardContent>
-					</Card>
-				}
+				errorState={<LoadFailed onRetry={() => refetch()} />}
 				totalCount={citationData?.totalCitations}
 				noMatchesTitle={m.no_citations_found_for()}
 				noMatchesDescription={m.try_adjusting_your_filters()}
-				emptyState={
-					<Card>
-						<CardContent className="pt-6">
-							<div className="text-muted-foreground text-center py-8">{m.no_citations_found_citations()}</div>
-						</CardContent>
-					</Card>
-				}
+				emptyState={<EmptyState title={m.no_data_yet()}>{m.no_citations_found_citations()}</EmptyState>}
 			>
 				{citationData && (
 					<CitationsDisplay

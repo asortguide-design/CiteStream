@@ -95,7 +95,7 @@ function BillingSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<div>
-				<h1 className="text-3xl font-bold">{m.billing()}</h1>
+				<h1 className="text-2xl font-bold tracking-tight">{m.billing()}</h1>
 				<p className="text-muted-foreground">{m.your_plan_what_it()}</p>
 			</div>
 
@@ -274,7 +274,7 @@ function SubscriptionSummary({
 
 			{cost && (
 				<div>
-					<span className="text-3xl font-bold tabular-nums">${cost.totalUsd.toLocaleString(getLocale())}</span>
+					<span className="text-3xl font-semibold tracking-tight">${cost.totalUsd.toLocaleString(getLocale())}</span>
 					<span className="text-muted-foreground"> {annual ? m.year() : m.month()}</span>
 					{/* The plan price is on its card; the breakdown only earns a line
 					    once an add-on makes the total differ from it. */}
@@ -441,7 +441,7 @@ function PlanPicker({
 	return (
 		<section className="space-y-4">
 			<div>
-				<h2 className="text-lg font-semibold">{m.plans()}</h2>
+				<h2 className="text-base font-semibold">{m.plans()}</h2>
 				<p className="text-sm text-muted-foreground">{m.switching_takes_effect_immediately()}</p>
 			</div>
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -485,7 +485,7 @@ function PlanCard({
 	onSwitch: (plan: string) => void;
 }) {
 	return (
-		<Card className={cn("gap-3 py-4", active && "border-primary ring-1 ring-primary")}>
+		<Card className={cn("gap-3 py-4", active && "border-primary")}>
 			<CardHeader className="px-4">
 				<CardTitle className="flex items-center gap-1.5 text-base">
 					{plan.name}
@@ -494,7 +494,7 @@ function PlanCard({
 			</CardHeader>
 			<CardContent className="space-y-3 px-4">
 				<div className="flex items-baseline gap-1">
-					<span className="text-2xl font-bold tabular-nums">
+					<span className="text-2xl font-semibold tracking-tight">
 						${(annual ? plan.annualPriceUsd : plan.monthlyPriceUsd).toLocaleString(getLocale())}
 					</span>
 					<span className="text-sm text-muted-foreground">{annual ? m.yr() : m.mo()}</span>
@@ -535,7 +535,7 @@ function PlanCard({
 
 function CustomPlanCallout() {
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed p-4">
+		<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed p-4">
 			<div>
 				<p className="text-sm font-medium">{m.need_custom_plan()}</p>
 				<p className="text-sm text-muted-foreground">{m.more_brands_any_other()}</p>

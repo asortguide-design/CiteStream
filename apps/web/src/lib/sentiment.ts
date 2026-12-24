@@ -17,41 +17,41 @@ export type ResponseSort = z.infer<typeof responseSortSchema>;
 export type SentimentFilterCounts = Record<SentimentFilter, number> & { all: number };
 
 /**
- * Okabe–Ito hues, so positive and negative stay apart under the common colour-vision deficiencies.
- * `text` is a darker shade of `color` that keeps contrast on white.
+ * Checked so positive, mixed and negative stay apart under the common colour-vision deficiencies.
+ * `text` is a darker tone than `color`, to keep its contrast on white.
  */
 export const SENTIMENT_STYLES: Record<Sentiment, { label: string; color: string; text: string; soft: string }> = {
 	positive: {
 		get label() {
 			return m.positive();
 		},
-		color: "#009E73",
-		text: "text-[#00795a]",
-		soft: "bg-[#009E73]/15",
+		color: "#0d8a66",
+		text: "text-positive",
+		soft: "bg-positive-soft",
 	},
 	neutral: {
 		get label() {
 			return m.neutral();
 		},
-		color: "#cbd5e1",
-		text: "text-slate-500",
-		soft: "bg-slate-200/70",
+		color: "#b9c5cb",
+		text: "text-muted-foreground",
+		soft: "bg-secondary",
 	},
 	mixed: {
 		get label() {
 			return m.mixed();
 		},
-		color: "#E69F00",
-		text: "text-[#a66f00]",
-		soft: "bg-[#E69F00]/20",
+		color: "#d09a1c",
+		text: "text-caution",
+		soft: "bg-caution-soft",
 	},
 	negative: {
 		get label() {
 			return m.negative();
 		},
-		color: "#D55E00",
-		text: "text-[#b34d00]",
-		soft: "bg-[#D55E00]/15",
+		color: "#c2512f",
+		text: "text-negative",
+		soft: "bg-negative-soft",
 	},
 };
 

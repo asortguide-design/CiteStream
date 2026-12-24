@@ -1,23 +1,44 @@
 import {
+	IconAdjustments,
+	IconArrowsDiff,
+	IconBolt,
+	IconBook,
 	IconBriefcase,
 	IconBuilding,
 	IconBuildings,
 	IconChartBar,
 	IconCode,
+	IconCoins,
 	IconCpu,
 	IconCreditCard,
 	IconDashboard,
+	IconDatabase,
+	IconEar,
+	IconHistory,
 	IconKey,
+	IconLayoutKanban,
 	IconLink,
+	IconLinkPlus,
 	IconListDetails,
+	IconListSearch,
+	IconMail,
+	IconMasksTheater,
 	IconMessages,
 	IconMoodSmile,
+	IconPencil,
 	IconPlugConnected,
+	IconReport,
+	IconRosetteDiscountCheck,
+	IconRoute,
 	IconSchool,
+	IconSearch,
 	IconSitemap,
 	IconSpeakerphone,
+	IconStethoscope,
 	IconTarget,
+	IconTrendingUp,
 	IconUsers,
+	IconWorld,
 } from "@tabler/icons-react";
 import type { DeploymentMode, FeaturesConfig } from "@workspace/config/types";
 import { brandLinkParams, orgLinkParams } from "@workspace/lib/app-urls";
@@ -74,58 +95,96 @@ export function organizationNavGroups(
 
 export function brandNavGroups(organization: OrganizationSummary, brand: Brand): NavGroup[] {
 	const params = brandLinkParams(organization, brand);
-	const dashboard: NavItem[] = [
+	const overview: NavItem = {
+		title: m.overview(),
+		link: { to: "/app/org/$org/brand/$brand", params },
+		icon: IconDashboard,
+		exact: true,
+	};
+	const listen = { label: m.stage_listen(), hint: m.stage_listen_hint(), icon: IconEar };
+
+	if (!brand.onboarded) return [{ ...listen, items: [overview] }];
+
+	return [
 		{
-			title: m.overview(),
-			link: { to: "/app/org/$org/brand/$brand", params },
-			icon: IconDashboard,
-			exact: true,
-		},
-	];
-
-	if (brand.onboarded) {
-		dashboard.push(
-			{
-				title: m.visibility(),
-				link: { to: "/app/org/$org/brand/$brand/visibility", params },
-				icon: IconChartBar,
-			},
-			{
-				title: m.share_of_voice(),
-				link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
-				icon: IconSpeakerphone,
-			},
-			{
-				title: m.sentiment(),
-				link: { to: "/app/org/$org/brand/$brand/sentiment", params },
-				icon: IconMoodSmile,
-			},
-			{ title: m.responses(), link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
-			{
-				title: m.query_fan_out(),
-				link: { to: "/app/org/$org/brand/$brand/query-fan-out", params },
-				icon: IconSitemap,
-			},
-			{ title: m.citations(), link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
-			{
-				title: m.opportunities(),
-				link: { to: "/app/org/$org/brand/$brand/opportunities", params },
-				icon: IconTarget,
-			},
-		);
-	}
-
-	const groups: NavGroup[] = [{ label: m.dashboard(), items: dashboard }];
-
-	if (brand.onboarded) {
-		groups.push({
-			label: m.settings(),
+			...listen,
 			items: [
+				overview,
+				{ title: m.what_changed(), link: { to: "/app/org/$org/brand/$brand/changes", params }, icon: IconArrowsDiff },
+				{ title: m.visibility(), link: { to: "/app/org/$org/brand/$brand/visibility", params }, icon: IconChartBar },
 				{
-					title: m.brand(),
-					link: { to: "/app/org/$org/brand/$brand/settings/brand", params },
-					icon: IconBuilding,
+					title: m.share_of_voice(),
+					link: { to: "/app/org/$org/brand/$brand/share-of-voice", params },
+					icon: IconSpeakerphone,
 				},
+				{ title: m.sentiment(), link: { to: "/app/org/$org/brand/$brand/sentiment", params }, icon: IconMoodSmile },
+				{ title: m.responses(), link: { to: "/app/org/$org/brand/$brand/responses", params }, icon: IconMessages },
+				{
+					title: m.query_fan_out(),
+					link: { to: "/app/org/$org/brand/$brand/query-fan-out", params },
+					icon: IconSitemap,
+				},
+				{ title: m.citations(), link: { to: "/app/org/$org/brand/$brand/citations", params }, icon: IconLink },
+				{ title: m.markets(), link: { to: "/app/org/$org/brand/$brand/markets", params }, icon: IconWorld },
+				{ title: m.personas(), link: { to: "/app/org/$org/brand/$brand/personas", params }, icon: IconMasksTheater },
+			],
+		},
+		{
+			label: m.stage_search(),
+			hint: m.stage_search_hint(),
+			icon: IconSearch,
+			items: [
+				{ title: m.keywords(), link: { to: "/app/org/$org/brand/$brand/keywords", params }, icon: IconListSearch },
+				{ title: m.backlinks(), link: { to: "/app/org/$org/brand/$brand/backlinks", params }, icon: IconLinkPlus },
+				{
+					title: m.data_sources(),
+					link: { to: "/app/org/$org/brand/$brand/search-sources", params },
+					icon: IconDatabase,
+				},
+			],
+		},
+		{
+			label: m.stage_act(),
+			hint: m.stage_act_hint(),
+			icon: IconBolt,
+			items: [
+				{ title: m.action_board(), link: { to: "/app/org/$org/brand/$brand/actions", params }, icon: IconLayoutKanban },
+				{
+					title: m.opportunities(),
+					link: { to: "/app/org/$org/brand/$brand/opportunities", params },
+					icon: IconTarget,
+				},
+				{ title: m.content_studio(), link: { to: "/app/org/$org/brand/$brand/content", params }, icon: IconPencil },
+				{ title: m.outreach(), link: { to: "/app/org/$org/brand/$brand/outreach", params }, icon: IconMail },
+				{
+					title: m.site_health(),
+					link: { to: "/app/org/$org/brand/$brand/site-health", params },
+					icon: IconStethoscope,
+				},
+				{
+					title: m.fact_check(),
+					link: { to: "/app/org/$org/brand/$brand/fact-check", params },
+					icon: IconRosetteDiscountCheck,
+				},
+			],
+		},
+		{
+			label: m.stage_prove(),
+			hint: m.stage_prove_hint(),
+			icon: IconTrendingUp,
+			items: [
+				{ title: m.reports(), link: { to: "/app/org/$org/brand/$brand/reports", params }, icon: IconReport },
+				{ title: m.prompt_value(), link: { to: "/app/org/$org/brand/$brand/value", params }, icon: IconCoins },
+				{ title: m.ai_traffic(), link: { to: "/app/org/$org/brand/$brand/traffic", params }, icon: IconRoute },
+				{ title: m.activity(), link: { to: "/app/org/$org/brand/$brand/activity", params }, icon: IconHistory },
+			],
+		},
+		{
+			label: m.stage_setup(),
+			hint: m.stage_setup_hint(),
+			icon: IconAdjustments,
+			items: [
+				{ title: m.brand(), link: { to: "/app/org/$org/brand/$brand/settings/brand", params }, icon: IconBuilding },
 				{
 					title: m.competitors(),
 					link: { to: "/app/org/$org/brand/$brand/settings/competitors", params },
@@ -137,9 +196,12 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 					icon: IconListDetails,
 				},
 				{ title: m.llms(), link: { to: "/app/org/$org/brand/$brand/settings/llms", params }, icon: IconCpu },
+				{
+					title: m.knowledge_base(),
+					link: { to: "/app/org/$org/brand/$brand/settings/knowledge", params },
+					icon: IconBook,
+				},
 			],
-		});
-	}
-
-	return groups;
+		},
+	];
 }

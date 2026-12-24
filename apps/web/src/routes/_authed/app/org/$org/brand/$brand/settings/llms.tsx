@@ -19,9 +19,9 @@ import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Alert, AlertDescription, AlertTitle } from "@workspace/ui/components/alert";
 import { Badge } from "@workspace/ui/components/badge";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { cn } from "@workspace/ui/lib/utils";
 import { Fragment, type ReactNode, useState } from "react";
+import { Section } from "@/components/kit";
+import { PageHeader } from "@/components/page-header";
 import { formatUsd, PlatformList, PlatformPicker, projectSelectionCostUsd } from "@/components/platform-picker";
 import { RichMessage } from "@/components/rich-message";
 import { UnsavedChangesBar } from "@/components/unsaved-changes-bar";
@@ -52,11 +52,8 @@ function LlmsSettingsPage() {
 	const { picker, premium } = Route.useLoaderData();
 
 	return (
-		<div className="max-w-6xl space-y-8">
-			<div>
-				<h1 className="text-3xl font-bold">{m.llms()}</h1>
-				<p className="text-muted-foreground">{m.your_prompts_are_evaluated()}</p>
-			</div>
+		<div className="space-y-5">
+			<PageHeader title={m.llms()} subtitle={m.your_prompts_are_evaluated()} />
 
 			{picker.retiredTargets.length > 0 && <RetiredTargetsAlert targets={picker.retiredTargets} />}
 
@@ -115,14 +112,9 @@ function RetiredTargetsAlert({ targets }: { targets: ModelPickerState["retiredTa
 
 function NoPlatformsCard() {
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>{m.tracked_platforms()}</CardTitle>
-			</CardHeader>
-			<CardContent>
-				<p className="text-sm text-muted-foreground">{m.this_brand_is_not()}</p>
-			</CardContent>
-		</Card>
+		<Section title={m.tracked_platforms()}>
+			<p className="text-sm text-muted-foreground">{m.this_brand_is_not()}</p>
+		</Section>
 	);
 }
 
@@ -151,17 +143,15 @@ function PlatformTierCard({
 	renderGroup: (group: PlatformGroup) => ReactNode;
 }) {
 	return (
-		<Card className="gap-0 py-0">
-			{groups.map((group, index) => (
-				<div key={group.id} className={cn("flex flex-col gap-6 py-6", index > 0 && "border-t")}>
-					<CardHeader>
-						<CardTitle>{group.title}</CardTitle>
-						<CardDescription>{group.description}</CardDescription>
-					</CardHeader>
-					<CardContent>{renderGroup(group)}</CardContent>
-				</div>
+		<div className="divide-y rounded-lg border bg-card">
+			{groups.map((group) => (
+				<section key={group.id} className="px-4 pt-3.5 pb-4">
+					<h2 className="text-[0.9375rem] font-semibold">{group.title}</h2>
+					<p className="mt-0.5 mb-3 max-w-[75ch] text-sm text-pretty text-muted-foreground">{group.description}</p>
+					{renderGroup(group)}
+				</section>
 			))}
-		</Card>
+		</div>
 	);
 }
 
@@ -205,7 +195,7 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			{/* Self-hosted only: the operator pays these bills, and the figure that
 			    decides a pick is what the whole selection costs, not one row of it. */}
 			{spend && costBasis && (
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
+				<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
 					<p className="text-sm text-muted-foreground">
 						{m.estimated_provider_spend_for({
 							enabledPrompts: costBasis.enabledPrompts,
@@ -219,7 +209,7 @@ function PlatformGroups({ picker }: { picker: ModelPickerState }) {
 			)}
 
 			{limit !== null && (
-				<div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-4 py-3">
+				<div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
 					<p className="text-sm text-muted-foreground">{m.plan_platform_limit_any_combination({ limit })}</p>
 					<Badge variant={overLimit ? "destructive" : "secondary"}>
 						{m.picks_used({ selected: selected.size, limit })}
@@ -331,20 +321,19 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 	const remaining = Math.max(0, premium.total - premium.assigned);
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className="flex items-center justify-between gap-3">
-					<span>{copy.title}</span>
-					<Badge variant={remaining === 0 ? "destructive" : "secondary"}>
-						{m.assigned_total_pairings({ assigned: premium.assigned, total: premium.total })}
-					</Badge>
-				</CardTitle>
-				<CardDescription>{copy.description}</CardDescription>
-			</CardHeader>
-			<CardContent className="space-y-4">
-				<div className="space-y-2">
+		<Section
+			title={copy.title}
+			description={copy.description}
+			actions={
+				<Badge variant={remaining === 0 ? "destructive" : "secondary"}>
+					{m.assigned_total_pairings({ assigned: premium.assigned, total: premium.total })}
+				</Badge>
+			}
+		>
+			<div className="space-y-4">
+				<div className="divide-y rounded-md border">
 					{PREMIUM_MODELS.map((model) => (
-						<div key={model} className="flex items-center gap-3 rounded-md border p-3">
+						<div key={model} className="flex items-center gap-3 px-3 py-2.5">
 							<ModelIcon iconId={getModelMeta(model).iconId} className="size-5" />
 							<span className="flex-1 text-sm font-medium">{premiumModelLabel(model)}</span>
 							<span className="font-mono text-[10px] text-muted-foreground tabular-nums">
@@ -377,8 +366,8 @@ function PremiumApiPool({ premium }: { premium: PremiumPool }) {
 						<IconArrowUpRight className="h-4 w-4" />
 					</Link>
 				</div>
-			</CardContent>
-		</Card>
+			</div>
+		</Section>
 	);
 }
 
@@ -410,18 +399,17 @@ const PROVIDER_GRID = "grid grid-cols-[minmax(7rem,1fr)_1.5fr_1fr] gap-x-4";
 
 function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfiguredPlatforms"] }) {
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle>{m.track_more_platforms()}</CardTitle>
-				<CardDescription>
-					<RichMessage
-						message={m.add_these_to_variable}
-						inputs={{ variable: "SCRAPE_TARGETS" }}
-						tags={{ code: (children) => <code className="font-mono text-xs">{children}</code> }}
-					/>
-				</CardDescription>
-			</CardHeader>
-			<CardContent className="space-y-3">
+		<Section
+			title={m.track_more_platforms()}
+			description={
+				<RichMessage
+					message={m.add_these_to_variable}
+					inputs={{ variable: "SCRAPE_TARGETS" }}
+					tags={{ code: (children) => <code className="font-mono text-xs">{children}</code> }}
+				/>
+			}
+		>
+			<div className="space-y-3">
 				<div className={`${PROVIDER_GRID} gap-y-2 border-b pb-2 text-xs font-medium text-muted-foreground`}>
 					<span>{m.platform()}</span>
 					{PROVIDER_COLUMNS.map((column) => (
@@ -453,8 +441,8 @@ function AddPlatformsCard({ platforms }: { platforms: ModelPickerState["unconfig
 					{m.provider_setup_guide()}
 					<IconExternalLink className="h-4 w-4" />
 				</a>
-			</CardContent>
-		</Card>
+			</div>
+		</Section>
 	);
 }
 

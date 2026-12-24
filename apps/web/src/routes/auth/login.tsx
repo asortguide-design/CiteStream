@@ -1,7 +1,7 @@
 /**
  * /auth/login - Login page
  *
- * Local/cloud modes: email/password form beside the sales panel.
+ * Local/cloud modes: email/password form beside a worked example of the product.
  * Demo mode: signs in to the shared account automatically — a demo visitor
  * is already looking, and has nothing to buy.
  * Whitelabel mode: auto-redirects to Auth0 SSO (no form shown).
@@ -20,10 +20,10 @@ import { Label } from "@workspace/ui/components/label";
 import { Separator } from "@workspace/ui/components/separator";
 import { useEffect, useState } from "react";
 import { AuthSplitLayout } from "@/components/auth/auth-split-layout";
-import { SalesFooterLinks, SalesPanel } from "@/components/auth/sales-panel";
 import FullPageCard from "@/components/full-page-card";
 import { LegalConsentNotice } from "@/components/legal-consent-notice";
 import { RichMessage } from "@/components/rich-message";
+import { useAppName } from "@/hooks/use-app-name";
 import { CaptchaError, captchaFailedMessage, isCaptchaRejection, useTurnstile } from "@/hooks/use-turnstile";
 import { type AttributionParams, attributionParams } from "@/lib/attribution";
 import { safeReturnTo } from "@/lib/return-to";
@@ -223,6 +223,7 @@ export function EmailPasswordLogin({
 	canRegister?: boolean;
 }) {
 	const navigate = useNavigate();
+	const appName = useAppName();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
@@ -272,9 +273,9 @@ export function EmailPasswordLogin({
 	return (
 		<AuthSplitLayout
 			title={m.welcome_back()}
-			subtitle={isCloud ? m.check_in_on_your() : m.sign_in_to_your_elmo()}
-			pitch={<SalesPanel variant={isCloud ? "cloud" : "self-hosted"} source={source} />}
-			footer={<SalesFooterLinks source={source} />}
+			subtitle={isCloud ? m.check_in_on_your() : m.sign_in_to_app({ name: appName })}
+			isCloud={isCloud}
+			source={source}
 		>
 			{isCloud && (
 				<div className="space-y-4 w-full pb-4">

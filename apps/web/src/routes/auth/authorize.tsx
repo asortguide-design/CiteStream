@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@workspace/ui/components/alert";
 import { Button } from "@workspace/ui/components/button";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
+import { useAppName } from "@/hooks/use-app-name";
 import { buildTitle, getAppName } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 import { getMcpClientFn } from "@/server/mcp-clients";
@@ -40,6 +41,7 @@ function AuthorizePage() {
 	const search = Route.useSearch();
 	const { viewer } = Route.useRouteContext();
 	const { client } = Route.useLoaderData();
+	const appName = useAppName();
 	const [connecting, setConnecting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -79,7 +81,7 @@ function AuthorizePage() {
 
 	if (!client) {
 		return (
-			<FullPageCard title={m.connect_to_elmo()} subtitle={m.this_client_isnt_registered()}>
+			<FullPageCard title={m.connect_to_app({ name: appName })} subtitle={m.this_client_isnt_registered()}>
 				<Alert variant="destructive">
 					<AlertDescription>{m.continuing_will_not_work()}</AlertDescription>
 				</Alert>
@@ -88,14 +90,17 @@ function AuthorizePage() {
 	}
 
 	return (
-		<FullPageCard title={m.connect_to_elmo()} subtitle={m.label_is_asking_to({ label })}>
+		<FullPageCard
+			title={m.connect_to_app({ name: appName })}
+			subtitle={m.label_wants_your_data({ label, name: appName })}
+		>
 			<div className="w-full space-y-4">
 				{error && (
 					<Alert variant="destructive">
 						<AlertDescription>{error}</AlertDescription>
 					</Alert>
 				)}
-				<dl className="rounded-lg border bg-muted/40 p-4 text-sm space-y-2">
+				<dl className="rounded-lg border p-4 text-sm space-y-2">
 					<div className="flex flex-wrap items-baseline gap-x-2">
 						<dt className="text-muted-foreground">{m.client()}</dt>
 						<dd className="font-medium break-all">{label}</dd>
@@ -117,7 +122,7 @@ function AuthorizePage() {
 				</dl>
 				{client.loopbackOnly && (
 					<Alert>
-						<AlertDescription>{m.this_client_runs_on()}</AlertDescription>
+						<AlertDescription>{m.client_runs_on_your_computer({ name: appName })}</AlertDescription>
 					</Alert>
 				)}
 				<p className="text-sm text-muted-foreground">

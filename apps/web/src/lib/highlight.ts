@@ -1,4 +1,5 @@
-export const HIGHLIGHT_CLASS = "rounded-sm bg-yellow-200 px-0.5 text-inherit";
+/** A search match. Never the marker yellow, which only ever marks the brand. */
+export const HIGHLIGHT_CLASS = "rounded-sm bg-primary/20 px-0.5 text-inherit";
 
 export interface HighlightPart {
 	text: string;
@@ -24,6 +25,8 @@ export function splitHighlights(text: string, term: string): HighlightPart[] {
 interface HastNode {
 	type: string;
 	value?: string;
+	tagName?: string;
+	properties?: Record<string, unknown>;
 	children?: HastNode[];
 }
 
@@ -102,4 +105,48 @@ function markTextNode(node: PositionedNode, range: MarkRange): HastNode[] {
 		mark(value.slice(from, to)),
 		...(to < value.length ? [{ type: "text", value: value.slice(to) }] : []),
 	];
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Whole names only, so "Acme" isn't found in "Acmeville"; longest first, so "Acme Air" isn't read as "Acme". */
+function namePattern(names: readonly string[]): RegExp | null {
+	const alternatives = names.filter((name) => name.trim()).sort((a, b) => b.length - a.length);
+	if (alternatives.length === 0) return null;
+	return new RegExp(
+		`(?<![\\p{L}\\p{M}\\p{N}])(${alternatives.map(escapeRegExp).join("|")})(?![\\p{L}\\p{M}\\p{N}])`,
+		"giu",
+	);
+}
+
+export interface NameClasses {
+	brand?: string;
+	rivals: readonly string[];
+	brandClass: string;
+	rivalClass: string;
+}
+
+/** Rehype plugin styling every place the answer names the brand or one of its rivals. */
+export function rehypeNames({ brand, rivals, brandClass, rivalClass }: NameClasses) {
+	const pattern = namePattern(brand ? [brand, ...rivals] : rivals);
+	const styled = (text: string): HastNode => ({
+		type: "element",
+		tagName: "span",
+		properties: { className: [text.toLowerCase() === brand?.toLowerCase() ? brandClass : rivalClass] },
+		children: [{ type: "text", value: text }],
+	});
+	const visit = (node: HastNode) => {
+		if (!node.children || !pattern) return;
+		node.children = node.children.flatMap((child): HastNode[] => {
+			if (child.type !== "text" || !child.value) {
+				visit(child);
+				return [child];
+			}
+			// A split on a capturing pattern puts every match at an odd index.
+			return child.value
+				.split(pattern)
+				.flatMap((text, i) => (text ? [i % 2 === 1 ? styled(text) : { type: "text", value: text }] : []));
+		});
+	};
+	return () => visit;
 }

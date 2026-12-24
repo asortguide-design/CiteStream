@@ -4,7 +4,6 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { DEFAULT_APP_NAME } from "@workspace/config/constants";
-import { Card } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -35,7 +34,7 @@ function ApiSettingsPage() {
 	return (
 		<div className="space-y-6">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.api_docs()}</h1>
+				<h1 className="text-2xl font-bold tracking-tight">{m.api_docs()}</h1>
 				<p className="max-w-2xl text-muted-foreground">{m.programmatic_interface_for_app_name({ appName })}</p>
 			</header>
 
@@ -49,9 +48,9 @@ function ApiSettingsPage() {
 			{/* The SDKs are published under Elmo's name, so a whitelabel deployment doesn't advertise them. */}
 			{mode && mode !== "whitelabel" && <SdkSection baseUrl={baseUrl} />}
 
-			<Card className="overflow-hidden p-0">
+			<div className="overflow-hidden rounded-lg border">
 				<ApiReferenceEmbed />
-			</Card>
+			</div>
 		</div>
 	);
 }
@@ -93,7 +92,7 @@ function SdkSection({ baseUrl }: { baseUrl: string }) {
 	return (
 		<section className="max-w-4xl space-y-3">
 			<div className="space-y-1">
-				<h2 className="text-lg font-semibold">{m.sdks()}</h2>
+				<h2 className="text-base font-semibold">{m.sdks()}</h2>
 				<p className="text-sm text-muted-foreground">{m.typed_clients_for_this()}</p>
 			</div>
 			<Tabs defaultValue={sdks[0].value}>

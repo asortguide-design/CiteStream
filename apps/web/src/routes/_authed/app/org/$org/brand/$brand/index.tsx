@@ -1,4 +1,4 @@
-import { IconActivity, IconArrowRight, IconClock, IconInfoCircle, IconList, IconRefresh } from "@tabler/icons-react";
+import { IconClock } from "@tabler/icons-react";
 import { createFileRoute, Link, useRouteContext } from "@tanstack/react-router";
 import { labelForModelFilter } from "@workspace/config/model-filter";
 import type { ClientConfig } from "@workspace/config/types";
@@ -8,9 +8,13 @@ import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { type ReactNode, useEffect } from "react";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
+import { EmptyState, LoadFailed } from "@/components/kit";
 import { CompetitiveLandscape } from "@/components/overview/competitive-landscape";
-import { HeadlineCard } from "@/components/overview/headline-card";
-import { FilterSection, PageHeader } from "@/components/page-header";
+import { Headline } from "@/components/overview/headline";
+import { MeasureRow } from "@/components/overview/measure-row";
+import { NextStepsSection } from "@/components/overview/next-steps";
+import { TopChanges } from "@/components/overview/top-changes";
+import { PageHeader } from "@/components/page-header";
 import PromptWizard from "@/components/prompt-wizard";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBrand } from "@/hooks/use-brands";
@@ -18,7 +22,6 @@ import { useDashboardSummary } from "@/hooks/use-dashboard-summary";
 import { useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
-import { brandRank, LANDSCAPE_METRICS } from "@/lib/landscape";
 import { describeTargetSchedule, type TrackedTarget } from "@/lib/model-filter";
 import { setPersonProperties } from "@/lib/posthog";
 import { pageHead } from "@/lib/route-head";
@@ -64,147 +67,81 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/")({
 	component: DashboardPage,
 });
 
-function StatWithTooltip({
-	icon: Icon,
-	label,
-	value,
-	tooltip,
-}: {
-	icon: typeof IconList;
-	label: string;
-	value: string | number;
-	tooltip: ReactNode;
-}) {
+function TrackingStat({ label, value, children }: { label: string; value: string; children: ReactNode }) {
 	return (
 		<Tooltip>
-			<TooltipTrigger render={<div className="flex items-center gap-2 cursor-help" />}>
-				<Icon className="h-4 w-4 flex-shrink-0" />
-				<span>
-					<span className="font-semibold text-foreground">{value}</span> {label}
-				</span>
-				<IconInfoCircle className="h-3.5 w-3.5 opacity-50" />
+			<TooltipTrigger className="cursor-help rounded-sm text-left underline decoration-border decoration-dotted underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+				<span className="font-medium text-foreground">{value}</span> {label}
 			</TooltipTrigger>
-			<TooltipContent className="max-w-xs text-sm">{tooltip}</TooltipContent>
+			<TooltipContent className="max-w-xs text-sm">{children}</TooltipContent>
 		</Tooltip>
 	);
 }
 
-const STAT_PLACEHOLDERS = [
-	{
-		get label() {
-			return m.prompts_tracked();
-		},
-		icon: IconList,
-	},
-	{
-		get label() {
-			return m.evaluations();
-		},
-		icon: IconActivity,
-	},
-	{
-		get label() {
-			return m.run_frequency();
-		},
-		icon: IconClock,
-	},
-	{
-		get label() {
-			return m.last_updated();
-		},
-		icon: IconRefresh,
-	},
-];
+/** An intro over a line per tracked platform, or one sentence when there are none. */
+function PerTarget({
+	targets,
+	intro,
+	none,
+	describe,
+}: {
+	targets: TrackedTarget[];
+	intro: string;
+	none: string;
+	describe: (target: TrackedTarget) => string;
+}) {
+	if (targets.length === 0) return none;
+	return (
+		<>
+			<p>{intro}</p>
+			<ul className="mt-1 space-y-0.5">
+				{targets.map((target) => (
+					<li key={target.value}>{describe(target)}</li>
+				))}
+			</ul>
+		</>
+	);
+}
 
 function TrackingStats({
-	loading,
-	totalPrompts,
-	totalRuns,
-	lastUpdatedAt,
+	summary,
 	delayHours,
 	trackedTargets,
 }: {
-	loading: boolean;
-	totalPrompts: number;
-	totalRuns: number;
-	lastUpdatedAt: string | null;
+	summary?: DashboardSummaryResponse;
 	delayHours: number;
 	trackedTargets: TrackedTarget[];
 }) {
-	if (loading) {
-		return (
-			<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
-				{STAT_PLACEHOLDERS.map(({ label, icon: Icon }) => (
-					<div key={label} className="flex items-center gap-2">
-						<Icon className="h-4 w-4 flex-shrink-0" />
-						<Skeleton className="h-4 w-28" />
-					</div>
-				))}
-			</div>
-		);
-	}
-
+	if (!summary) return <Skeleton className="h-5 w-full max-w-lg" />;
+	const { totalPrompts, totalRuns, lastUpdatedAt } = summary;
 	return (
-		<div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
-			<StatWithTooltip
-				icon={IconList}
-				label={m.prompts_tracked()}
-				value={totalPrompts.toLocaleString(getLocale())}
-				tooltip={
-					trackedTargets.length > 0 ? (
-						<>
-							<p>{m.prompts_monitored_evaluated_on()}</p>
-							<ul className="mt-1 space-y-0.5">
-								{trackedTargets.map((target) => (
-									<li key={target.value}>{labelForModelFilter(target.value)}</li>
-								))}
-							</ul>
-						</>
-					) : (
-						m.prompts_monitored_no_platforms()
-					)
-				}
-			/>
-			<StatWithTooltip
-				icon={IconActivity}
-				label={m.evaluations()}
-				value={totalRuns.toLocaleString(getLocale())}
-				tooltip={m.total_number_of_times()}
-			/>
-			<StatWithTooltip
-				icon={IconClock}
-				label={m.run_frequency()}
-				value={formatRunFrequency(delayHours)}
-				tooltip={
-					trackedTargets.length > 0 ? (
-						<>
-							{/* One rate for the brand is a summary, not the truth: a
-							    grounded call samples far less often than a scraped one,
-							    and self-hosted repeats every sample. */}
-							<p>{m.how_often_each_platform()}</p>
-							<ul className="mt-1 space-y-0.5">
-								{trackedTargets.map((target) => (
-									<li key={target.value}>{describeTargetSchedule(target)}</li>
-								))}
-							</ul>
-						</>
-					) : (
-						m.no_platforms_are_configured()
-					)
-				}
-			/>
-			<StatWithTooltip
-				icon={IconRefresh}
-				label={m.last_updated()}
-				value={formatRelativeTime(lastUpdatedAt)}
-				tooltip={
-					lastUpdatedAt
-						? m.the_last_prompts_we({
-								date: new Date(lastUpdatedAt).toLocaleString(getLocale()),
-							})
-						: m.no_evaluations_have_been()
-				}
-			/>
+		<div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+			<TrackingStat label={m.prompts_tracked()} value={totalPrompts.toLocaleString(getLocale())}>
+				<PerTarget
+					targets={trackedTargets}
+					intro={m.prompts_monitored_evaluated_on()}
+					none={m.prompts_monitored_no_platforms()}
+					describe={(target) => labelForModelFilter(target.value)}
+				/>
+			</TrackingStat>
+			<TrackingStat label={m.evaluations()} value={totalRuns.toLocaleString(getLocale())}>
+				{m.total_number_of_times()}
+			</TrackingStat>
+			{/* One rate for the brand is a summary, not the truth: a grounded call samples far less often than a
+			    scraped one, and self-hosted repeats every sample. */}
+			<TrackingStat label={m.run_frequency()} value={formatRunFrequency(delayHours)}>
+				<PerTarget
+					targets={trackedTargets}
+					intro={m.how_often_each_platform()}
+					none={m.no_platforms_are_configured()}
+					describe={describeTargetSchedule}
+				/>
+			</TrackingStat>
+			<TrackingStat label={m.last_updated()} value={formatRelativeTime(lastUpdatedAt)}>
+				{lastUpdatedAt
+					? m.the_last_prompts_we({ date: new Date(lastUpdatedAt).toLocaleString(getLocale()) })
+					: m.no_evaluations_have_been()}
+			</TrackingStat>
 		</div>
 	);
 }
@@ -215,51 +152,43 @@ function TrackingStats({
  */
 function AwaitingFirstEvaluation({ totalPrompts, hasPrompts }: { totalPrompts: number; hasPrompts: boolean }) {
 	const params = useBrandParams();
-	const hasEnabledPrompts = totalPrompts > 0;
-	const message = hasEnabledPrompts
-		? m.you_are_ready_to()
-		: hasPrompts
-			? m.you_have_prompts_configured()
-			: m.set_up_prompts_to();
-
+	const waiting = totalPrompts > 0;
 	return (
-		<div className="flex flex-1 flex-col items-center justify-center p-8 max-w-xl mx-auto text-center">
-			<div className="rounded-full bg-muted p-4 mb-6">
-				<IconClock className="h-10 w-10 text-muted-foreground" />
-			</div>
-			<h2 className="text-2xl font-bold mb-3">
-				{hasEnabledPrompts ? m.waiting_for_first_evaluation() : m.no_data_yet()}
-			</h2>
-			<p className="text-muted-foreground mb-6 text-balance">{message}</p>
-			<div className="flex flex-col gap-3 w-full">
-				{hasEnabledPrompts && (
-					<div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-						<div className="flex items-center gap-2">
-							<IconList className="h-5 w-5 text-muted-foreground" />
-							<span className="text-sm">{m.prompts_configured_and_enabled()}</span>
-						</div>
-						<span className="font-semibold">{totalPrompts.toLocaleString(getLocale())}</span>
-					</div>
+		<PageHeader title={m.overview()} subtitle={m.how_ai_answers_talk()}>
+			<EmptyState
+				icon={waiting ? IconClock : undefined}
+				title={waiting ? m.waiting_for_first_evaluation() : m.no_data_yet()}
+				action={
+					<Link
+						to="/app/org/$org/brand/$brand/settings/prompts"
+						params={params}
+						className={buttonVariants({ variant: waiting ? "outline" : "default" })}
+					>
+						{waiting ? m.view_your_prompts() : hasPrompts ? m.edit_prompts() : m.set_up_prompts()}
+					</Link>
+				}
+			>
+				<p>{waiting ? m.you_are_ready_to() : hasPrompts ? m.you_have_prompts_configured() : m.set_up_prompts_to()}</p>
+				{waiting && (
+					<>
+						<p className="mt-2">
+							{m.prompts_configured_and_enabled()}:{" "}
+							<span className="font-medium text-foreground">{totalPrompts.toLocaleString(getLocale())}</span>
+						</p>
+						<p className="mt-2">{m.refresh_this_page_in()}</p>
+					</>
 				)}
-				<Link
-					to="/app/org/$org/brand/$brand/settings/prompts"
-					params={params}
-					className={buttonVariants({ variant: "outline", className: "w-full" })}
-				>
-					{hasEnabledPrompts ? m.view_your_prompts() : hasPrompts ? m.edit_prompts() : m.set_up_prompts()}{" "}
-					<IconArrowRight className="h-4 w-4 ml-1" />
-				</Link>
-			</div>
-			{hasEnabledPrompts && <p className="text-xs text-muted-foreground mt-6">{m.refresh_this_page_in()}</p>}
-		</div>
+			</EmptyState>
+		</PageHeader>
 	);
 }
 
 function ResearchBrandData({ brandId, clientConfig }: { brandId: string; clientConfig?: ClientConfig }) {
+	const { data: brand } = useBrand();
 	return (
-		<div className="space-y-6 max-w-2xl p-4">
+		<div className="max-w-2xl space-y-6">
 			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">{m.research_brand_data()}</h2>
+				<h1 className="text-2xl font-bold tracking-tight">{m.set_up_brand_title({ name: brand?.name ?? brandId })}</h1>
 				<p className="text-muted-foreground text-balance">{m.we_will_analyze_your()}</p>
 			</div>
 			<PromptWizard
@@ -279,37 +208,6 @@ function useReportedPromptCount(totalPrompts: number | undefined) {
 	}, [totalPrompts]);
 }
 
-function OverviewFigures({
-	summary,
-	loading,
-	failed,
-}: {
-	summary?: DashboardSummaryResponse;
-	loading: boolean;
-	failed: boolean;
-}) {
-	if (failed) {
-		return <p className="py-8 text-center text-sm text-muted-foreground">{m.couldnt_load_overview_right()}</p>;
-	}
-	const landscape = summary?.landscape;
-	return (
-		<>
-			<div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-				{LANDSCAPE_METRICS.map((metric) => (
-					<HeadlineCard
-						key={metric}
-						metric={metric}
-						card={summary?.cards[metric]}
-						rank={landscape ? brandRank(landscape, metric) : 0}
-						loading={loading}
-					/>
-				))}
-			</div>
-			<CompetitiveLandscape landscape={landscape} loading={loading} />
-		</>
-	);
-}
-
 // A brand that failed to load also lands on the wizard, the safe fallback.
 function showsOnboarding(isLoading: boolean, brand: { trackingState: BrandTrackingState } | undefined): boolean {
 	if (isLoading) return false;
@@ -322,17 +220,13 @@ function DashboardPage() {
 	const { model, lookback, tags, countries, languages } = useListFilters();
 	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
+	const filters = { lookback, model: modelParam, tags, countries, languages };
 	const {
 		data: summary,
 		isLoading: isLoadingSummary,
 		error: summaryError,
-	} = useDashboardSummary(brand?.id, {
-		lookback,
-		model: modelParam,
-		tags,
-		countries,
-		languages,
-	});
+		refetch,
+	} = useDashboardSummary(brand?.id, filters);
 	const narrowed = tags.length > 0 || countries.length > 0 || languages.length > 0;
 	useReportedPromptCount(narrowed ? undefined : summary?.totalPrompts);
 	const context = useRouteContext({ from: BRAND_ROUTE_ID }) as { clientConfig?: ClientConfig };
@@ -351,39 +245,37 @@ function DashboardPage() {
 	}
 
 	return (
-		<div className="flex flex-1 flex-col">
-			{/* Wide screens fit the page to the viewport below the 4rem site header, the inset's margins and
-			    borders, and the page content's padding, so a long list of competitors scrolls inside the
-			    landscape instead of the page. */}
-			<div className="flex w-full max-w-[1600px] flex-col gap-4 xl:h-[max(40rem,calc(100svh-8rem-2px))]">
-				<PageHeader
-					title={m.overview()}
-					subtitle={m.how_ai_answers_talk()}
-					infoContent={<p>{m.each_figure_counts_every()}</p>}
-				>
-					<FilterSection>
-						<FilterBar
-							availableTags={promptsSummary?.availableTags ?? []}
-							trackedTargets={trackedTargets}
-							showSearch={false}
-							showModelSelector
-						/>
-					</FilterSection>
-				</PageHeader>
-
-				<OverviewFigures summary={summary} loading={loading} failed={!!summaryError && !summary} />
-
-				<section className="shrink-0 pt-2">
-					<TrackingStats
-						loading={loading}
-						totalPrompts={summary?.totalPrompts ?? 0}
-						totalRuns={summary?.totalRuns ?? 0}
-						lastUpdatedAt={summary?.lastUpdatedAt ?? null}
-						delayHours={brand?.delayOverrideHours ?? clientConfig?.defaultDelayHours ?? 24}
-						trackedTargets={trackedTargets}
-					/>
-				</section>
+		<div className="w-full max-w-[1600px] space-y-5">
+			<PageHeader
+				title={m.overview()}
+				subtitle={m.how_ai_answers_talk()}
+				infoContent={<p>{m.each_figure_counts_every()}</p>}
+			>
+				<FilterBar
+					availableTags={promptsSummary?.availableTags ?? []}
+					trackedTargets={trackedTargets}
+					showSearch={false}
+					showModelSelector
+				/>
+			</PageHeader>
+			{summaryError && !summary ? (
+				<LoadFailed onRetry={() => refetch()} />
+			) : (
+				<>
+					<Headline summary={summary} narrowed={narrowed || !!modelParam} />
+					<MeasureRow summary={summary} loading={loading} />
+					<CompetitiveLandscape landscape={summary?.landscape} loading={loading} />
+				</>
+			)}
+			<div className="grid items-start gap-5 lg:grid-cols-2">
+				<NextStepsSection />
+				<TopChanges filters={filters} brand={brand?.name ?? ""} />
 			</div>
+			<TrackingStats
+				summary={summary}
+				delayHours={brand?.delayOverrideHours ?? clientConfig?.defaultDelayHours ?? 24}
+				trackedTargets={trackedTargets}
+			/>
 		</div>
 	);
 }

@@ -23,6 +23,7 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
+import { Route as RTokenRouteImport } from './routes/r/$token'
 import { Route as DotwellKnownOauthAuthorizationServerIndexRouteImport } from './routes/[.]well-known/oauth-authorization-server/index'
 import { Route as DotwellKnownOauthAuthorizationServerSplatRouteImport } from './routes/[.]well-known/oauth-authorization-server/$'
 import { Route as DotwellKnownOauthProtectedResourceIndexRouteImport } from './routes/[.]well-known/oauth-protected-resource/index'
@@ -83,12 +84,27 @@ import { Route as ApiV1PromptsPromptIdRunsIndexRouteImport } from './routes/api/
 import { Route as ApiV1PromptsPromptIdRunsRunIdRouteImport } from './routes/api/v1/prompts/$promptId/runs/$runId'
 import { Route as AuthedAppOrgOrgBrandBrandIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/index'
 import { Route as AuthedAppOrgOrgBrandBrandSplatRouteImport } from './routes/_authed/app/org/$org/brand/$brand/$'
+import { Route as AuthedAppOrgOrgBrandBrandActionsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/actions'
+import { Route as AuthedAppOrgOrgBrandBrandActivityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/activity'
+import { Route as AuthedAppOrgOrgBrandBrandBacklinksRouteImport } from './routes/_authed/app/org/$org/brand/$brand/backlinks'
+import { Route as AuthedAppOrgOrgBrandBrandChangesRouteImport } from './routes/_authed/app/org/$org/brand/$brand/changes'
 import { Route as AuthedAppOrgOrgBrandBrandCitationsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/citations'
+import { Route as AuthedAppOrgOrgBrandBrandContentRouteImport } from './routes/_authed/app/org/$org/brand/$brand/content'
+import { Route as AuthedAppOrgOrgBrandBrandFactCheckRouteImport } from './routes/_authed/app/org/$org/brand/$brand/fact-check'
+import { Route as AuthedAppOrgOrgBrandBrandKeywordsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/keywords'
+import { Route as AuthedAppOrgOrgBrandBrandMarketsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/markets'
 import { Route as AuthedAppOrgOrgBrandBrandOpportunitiesRouteImport } from './routes/_authed/app/org/$org/brand/$brand/opportunities'
+import { Route as AuthedAppOrgOrgBrandBrandOutreachRouteImport } from './routes/_authed/app/org/$org/brand/$brand/outreach'
+import { Route as AuthedAppOrgOrgBrandBrandPersonasRouteImport } from './routes/_authed/app/org/$org/brand/$brand/personas'
 import { Route as AuthedAppOrgOrgBrandBrandQueryFanOutRouteImport } from './routes/_authed/app/org/$org/brand/$brand/query-fan-out'
+import { Route as AuthedAppOrgOrgBrandBrandReportsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/reports'
 import { Route as AuthedAppOrgOrgBrandBrandResponsesRouteImport } from './routes/_authed/app/org/$org/brand/$brand/responses'
+import { Route as AuthedAppOrgOrgBrandBrandSearchSourcesRouteImport } from './routes/_authed/app/org/$org/brand/$brand/search-sources'
 import { Route as AuthedAppOrgOrgBrandBrandSentimentRouteImport } from './routes/_authed/app/org/$org/brand/$brand/sentiment'
 import { Route as AuthedAppOrgOrgBrandBrandShareOfVoiceRouteImport } from './routes/_authed/app/org/$org/brand/$brand/share-of-voice'
+import { Route as AuthedAppOrgOrgBrandBrandSiteHealthRouteImport } from './routes/_authed/app/org/$org/brand/$brand/site-health'
+import { Route as AuthedAppOrgOrgBrandBrandTrafficRouteImport } from './routes/_authed/app/org/$org/brand/$brand/traffic'
+import { Route as AuthedAppOrgOrgBrandBrandValueRouteImport } from './routes/_authed/app/org/$org/brand/$brand/value'
 import { Route as AuthedAppOrgOrgBrandBrandVisibilityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/visibility'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/index'
 import { Route as AuthedAppOrgOrgBrandBrandPromptsPromptIdRouteImport } from './routes/_authed/app/org/$org/brand/$brand/prompts/$promptId'
@@ -96,6 +112,7 @@ import { Route as AuthedAppOrgOrgBrandBrandPromptsEditRouteImport } from './rout
 import { Route as AuthedAppOrgOrgBrandBrandSettingsIndexRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/index'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsBrandRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/brand'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsCompetitorsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/competitors'
+import { Route as AuthedAppOrgOrgBrandBrandSettingsKnowledgeRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/knowledge'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsLlmsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/llms'
 import { Route as AuthedAppOrgOrgBrandBrandSettingsPromptsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/settings/prompts'
 
@@ -167,6 +184,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   id: '/auth/reset-password',
   path: '/auth/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RTokenRoute = RTokenRouteImport.update({
+  id: '/r/$token',
+  path: '/r/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownOauthAuthorizationServerIndexRoute =
@@ -499,10 +521,58 @@ const AuthedAppOrgOrgBrandBrandSplatRoute =
     path: '/$',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandActionsRoute =
+  AuthedAppOrgOrgBrandBrandActionsRouteImport.update({
+    id: '/actions',
+    path: '/actions',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandActivityRoute =
+  AuthedAppOrgOrgBrandBrandActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandBacklinksRoute =
+  AuthedAppOrgOrgBrandBrandBacklinksRouteImport.update({
+    id: '/backlinks',
+    path: '/backlinks',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandChangesRoute =
+  AuthedAppOrgOrgBrandBrandChangesRouteImport.update({
+    id: '/changes',
+    path: '/changes',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandCitationsRoute =
   AuthedAppOrgOrgBrandBrandCitationsRouteImport.update({
     id: '/citations',
     path: '/citations',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandContentRoute =
+  AuthedAppOrgOrgBrandBrandContentRouteImport.update({
+    id: '/content',
+    path: '/content',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandFactCheckRoute =
+  AuthedAppOrgOrgBrandBrandFactCheckRouteImport.update({
+    id: '/fact-check',
+    path: '/fact-check',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandKeywordsRoute =
+  AuthedAppOrgOrgBrandBrandKeywordsRouteImport.update({
+    id: '/keywords',
+    path: '/keywords',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandMarketsRoute =
+  AuthedAppOrgOrgBrandBrandMarketsRouteImport.update({
+    id: '/markets',
+    path: '/markets',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
 const AuthedAppOrgOrgBrandBrandOpportunitiesRoute =
@@ -511,16 +581,40 @@ const AuthedAppOrgOrgBrandBrandOpportunitiesRoute =
     path: '/opportunities',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandOutreachRoute =
+  AuthedAppOrgOrgBrandBrandOutreachRouteImport.update({
+    id: '/outreach',
+    path: '/outreach',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandPersonasRoute =
+  AuthedAppOrgOrgBrandBrandPersonasRouteImport.update({
+    id: '/personas',
+    path: '/personas',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandQueryFanOutRoute =
   AuthedAppOrgOrgBrandBrandQueryFanOutRouteImport.update({
     id: '/query-fan-out',
     path: '/query-fan-out',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandReportsRoute =
+  AuthedAppOrgOrgBrandBrandReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandResponsesRoute =
   AuthedAppOrgOrgBrandBrandResponsesRouteImport.update({
     id: '/responses',
     path: '/responses',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandSearchSourcesRoute =
+  AuthedAppOrgOrgBrandBrandSearchSourcesRouteImport.update({
+    id: '/search-sources',
+    path: '/search-sources',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
 const AuthedAppOrgOrgBrandBrandSentimentRoute =
@@ -533,6 +627,24 @@ const AuthedAppOrgOrgBrandBrandShareOfVoiceRoute =
   AuthedAppOrgOrgBrandBrandShareOfVoiceRouteImport.update({
     id: '/share-of-voice',
     path: '/share-of-voice',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandSiteHealthRoute =
+  AuthedAppOrgOrgBrandBrandSiteHealthRouteImport.update({
+    id: '/site-health',
+    path: '/site-health',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandTrafficRoute =
+  AuthedAppOrgOrgBrandBrandTrafficRouteImport.update({
+    id: '/traffic',
+    path: '/traffic',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
+const AuthedAppOrgOrgBrandBrandValueRoute =
+  AuthedAppOrgOrgBrandBrandValueRouteImport.update({
+    id: '/value',
+    path: '/value',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
 const AuthedAppOrgOrgBrandBrandVisibilityRoute =
@@ -577,6 +689,12 @@ const AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute =
     path: '/settings/competitors',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute =
+  AuthedAppOrgOrgBrandBrandSettingsKnowledgeRouteImport.update({
+    id: '/settings/knowledge',
+    path: '/settings/knowledge',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandSettingsLlmsRoute =
   AuthedAppOrgOrgBrandBrandSettingsLlmsRouteImport.update({
     id: '/settings/llms',
@@ -604,6 +722,7 @@ export interface FileRoutesByFullPath {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/r/$token': typeof RTokenRoute
   '/.well-known/oauth-authorization-server/$': typeof DotwellKnownOauthAuthorizationServerSplatRoute
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
@@ -663,18 +782,34 @@ export interface FileRoutesByFullPath {
   '/api/v1/brands/$brandId/tags/': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  '/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
+  '/app/org/$org/brand/$brand/activity': typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  '/app/org/$org/brand/$brand/backlinks': typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
+  '/app/org/$org/brand/$brand/changes': typeof AuthedAppOrgOrgBrandBrandChangesRoute
   '/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  '/app/org/$org/brand/$brand/content': typeof AuthedAppOrgOrgBrandBrandContentRoute
+  '/app/org/$org/brand/$brand/fact-check': typeof AuthedAppOrgOrgBrandBrandFactCheckRoute
+  '/app/org/$org/brand/$brand/keywords': typeof AuthedAppOrgOrgBrandBrandKeywordsRoute
+  '/app/org/$org/brand/$brand/markets': typeof AuthedAppOrgOrgBrandBrandMarketsRoute
   '/app/org/$org/brand/$brand/opportunities': typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
+  '/app/org/$org/brand/$brand/outreach': typeof AuthedAppOrgOrgBrandBrandOutreachRoute
+  '/app/org/$org/brand/$brand/personas': typeof AuthedAppOrgOrgBrandBrandPersonasRoute
   '/app/org/$org/brand/$brand/query-fan-out': typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
+  '/app/org/$org/brand/$brand/reports': typeof AuthedAppOrgOrgBrandBrandReportsRoute
   '/app/org/$org/brand/$brand/responses': typeof AuthedAppOrgOrgBrandBrandResponsesRoute
+  '/app/org/$org/brand/$brand/search-sources': typeof AuthedAppOrgOrgBrandBrandSearchSourcesRoute
   '/app/org/$org/brand/$brand/sentiment': typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   '/app/org/$org/brand/$brand/share-of-voice': typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
+  '/app/org/$org/brand/$brand/site-health': typeof AuthedAppOrgOrgBrandBrandSiteHealthRoute
+  '/app/org/$org/brand/$brand/traffic': typeof AuthedAppOrgOrgBrandBrandTrafficRoute
+  '/app/org/$org/brand/$brand/value': typeof AuthedAppOrgOrgBrandBrandValueRoute
   '/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   '/app/org/$org/brand/$brand/': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   '/app/org/$org/brand/$brand/settings/brand': typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
   '/app/org/$org/brand/$brand/settings/competitors': typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
+  '/app/org/$org/brand/$brand/settings/knowledge': typeof AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute
   '/app/org/$org/brand/$brand/settings/llms': typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   '/app/org/$org/brand/$brand/settings/prompts': typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   '/app/org/$org/brand/$brand/prompts/': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
@@ -691,6 +826,7 @@ export interface FileRoutesByTo {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/r/$token': typeof RTokenRoute
   '/.well-known/oauth-authorization-server/$': typeof DotwellKnownOauthAuthorizationServerSplatRoute
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
@@ -747,18 +883,34 @@ export interface FileRoutesByTo {
   '/api/v1/brands/$brandId/tags': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  '/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
+  '/app/org/$org/brand/$brand/activity': typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  '/app/org/$org/brand/$brand/backlinks': typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
+  '/app/org/$org/brand/$brand/changes': typeof AuthedAppOrgOrgBrandBrandChangesRoute
   '/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  '/app/org/$org/brand/$brand/content': typeof AuthedAppOrgOrgBrandBrandContentRoute
+  '/app/org/$org/brand/$brand/fact-check': typeof AuthedAppOrgOrgBrandBrandFactCheckRoute
+  '/app/org/$org/brand/$brand/keywords': typeof AuthedAppOrgOrgBrandBrandKeywordsRoute
+  '/app/org/$org/brand/$brand/markets': typeof AuthedAppOrgOrgBrandBrandMarketsRoute
   '/app/org/$org/brand/$brand/opportunities': typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
+  '/app/org/$org/brand/$brand/outreach': typeof AuthedAppOrgOrgBrandBrandOutreachRoute
+  '/app/org/$org/brand/$brand/personas': typeof AuthedAppOrgOrgBrandBrandPersonasRoute
   '/app/org/$org/brand/$brand/query-fan-out': typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
+  '/app/org/$org/brand/$brand/reports': typeof AuthedAppOrgOrgBrandBrandReportsRoute
   '/app/org/$org/brand/$brand/responses': typeof AuthedAppOrgOrgBrandBrandResponsesRoute
+  '/app/org/$org/brand/$brand/search-sources': typeof AuthedAppOrgOrgBrandBrandSearchSourcesRoute
   '/app/org/$org/brand/$brand/sentiment': typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   '/app/org/$org/brand/$brand/share-of-voice': typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
+  '/app/org/$org/brand/$brand/site-health': typeof AuthedAppOrgOrgBrandBrandSiteHealthRoute
+  '/app/org/$org/brand/$brand/traffic': typeof AuthedAppOrgOrgBrandBrandTrafficRoute
+  '/app/org/$org/brand/$brand/value': typeof AuthedAppOrgOrgBrandBrandValueRoute
   '/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   '/app/org/$org/brand/$brand': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   '/app/org/$org/brand/$brand/settings/brand': typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
   '/app/org/$org/brand/$brand/settings/competitors': typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
+  '/app/org/$org/brand/$brand/settings/knowledge': typeof AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute
   '/app/org/$org/brand/$brand/settings/llms': typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   '/app/org/$org/brand/$brand/settings/prompts': typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   '/app/org/$org/brand/$brand/prompts': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
@@ -780,6 +932,7 @@ export interface FileRoutesById {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/r/$token': typeof RTokenRoute
   '/.well-known/oauth-authorization-server/$': typeof DotwellKnownOauthAuthorizationServerSplatRoute
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/_authed/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
@@ -839,18 +992,34 @@ export interface FileRoutesById {
   '/api/v1/brands/$brandId/tags/': typeof ApiV1BrandsBrandIdTagsIndexRoute
   '/api/v1/prompts/$promptId/runs/': typeof ApiV1PromptsPromptIdRunsIndexRoute
   '/_authed/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  '/_authed/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
+  '/_authed/app/org/$org/brand/$brand/activity': typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  '/_authed/app/org/$org/brand/$brand/backlinks': typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
+  '/_authed/app/org/$org/brand/$brand/changes': typeof AuthedAppOrgOrgBrandBrandChangesRoute
   '/_authed/app/org/$org/brand/$brand/citations': typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  '/_authed/app/org/$org/brand/$brand/content': typeof AuthedAppOrgOrgBrandBrandContentRoute
+  '/_authed/app/org/$org/brand/$brand/fact-check': typeof AuthedAppOrgOrgBrandBrandFactCheckRoute
+  '/_authed/app/org/$org/brand/$brand/keywords': typeof AuthedAppOrgOrgBrandBrandKeywordsRoute
+  '/_authed/app/org/$org/brand/$brand/markets': typeof AuthedAppOrgOrgBrandBrandMarketsRoute
   '/_authed/app/org/$org/brand/$brand/opportunities': typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
+  '/_authed/app/org/$org/brand/$brand/outreach': typeof AuthedAppOrgOrgBrandBrandOutreachRoute
+  '/_authed/app/org/$org/brand/$brand/personas': typeof AuthedAppOrgOrgBrandBrandPersonasRoute
   '/_authed/app/org/$org/brand/$brand/query-fan-out': typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
+  '/_authed/app/org/$org/brand/$brand/reports': typeof AuthedAppOrgOrgBrandBrandReportsRoute
   '/_authed/app/org/$org/brand/$brand/responses': typeof AuthedAppOrgOrgBrandBrandResponsesRoute
+  '/_authed/app/org/$org/brand/$brand/search-sources': typeof AuthedAppOrgOrgBrandBrandSearchSourcesRoute
   '/_authed/app/org/$org/brand/$brand/sentiment': typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   '/_authed/app/org/$org/brand/$brand/share-of-voice': typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
+  '/_authed/app/org/$org/brand/$brand/site-health': typeof AuthedAppOrgOrgBrandBrandSiteHealthRoute
+  '/_authed/app/org/$org/brand/$brand/traffic': typeof AuthedAppOrgOrgBrandBrandTrafficRoute
+  '/_authed/app/org/$org/brand/$brand/value': typeof AuthedAppOrgOrgBrandBrandValueRoute
   '/_authed/app/org/$org/brand/$brand/visibility': typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   '/_authed/app/org/$org/brand/$brand/': typeof AuthedAppOrgOrgBrandBrandIndexRoute
   '/_authed/app/org/$org/brand/$brand/prompts/$promptId': typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   '/_authed/app/org/$org/brand/$brand/prompts/edit': typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   '/_authed/app/org/$org/brand/$brand/settings/brand': typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
   '/_authed/app/org/$org/brand/$brand/settings/competitors': typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
+  '/_authed/app/org/$org/brand/$brand/settings/knowledge': typeof AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute
   '/_authed/app/org/$org/brand/$brand/settings/llms': typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   '/_authed/app/org/$org/brand/$brand/settings/prompts': typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   '/_authed/app/org/$org/brand/$brand/prompts/': typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
@@ -872,6 +1041,7 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/r/$token'
     | '/.well-known/oauth-authorization-server/$'
     | '/.well-known/oauth-protected-resource/$'
     | '/accept-invitation/$invitationId'
@@ -931,18 +1101,34 @@ export interface FileRouteTypes {
     | '/api/v1/brands/$brandId/tags/'
     | '/api/v1/prompts/$promptId/runs/'
     | '/app/org/$org/brand/$brand/$'
+    | '/app/org/$org/brand/$brand/actions'
+    | '/app/org/$org/brand/$brand/activity'
+    | '/app/org/$org/brand/$brand/backlinks'
+    | '/app/org/$org/brand/$brand/changes'
     | '/app/org/$org/brand/$brand/citations'
+    | '/app/org/$org/brand/$brand/content'
+    | '/app/org/$org/brand/$brand/fact-check'
+    | '/app/org/$org/brand/$brand/keywords'
+    | '/app/org/$org/brand/$brand/markets'
     | '/app/org/$org/brand/$brand/opportunities'
+    | '/app/org/$org/brand/$brand/outreach'
+    | '/app/org/$org/brand/$brand/personas'
     | '/app/org/$org/brand/$brand/query-fan-out'
+    | '/app/org/$org/brand/$brand/reports'
     | '/app/org/$org/brand/$brand/responses'
+    | '/app/org/$org/brand/$brand/search-sources'
     | '/app/org/$org/brand/$brand/sentiment'
     | '/app/org/$org/brand/$brand/share-of-voice'
+    | '/app/org/$org/brand/$brand/site-health'
+    | '/app/org/$org/brand/$brand/traffic'
+    | '/app/org/$org/brand/$brand/value'
     | '/app/org/$org/brand/$brand/visibility'
     | '/app/org/$org/brand/$brand/'
     | '/app/org/$org/brand/$brand/prompts/$promptId'
     | '/app/org/$org/brand/$brand/prompts/edit'
     | '/app/org/$org/brand/$brand/settings/brand'
     | '/app/org/$org/brand/$brand/settings/competitors'
+    | '/app/org/$org/brand/$brand/settings/knowledge'
     | '/app/org/$org/brand/$brand/settings/llms'
     | '/app/org/$org/brand/$brand/settings/prompts'
     | '/app/org/$org/brand/$brand/prompts/'
@@ -959,6 +1145,7 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/r/$token'
     | '/.well-known/oauth-authorization-server/$'
     | '/.well-known/oauth-protected-resource/$'
     | '/accept-invitation/$invitationId'
@@ -1015,18 +1202,34 @@ export interface FileRouteTypes {
     | '/api/v1/brands/$brandId/tags'
     | '/api/v1/prompts/$promptId/runs'
     | '/app/org/$org/brand/$brand/$'
+    | '/app/org/$org/brand/$brand/actions'
+    | '/app/org/$org/brand/$brand/activity'
+    | '/app/org/$org/brand/$brand/backlinks'
+    | '/app/org/$org/brand/$brand/changes'
     | '/app/org/$org/brand/$brand/citations'
+    | '/app/org/$org/brand/$brand/content'
+    | '/app/org/$org/brand/$brand/fact-check'
+    | '/app/org/$org/brand/$brand/keywords'
+    | '/app/org/$org/brand/$brand/markets'
     | '/app/org/$org/brand/$brand/opportunities'
+    | '/app/org/$org/brand/$brand/outreach'
+    | '/app/org/$org/brand/$brand/personas'
     | '/app/org/$org/brand/$brand/query-fan-out'
+    | '/app/org/$org/brand/$brand/reports'
     | '/app/org/$org/brand/$brand/responses'
+    | '/app/org/$org/brand/$brand/search-sources'
     | '/app/org/$org/brand/$brand/sentiment'
     | '/app/org/$org/brand/$brand/share-of-voice'
+    | '/app/org/$org/brand/$brand/site-health'
+    | '/app/org/$org/brand/$brand/traffic'
+    | '/app/org/$org/brand/$brand/value'
     | '/app/org/$org/brand/$brand/visibility'
     | '/app/org/$org/brand/$brand'
     | '/app/org/$org/brand/$brand/prompts/$promptId'
     | '/app/org/$org/brand/$brand/prompts/edit'
     | '/app/org/$org/brand/$brand/settings/brand'
     | '/app/org/$org/brand/$brand/settings/competitors'
+    | '/app/org/$org/brand/$brand/settings/knowledge'
     | '/app/org/$org/brand/$brand/settings/llms'
     | '/app/org/$org/brand/$brand/settings/prompts'
     | '/app/org/$org/brand/$brand/prompts'
@@ -1047,6 +1250,7 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/r/$token'
     | '/.well-known/oauth-authorization-server/$'
     | '/.well-known/oauth-protected-resource/$'
     | '/_authed/accept-invitation/$invitationId'
@@ -1106,18 +1310,34 @@ export interface FileRouteTypes {
     | '/api/v1/brands/$brandId/tags/'
     | '/api/v1/prompts/$promptId/runs/'
     | '/_authed/app/org/$org/brand/$brand/$'
+    | '/_authed/app/org/$org/brand/$brand/actions'
+    | '/_authed/app/org/$org/brand/$brand/activity'
+    | '/_authed/app/org/$org/brand/$brand/backlinks'
+    | '/_authed/app/org/$org/brand/$brand/changes'
     | '/_authed/app/org/$org/brand/$brand/citations'
+    | '/_authed/app/org/$org/brand/$brand/content'
+    | '/_authed/app/org/$org/brand/$brand/fact-check'
+    | '/_authed/app/org/$org/brand/$brand/keywords'
+    | '/_authed/app/org/$org/brand/$brand/markets'
     | '/_authed/app/org/$org/brand/$brand/opportunities'
+    | '/_authed/app/org/$org/brand/$brand/outreach'
+    | '/_authed/app/org/$org/brand/$brand/personas'
     | '/_authed/app/org/$org/brand/$brand/query-fan-out'
+    | '/_authed/app/org/$org/brand/$brand/reports'
     | '/_authed/app/org/$org/brand/$brand/responses'
+    | '/_authed/app/org/$org/brand/$brand/search-sources'
     | '/_authed/app/org/$org/brand/$brand/sentiment'
     | '/_authed/app/org/$org/brand/$brand/share-of-voice'
+    | '/_authed/app/org/$org/brand/$brand/site-health'
+    | '/_authed/app/org/$org/brand/$brand/traffic'
+    | '/_authed/app/org/$org/brand/$brand/value'
     | '/_authed/app/org/$org/brand/$brand/visibility'
     | '/_authed/app/org/$org/brand/$brand/'
     | '/_authed/app/org/$org/brand/$brand/prompts/$promptId'
     | '/_authed/app/org/$org/brand/$brand/prompts/edit'
     | '/_authed/app/org/$org/brand/$brand/settings/brand'
     | '/_authed/app/org/$org/brand/$brand/settings/competitors'
+    | '/_authed/app/org/$org/brand/$brand/settings/knowledge'
     | '/_authed/app/org/$org/brand/$brand/settings/llms'
     | '/_authed/app/org/$org/brand/$brand/settings/prompts'
     | '/_authed/app/org/$org/brand/$brand/prompts/'
@@ -1134,6 +1354,7 @@ export interface RootRouteChildren {
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  RTokenRoute: typeof RTokenRoute
   DotwellKnownOauthAuthorizationServerSplatRoute: typeof DotwellKnownOauthAuthorizationServerSplatRoute
   DotwellKnownOauthProtectedResourceSplatRoute: typeof DotwellKnownOauthProtectedResourceSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -1259,6 +1480,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/reset-password'
       fullPath: '/auth/reset-password'
       preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$token': {
+      id: '/r/$token'
+      path: '/r/$token'
+      fullPath: '/r/$token'
+      preLoaderRoute: typeof RTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-authorization-server/': {
@@ -1681,11 +1909,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSplatRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/actions': {
+      id: '/_authed/app/org/$org/brand/$brand/actions'
+      path: '/actions'
+      fullPath: '/app/org/$org/brand/$brand/actions'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandActionsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/activity': {
+      id: '/_authed/app/org/$org/brand/$brand/activity'
+      path: '/activity'
+      fullPath: '/app/org/$org/brand/$brand/activity'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandActivityRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/backlinks': {
+      id: '/_authed/app/org/$org/brand/$brand/backlinks'
+      path: '/backlinks'
+      fullPath: '/app/org/$org/brand/$brand/backlinks'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandBacklinksRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/changes': {
+      id: '/_authed/app/org/$org/brand/$brand/changes'
+      path: '/changes'
+      fullPath: '/app/org/$org/brand/$brand/changes'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandChangesRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/citations': {
       id: '/_authed/app/org/$org/brand/$brand/citations'
       path: '/citations'
       fullPath: '/app/org/$org/brand/$brand/citations'
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandCitationsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/content': {
+      id: '/_authed/app/org/$org/brand/$brand/content'
+      path: '/content'
+      fullPath: '/app/org/$org/brand/$brand/content'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandContentRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/fact-check': {
+      id: '/_authed/app/org/$org/brand/$brand/fact-check'
+      path: '/fact-check'
+      fullPath: '/app/org/$org/brand/$brand/fact-check'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandFactCheckRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/keywords': {
+      id: '/_authed/app/org/$org/brand/$brand/keywords'
+      path: '/keywords'
+      fullPath: '/app/org/$org/brand/$brand/keywords'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandKeywordsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/markets': {
+      id: '/_authed/app/org/$org/brand/$brand/markets'
+      path: '/markets'
+      fullPath: '/app/org/$org/brand/$brand/markets'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandMarketsRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
     '/_authed/app/org/$org/brand/$brand/opportunities': {
@@ -1695,6 +1979,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandOpportunitiesRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/outreach': {
+      id: '/_authed/app/org/$org/brand/$brand/outreach'
+      path: '/outreach'
+      fullPath: '/app/org/$org/brand/$brand/outreach'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandOutreachRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/personas': {
+      id: '/_authed/app/org/$org/brand/$brand/personas'
+      path: '/personas'
+      fullPath: '/app/org/$org/brand/$brand/personas'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandPersonasRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/query-fan-out': {
       id: '/_authed/app/org/$org/brand/$brand/query-fan-out'
       path: '/query-fan-out'
@@ -1702,11 +2000,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandQueryFanOutRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/reports': {
+      id: '/_authed/app/org/$org/brand/$brand/reports'
+      path: '/reports'
+      fullPath: '/app/org/$org/brand/$brand/reports'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandReportsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/responses': {
       id: '/_authed/app/org/$org/brand/$brand/responses'
       path: '/responses'
       fullPath: '/app/org/$org/brand/$brand/responses'
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandResponsesRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/search-sources': {
+      id: '/_authed/app/org/$org/brand/$brand/search-sources'
+      path: '/search-sources'
+      fullPath: '/app/org/$org/brand/$brand/search-sources'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSearchSourcesRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
     '/_authed/app/org/$org/brand/$brand/sentiment': {
@@ -1721,6 +2033,27 @@ declare module '@tanstack/react-router' {
       path: '/share-of-voice'
       fullPath: '/app/org/$org/brand/$brand/share-of-voice'
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/site-health': {
+      id: '/_authed/app/org/$org/brand/$brand/site-health'
+      path: '/site-health'
+      fullPath: '/app/org/$org/brand/$brand/site-health'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSiteHealthRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/traffic': {
+      id: '/_authed/app/org/$org/brand/$brand/traffic'
+      path: '/traffic'
+      fullPath: '/app/org/$org/brand/$brand/traffic'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandTrafficRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/value': {
+      id: '/_authed/app/org/$org/brand/$brand/value'
+      path: '/value'
+      fullPath: '/app/org/$org/brand/$brand/value'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandValueRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
     '/_authed/app/org/$org/brand/$brand/visibility': {
@@ -1770,6 +2103,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/competitors'
       fullPath: '/app/org/$org/brand/$brand/settings/competitors'
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
+    '/_authed/app/org/$org/brand/$brand/settings/knowledge': {
+      id: '/_authed/app/org/$org/brand/$brand/settings/knowledge'
+      path: '/settings/knowledge'
+      fullPath: '/app/org/$org/brand/$brand/settings/knowledge'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandSettingsKnowledgeRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
     '/_authed/app/org/$org/brand/$brand/settings/llms': {
@@ -1837,18 +2177,34 @@ const AuthedAppOrgOrgSettingsRouteWithChildren =
 
 interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandSplatRoute: typeof AuthedAppOrgOrgBrandBrandSplatRoute
+  AuthedAppOrgOrgBrandBrandActionsRoute: typeof AuthedAppOrgOrgBrandBrandActionsRoute
+  AuthedAppOrgOrgBrandBrandActivityRoute: typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  AuthedAppOrgOrgBrandBrandBacklinksRoute: typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
+  AuthedAppOrgOrgBrandBrandChangesRoute: typeof AuthedAppOrgOrgBrandBrandChangesRoute
   AuthedAppOrgOrgBrandBrandCitationsRoute: typeof AuthedAppOrgOrgBrandBrandCitationsRoute
+  AuthedAppOrgOrgBrandBrandContentRoute: typeof AuthedAppOrgOrgBrandBrandContentRoute
+  AuthedAppOrgOrgBrandBrandFactCheckRoute: typeof AuthedAppOrgOrgBrandBrandFactCheckRoute
+  AuthedAppOrgOrgBrandBrandKeywordsRoute: typeof AuthedAppOrgOrgBrandBrandKeywordsRoute
+  AuthedAppOrgOrgBrandBrandMarketsRoute: typeof AuthedAppOrgOrgBrandBrandMarketsRoute
   AuthedAppOrgOrgBrandBrandOpportunitiesRoute: typeof AuthedAppOrgOrgBrandBrandOpportunitiesRoute
+  AuthedAppOrgOrgBrandBrandOutreachRoute: typeof AuthedAppOrgOrgBrandBrandOutreachRoute
+  AuthedAppOrgOrgBrandBrandPersonasRoute: typeof AuthedAppOrgOrgBrandBrandPersonasRoute
   AuthedAppOrgOrgBrandBrandQueryFanOutRoute: typeof AuthedAppOrgOrgBrandBrandQueryFanOutRoute
+  AuthedAppOrgOrgBrandBrandReportsRoute: typeof AuthedAppOrgOrgBrandBrandReportsRoute
   AuthedAppOrgOrgBrandBrandResponsesRoute: typeof AuthedAppOrgOrgBrandBrandResponsesRoute
+  AuthedAppOrgOrgBrandBrandSearchSourcesRoute: typeof AuthedAppOrgOrgBrandBrandSearchSourcesRoute
   AuthedAppOrgOrgBrandBrandSentimentRoute: typeof AuthedAppOrgOrgBrandBrandSentimentRoute
   AuthedAppOrgOrgBrandBrandShareOfVoiceRoute: typeof AuthedAppOrgOrgBrandBrandShareOfVoiceRoute
+  AuthedAppOrgOrgBrandBrandSiteHealthRoute: typeof AuthedAppOrgOrgBrandBrandSiteHealthRoute
+  AuthedAppOrgOrgBrandBrandTrafficRoute: typeof AuthedAppOrgOrgBrandBrandTrafficRoute
+  AuthedAppOrgOrgBrandBrandValueRoute: typeof AuthedAppOrgOrgBrandBrandValueRoute
   AuthedAppOrgOrgBrandBrandVisibilityRoute: typeof AuthedAppOrgOrgBrandBrandVisibilityRoute
   AuthedAppOrgOrgBrandBrandIndexRoute: typeof AuthedAppOrgOrgBrandBrandIndexRoute
   AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute: typeof AuthedAppOrgOrgBrandBrandPromptsPromptIdRoute
   AuthedAppOrgOrgBrandBrandPromptsEditRoute: typeof AuthedAppOrgOrgBrandBrandPromptsEditRoute
   AuthedAppOrgOrgBrandBrandSettingsBrandRoute: typeof AuthedAppOrgOrgBrandBrandSettingsBrandRoute
   AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute
+  AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute: typeof AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute
   AuthedAppOrgOrgBrandBrandSettingsLlmsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsLlmsRoute
   AuthedAppOrgOrgBrandBrandSettingsPromptsRoute: typeof AuthedAppOrgOrgBrandBrandSettingsPromptsRoute
   AuthedAppOrgOrgBrandBrandPromptsIndexRoute: typeof AuthedAppOrgOrgBrandBrandPromptsIndexRoute
@@ -1858,18 +2214,47 @@ interface AuthedAppOrgOrgBrandBrandRouteChildren {
 const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChildren =
   {
     AuthedAppOrgOrgBrandBrandSplatRoute: AuthedAppOrgOrgBrandBrandSplatRoute,
+    AuthedAppOrgOrgBrandBrandActionsRoute:
+      AuthedAppOrgOrgBrandBrandActionsRoute,
+    AuthedAppOrgOrgBrandBrandActivityRoute:
+      AuthedAppOrgOrgBrandBrandActivityRoute,
+    AuthedAppOrgOrgBrandBrandBacklinksRoute:
+      AuthedAppOrgOrgBrandBrandBacklinksRoute,
+    AuthedAppOrgOrgBrandBrandChangesRoute:
+      AuthedAppOrgOrgBrandBrandChangesRoute,
     AuthedAppOrgOrgBrandBrandCitationsRoute:
       AuthedAppOrgOrgBrandBrandCitationsRoute,
+    AuthedAppOrgOrgBrandBrandContentRoute:
+      AuthedAppOrgOrgBrandBrandContentRoute,
+    AuthedAppOrgOrgBrandBrandFactCheckRoute:
+      AuthedAppOrgOrgBrandBrandFactCheckRoute,
+    AuthedAppOrgOrgBrandBrandKeywordsRoute:
+      AuthedAppOrgOrgBrandBrandKeywordsRoute,
+    AuthedAppOrgOrgBrandBrandMarketsRoute:
+      AuthedAppOrgOrgBrandBrandMarketsRoute,
     AuthedAppOrgOrgBrandBrandOpportunitiesRoute:
       AuthedAppOrgOrgBrandBrandOpportunitiesRoute,
+    AuthedAppOrgOrgBrandBrandOutreachRoute:
+      AuthedAppOrgOrgBrandBrandOutreachRoute,
+    AuthedAppOrgOrgBrandBrandPersonasRoute:
+      AuthedAppOrgOrgBrandBrandPersonasRoute,
     AuthedAppOrgOrgBrandBrandQueryFanOutRoute:
       AuthedAppOrgOrgBrandBrandQueryFanOutRoute,
+    AuthedAppOrgOrgBrandBrandReportsRoute:
+      AuthedAppOrgOrgBrandBrandReportsRoute,
     AuthedAppOrgOrgBrandBrandResponsesRoute:
       AuthedAppOrgOrgBrandBrandResponsesRoute,
+    AuthedAppOrgOrgBrandBrandSearchSourcesRoute:
+      AuthedAppOrgOrgBrandBrandSearchSourcesRoute,
     AuthedAppOrgOrgBrandBrandSentimentRoute:
       AuthedAppOrgOrgBrandBrandSentimentRoute,
     AuthedAppOrgOrgBrandBrandShareOfVoiceRoute:
       AuthedAppOrgOrgBrandBrandShareOfVoiceRoute,
+    AuthedAppOrgOrgBrandBrandSiteHealthRoute:
+      AuthedAppOrgOrgBrandBrandSiteHealthRoute,
+    AuthedAppOrgOrgBrandBrandTrafficRoute:
+      AuthedAppOrgOrgBrandBrandTrafficRoute,
+    AuthedAppOrgOrgBrandBrandValueRoute: AuthedAppOrgOrgBrandBrandValueRoute,
     AuthedAppOrgOrgBrandBrandVisibilityRoute:
       AuthedAppOrgOrgBrandBrandVisibilityRoute,
     AuthedAppOrgOrgBrandBrandIndexRoute: AuthedAppOrgOrgBrandBrandIndexRoute,
@@ -1881,6 +2266,8 @@ const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChil
       AuthedAppOrgOrgBrandBrandSettingsBrandRoute,
     AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute:
       AuthedAppOrgOrgBrandBrandSettingsCompetitorsRoute,
+    AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute:
+      AuthedAppOrgOrgBrandBrandSettingsKnowledgeRoute,
     AuthedAppOrgOrgBrandBrandSettingsLlmsRoute:
       AuthedAppOrgOrgBrandBrandSettingsLlmsRoute,
     AuthedAppOrgOrgBrandBrandSettingsPromptsRoute:
@@ -2031,6 +2418,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLogoutRoute: AuthLogoutRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  RTokenRoute: RTokenRoute,
   DotwellKnownOauthAuthorizationServerSplatRoute:
     DotwellKnownOauthAuthorizationServerSplatRoute,
   DotwellKnownOauthProtectedResourceSplatRoute:

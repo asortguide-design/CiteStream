@@ -42,6 +42,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import { useState } from "react";
 import { CopyField } from "@/components/copy-button";
 import { DemoModeAlert } from "@/components/demo-mode-alert";
+import { EmptyState } from "@/components/kit";
 import { RichMessage } from "@/components/rich-message";
 import { useDeploymentFeatures } from "@/hooks/use-deployment-features";
 import { useIsTruncated } from "@/hooks/use-is-truncated";
@@ -136,7 +137,7 @@ function ApiKeysSettingsPage() {
 	return (
 		<div className="max-w-6xl space-y-8">
 			<header className="space-y-1">
-				<h1 className="text-3xl font-bold">{m.api_keys()}</h1>
+				<h1 className="text-2xl font-bold tracking-tight">{m.api_keys()}</h1>
 				<p className="max-w-2xl text-muted-foreground">
 					<RichMessage
 						message={m.keys_authenticate_rest_api}
@@ -161,16 +162,16 @@ function ApiKeysSettingsPage() {
 			<DemoModeAlert>{m.api_access_is_disabled()}</DemoModeAlert>
 
 			{!isKeyAdmin && !readOnly && (
-				<Alert className="border-yellow-200 bg-yellow-50 text-yellow-800">
+				<Alert>
 					<IconAlertTriangle />
 					<AlertTitle>{m.limited_access()}</AlertTitle>
-					<AlertDescription className="text-yellow-700">{m.only_organization_admins_can_issue()}</AlertDescription>
+					<AlertDescription className="text-foreground">{m.only_organization_admins_can_issue()}</AlertDescription>
 				</Alert>
 			)}
 
 			<section className="space-y-3">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h2 className="text-lg font-semibold">{m.active()}</h2>
+					<h2 className="text-base font-semibold">{m.active()}</h2>
 					{canManage && (
 						<Button type="button" size="sm" onClick={() => setCreatingOpen(true)}>
 							<IconPlus className="size-4" />
@@ -205,7 +206,7 @@ function ApiKeysSettingsPage() {
 			{inactive.length > 0 && (
 				<section className="space-y-3">
 					<div className="space-y-1">
-						<h2 className="text-lg font-semibold text-muted-foreground">{m.inactive()}</h2>
+						<h2 className="text-base font-semibold text-muted-foreground">{m.inactive()}</h2>
 						<p className="text-sm text-muted-foreground">{m.revoked_or_expired_they()}</p>
 					</div>
 					<KeyTable keys={inactive} brandNames={brandNames} inactive />
@@ -490,8 +491,8 @@ function BrandCombobox({
 
 function IssuedKeyCard({ value }: { value: string }) {
 	return (
-		<Card className="flex-row flex-wrap items-center justify-between gap-3 border-emerald-500/40 bg-emerald-50/60 px-4 py-3">
-			<CardTitle className="flex items-center gap-2 text-emerald-700">
+		<Card className="flex-row flex-wrap items-center justify-between gap-3 border-transparent bg-positive-soft px-4 py-3">
+			<CardTitle className="flex items-center gap-2 text-positive">
 				<IconCircleCheck className="size-5" />
 				{m.key_created()}
 			</CardTitle>
@@ -648,20 +649,18 @@ function EmptyKeys({
 	const reason = readOnly ? m.keys_cant_be_issued() : m.an_organization_admin_can();
 
 	return (
-		<div className="flex flex-col items-center gap-3 rounded-md border border-dashed px-6 py-12 text-center">
-			<span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-				<IconKey className="size-5" />
-			</span>
-			<div className="space-y-1">
-				<p className="font-medium">{hasInactive ? m.no_active_api_keys() : m.no_api_keys_yet()}</p>
-				<p className="max-w-sm text-sm text-muted-foreground">{canManage ? m.issue_one_to_call() : reason}</p>
-			</div>
-			{canManage && (
-				<Button type="button" onClick={onCreate}>
-					<IconPlus className="size-4" />
-					{hasInactive ? m.create_key() : m.create_your_first_key()}
-				</Button>
-			)}
-		</div>
+		<EmptyState
+			icon={IconKey}
+			title={hasInactive ? m.no_active_api_keys() : m.no_api_keys_yet()}
+			action={
+				canManage && (
+					<Button type="button" onClick={onCreate}>
+						{hasInactive ? m.create_key() : m.create_your_first_key()}
+					</Button>
+				)
+			}
+		>
+			{canManage ? m.issue_one_to_call() : reason}
+		</EmptyState>
 	);
 }

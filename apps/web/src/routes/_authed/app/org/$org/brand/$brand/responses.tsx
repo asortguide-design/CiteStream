@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 import { useMemo, useState } from "react";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
+import { EmptyState, LoadFailed } from "@/components/kit";
 import { ListPagination } from "@/components/list-pagination";
 import { FilterSection, PageHeader } from "@/components/page-header";
 import { PromptsFilterDropdown } from "@/components/prompts-filter-dropdown";
@@ -14,6 +16,7 @@ import { useCrispChat } from "@/hooks/use-crisp-chat";
 import { joinTags, splitTags, useListFilters } from "@/hooks/use-list-filters";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useResponseSearch, useResponseSentimentCounts } from "@/hooks/use-responses";
+import { useRunSources } from "@/hooks/use-run-sources";
 import { type SentimentSearch, useSentimentSearch, validateSentimentSearch } from "@/hooks/use-sentiment-search";
 import { useSiteIcons } from "@/hooks/use-site-icons";
 import { pageHead } from "@/lib/route-head";
@@ -34,15 +37,28 @@ interface ResponsesSearch extends SentimentSearch {
 	prompts?: string;
 }
 
+const NO_RUNS: string[] = [];
+
+const modelFilter = (model: string) => (model === ALL_MODELS_VALUE ? undefined : model);
+
+function ClearFilters({ onClick }: { onClick: () => void }) {
+	return (
+		<Button variant="outline" onClick={onClick}>
+			{m.clear_filters()}
+		</Button>
+	);
+}
+
 function ResponsesPage() {
 	const brandId = useBrandId();
-	const { model, lookback, tags, countries, languages, search: query } = useListFilters();
+	const { model, lookback, tags, countries, languages, search: query, isFiltered, clearFilters } = useListFilters();
 
 	const { data: brand } = useBrand(brandId);
+	const brandName = brand?.name;
 	const { launcher } = useCrispChat();
 	const { domainFor } = useSiteIcons(brandId);
 	const trackedTargets = brand?.trackedTargets ?? [];
-	const modelParam = model === ALL_MODELS_VALUE ? undefined : model;
+	const modelParam = modelFilter(model);
 
 	const { data: promptsSummary } = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const availableTags = promptsSummary?.availableTags ?? [];
@@ -80,7 +96,7 @@ function ResponsesPage() {
 
 	// Placeholder data is the previous page or search, still on screen while the next one loads.
 	const search = { query, lookback, model: modelParam, tags, countries, languages, promptIds };
-	const { data, isLoading, isPlaceholderData, error } = useResponseSearch(brandId, {
+	const { data, isLoading, isPlaceholderData, error, refetch } = useResponseSearch(brandId, {
 		...search,
 		sentiment,
 		sort,
@@ -90,12 +106,16 @@ function ResponsesPage() {
 
 	const infoContent = <p>{m.every_answer_ai_engines()}</p>;
 
-	const empty = emptyMessage(data, error, sentimentFilterCounts?.all);
+	const { data: sources } = useRunSources(brandId, data?.matches.map((match) => match.id) ?? NO_RUNS);
+
+	const empty = emptyMessage(data, sentimentFilterCounts?.all);
 	let content: React.ReactNode;
-	if (isLoading && !data) {
+	if (isLoading) {
 		content = <ResponseCardSkeletons count={3} />;
+	} else if (error && !data) {
+		content = <LoadFailed onRetry={() => refetch()} />;
 	} else if (empty || !data) {
-		content = <EmptyState message={empty ?? ""} />;
+		content = <EmptyState title={empty} action={isFiltered && <ClearFilters onClick={clearFilters} />} />;
 	} else {
 		content = (
 			<div
@@ -114,16 +134,13 @@ function ResponsesPage() {
 						text={match.textContent}
 						highlight={data.query ?? undefined}
 						prompt={
-							<BrandPromptLink
-								promptId={match.promptId}
-								search={{ tab: "responses" }}
-								className="font-medium hover:underline"
-							>
+							<BrandPromptLink promptId={match.promptId} search={{ tab: "responses" }} className="hover:underline">
 								{match.promptValue || m.untitled_prompt()}
 							</BrandPromptLink>
 						}
-						brandName={brand?.name}
+						brandName={brandName}
 						domainFor={domainFor}
+						sources={sources?.[match.id]}
 					/>
 				))}
 				<ListPagination page={page} pageSize={data.pageSize} totalItems={data.matchedRuns} onPageChange={setPage} />
@@ -170,11 +187,9 @@ function ResponsesPage() {
 
 function emptyMessage(
 	data: { totalRuns: number; matches: unknown[]; query: string | null } | undefined,
-	error: unknown,
 	/** Answers the search finds before the sentiment filter; with some, it's the filter that left none. */
 	searchMatches: number | undefined,
 ): string | null {
-	if (error && !data) return m.couldnt_load_responses_right();
 	if (!data || data.totalRuns === 0) {
 		return m.no_responses_for_selected();
 	}
@@ -182,8 +197,4 @@ function emptyMessage(
 	return data.query && !searchMatches
 		? m.no_responses_contain_query({ query: data.query })
 		: m.no_responses_match_selected();
-}
-
-function EmptyState({ message }: { message: string }) {
-	return <div className="py-12 text-center text-muted-foreground text-sm">{message}</div>;
 }

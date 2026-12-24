@@ -5,7 +5,7 @@ import type { Landscape } from "@/lib/landscape";
 import { BRAND_ROUTE_ID } from "@/lib/route-subject";
 
 /** For companies past the charted few, so the long tail reads as one quiet group. */
-export const OTHERS_COLOR = "#cbd5e1";
+export const OTHERS_COLOR = "#a9b8c0";
 
 export function useChartColors(): readonly string[] {
 	const context = useRouteContext({ from: BRAND_ROUTE_ID }) as { clientConfig?: ClientConfig };

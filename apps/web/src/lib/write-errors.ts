@@ -14,7 +14,8 @@ export function useWriteErrorMessage(): (error: unknown, fallback: string) => st
 
 	return useCallback(
 		(error: unknown, fallback: string) => {
-			const message = error instanceof Error ? error.message : "";
+			// A dropped connection is the browser's own TypeError, which says nothing useful to a reader.
+			const message = error instanceof Error && !(error instanceof TypeError) ? error.message : "";
 			if (isReadOnlyRefusal(message)) return readOnlyRefused();
 			if (message) return message;
 			return readOnly ? readOnlyRefused() : fallback;
