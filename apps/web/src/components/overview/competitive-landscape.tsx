@@ -1,14 +1,16 @@
-import { IconArrowDown, IconArrowUp, IconInfoCircle } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { CompanyTrendChart } from "@/components/company-trend-chart";
+import { InfoTitle } from "@/components/info-tip";
+import { Marked, Section } from "@/components/kit";
+import { Segmented } from "@/components/segmented";
 import { SiteIcon } from "@/components/site-icon";
-import { useCompanyColors } from "@/lib/company-colors";
+import { OTHERS_COLOR, useCompanyColors } from "@/lib/company-colors";
 import {
 	CHARTED_COMPETITORS,
 	chartedCompanies,
@@ -22,7 +24,7 @@ import {
 import { METRIC_META } from "@/lib/overview-metrics";
 import { m } from "@/paraglide/messages";
 
-/** The headline cards define each measure for the brand alone; here it applies to every company. */
+/** The measure row defines each measure for the brand alone; here it applies to every company. */
 const MEASURE_INFO: Record<LandscapeMetric, () => string> = {
 	visibility: m.visibility_is_share_of,
 	share: m.share_of_voice_is_each,
@@ -30,68 +32,11 @@ const MEASURE_INFO: Record<LandscapeMetric, () => string> = {
 	position: m.position_is_where_each,
 };
 
-function LandscapeInfo({ metric }: { metric: LandscapeMetric }) {
-	return (
-		<Tooltip>
-			<TooltipTrigger
-				aria-label={m.about_competitive_landscape()}
-				className="text-muted-foreground opacity-60 hover:opacity-100"
-			>
-				<IconInfoCircle className="size-3.5" />
-			</TooltipTrigger>
-			<TooltipContent className="max-w-72 space-y-1.5">
-				<p>{MEASURE_INFO[metric]()}</p>
-				<p>
-					{m.the_chart_shows_how({
-						short: METRIC_META[metric].short.toLowerCase(),
-						competitorCount: CHARTED_COMPETITORS,
-					})}
-				</p>
-			</TooltipContent>
-		</Tooltip>
-	);
-}
-
-/** One scale per measure for the grid's shading: the better the value, the deeper the blue. */
+/** One scale per measure for the grid's shading: the better the value, the deeper the ink. */
 function shade(metric: LandscapeMetric, value: number, maxShare: number): number {
 	if (metric === "position") return Math.max(0, Math.min(1, (4 - value) / 3));
 	if (metric === "share") return maxShare > 0 ? value / maxShare : 0;
 	return value;
-}
-
-function MetricSwitch({ value, onChange }: { value: LandscapeMetric; onChange: (metric: LandscapeMetric) => void }) {
-	return (
-		<div
-			role="tablist"
-			aria-label={m.measure()}
-			className="flex w-full rounded-lg bg-muted p-0.5 text-sm max-[380px]:text-xs sm:inline-flex sm:w-auto"
-		>
-			{LANDSCAPE_METRICS.map((metric) => (
-				<button
-					key={metric}
-					type="button"
-					role="tab"
-					aria-selected={metric === value}
-					onClick={() => onChange(metric)}
-					className={cn(
-						"flex-1 whitespace-nowrap rounded-md px-2 py-1 transition-colors max-[380px]:px-1.5 sm:flex-none sm:px-3",
-						metric === value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-					)}
-				>
-					{METRIC_META[metric].abbr ? (
-						<>
-							<span className="sm:hidden" title={METRIC_META[metric].short}>
-								{METRIC_META[metric].abbr}
-							</span>
-							<span className="max-sm:hidden">{METRIC_META[metric].short}</span>
-						</>
-					) : (
-						METRIC_META[metric].short
-					)}
-				</button>
-			))}
-		</div>
-	);
 }
 
 const ALL_COLUMN = "all";
@@ -206,7 +151,7 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 					<tr
 						key={company.name}
 						ref={company.isBrand ? brandRow : undefined}
-						className={cn("border-b last:border-0", company.isBrand && "bg-blue-50/70")}
+						className={cn("border-b last:border-0", company.isBrand && "bg-muted/60")}
 					>
 						{/* Counts the rows in whatever order the grid is sorted, so it always reads top to bottom. */}
 						<td className="py-1.5 pl-4 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</td>
@@ -220,11 +165,11 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 										company.isBrand && "font-semibold",
 									)}
 								>
-									{company.name}
+									{company.isBrand ? <Marked>{company.name}</Marked> : company.name}
 								</span>
 							</span>
 						</td>
-						<td className="px-2 py-1.5 text-center font-semibold tabular-nums [text-box:trim-both_cap_alphabetic]">
+						<td className="px-2 py-1.5 text-center font-semibold [text-box:trim-both_cap_alphabetic]">
 							{company.totals[metric] === null ? "—" : meta.format(company.totals[metric])}
 						</td>
 						{landscape.models.map((model) => {
@@ -232,12 +177,12 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 							return (
 								<td key={model} className="px-1 py-1">
 									<div
-										className="w-12 rounded-md py-1 text-center text-xs tabular-nums"
+										className={cn("min-w-12 rounded py-1 text-center text-xs", metric !== "position" && "tabular-nums")}
 										style={{
 											background:
 												value === null
 													? undefined
-													: `rgba(37, 99, 235, ${0.06 + shade(metric, value, maxShare) * 0.34})`,
+													: `color-mix(in oklab, var(--primary) ${Math.round(5 + shade(metric, value, maxShare) * 27)}%, transparent)`,
 										}}
 									>
 										{value === null ? "—" : meta.format(value)}
@@ -252,31 +197,47 @@ export function ModelGrid({ landscape, metric }: { landscape: Landscape; metric:
 	);
 }
 
+const MEASURES = LANDSCAPE_METRICS.map((metric) => ({ metric, meta: METRIC_META[metric] }));
+
 export function CompetitiveLandscape({ landscape, loading }: { landscape?: Landscape; loading: boolean }) {
 	const [metric, setMetric] = useState<LandscapeMetric>("visibility");
 	const colors = useCompanyColors(landscape);
 	const meta = METRIC_META[metric];
 	return (
-		// On wide screens the page fits the viewport, so the card takes what's left and the grid scrolls within it.
-		<Card className="gap-0 xl:min-h-0 xl:flex-1 border-slate-200 bg-slate-50/70 py-0 shadow-none">
-			<CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 px-5 pt-4 pb-0">
-				<div className="flex items-center gap-2">
-					<CardTitle className="text-base">{m.competitive_landscape()}</CardTitle>
-					<LandscapeInfo metric={metric} />
-				</div>
-				<MetricSwitch value={metric} onChange={setMetric} />
-			</CardHeader>
-			<CardContent className="grid gap-4 p-4 xl:min-h-0 xl:flex-1 xl:grid-cols-2 xl:grid-rows-[minmax(0,1fr)]">
-				<div className="h-[340px] min-w-0 rounded-lg border bg-card p-4 xl:h-auto">
+		<Section
+			title={
+				<InfoTitle title={m.competitive_landscape()}>
+					<p>{MEASURE_INFO[metric]()}</p>
+					<p>
+						{m.the_chart_shows_how({
+							short: meta.short.toLowerCase(),
+							competitorCount: CHARTED_COMPETITORS,
+						})}
+					</p>
+				</InfoTitle>
+			}
+			description={m.competitive_landscape_detail()}
+			actions={
+				<Segmented
+					label={m.measure()}
+					value={metric}
+					onChange={setMetric}
+					segments={MEASURES.map(({ metric: value, meta: { short } }) => ({ value, label: short }))}
+				/>
+			}
+			flush
+		>
+			<div className="grid gap-px border-t bg-border lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+				<div className="h-[300px] min-w-0 bg-card py-4 pr-4 pl-1 lg:h-[340px]">
 					{loading || !landscape ? (
-						<Skeleton className="h-full w-full" />
+						<Skeleton className="ml-3 h-full" />
 					) : (
 						<CompanyTrendChart
 							dates={landscape.dates}
 							companies={chartedCompanies(landscape, metric).map((c) => ({
 								name: c.name,
 								isBrand: c.isBrand,
-								color: colors.get(c.name) ?? "#94a3b8",
+								color: colors.get(c.name) ?? OTHERS_COLOR,
 								values: c.series[metric],
 							}))}
 							format={meta.format}
@@ -285,14 +246,15 @@ export function CompetitiveLandscape({ landscape, loading }: { landscape?: Lands
 						/>
 					)}
 				</div>
-				<div className="overflow-auto rounded-lg border bg-card sm:max-h-[480px] xl:max-h-none">
+				{/* A long list of competitors scrolls here rather than stretching the page. */}
+				<div className="max-h-[340px] min-w-0 overflow-auto bg-card">
 					{loading || !landscape ? (
-						<Skeleton className="m-4 h-[260px] w-[420px]" />
+						<Skeleton className="m-4 h-[260px]" />
 					) : (
 						<ModelGrid landscape={landscape} metric={metric} />
 					)}
 				</div>
-			</CardContent>
-		</Card>
+			</div>
+		</Section>
 	);
 }

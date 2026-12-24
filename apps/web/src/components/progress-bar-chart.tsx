@@ -1,6 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import React from "react";
+import { Marked } from "@/components/kit";
 import { getLocale } from "@/paraglide/runtime";
 
 export type ProgressBarItem = {
@@ -16,7 +17,6 @@ export type ProgressBarItem = {
 	onClick?: () => void;
 	tooltip?: string;
 	action?: React.ReactNode;
-	metadata?: Record<string, any>;
 };
 
 type ColorMapping = {
@@ -34,6 +34,7 @@ export type ProgressBarChartProps = {
 	/** Overrides the denominator selected by `percentageMode`. */
 	customTotal?: number;
 	spacing?: string;
+	/** The tracked brand: its name is marked and its bar keeps the full colour, the others step back. */
 	highlightLabel?: string;
 	className?: string;
 	truncateLabels?: boolean;
@@ -65,9 +66,9 @@ function ItemLabel({
 export function ProgressBarChart({
 	items,
 	colorMapping = {},
-	defaultColor = "#3b82f6",
-	trackColor = "bg-primary/10",
-	barHeight = "h-2",
+	defaultColor = "var(--primary)",
+	trackColor = "bg-muted",
+	barHeight = "h-1.5",
 	percentageMode = "max",
 	customTotal,
 	spacing = "space-y-4",
@@ -97,7 +98,7 @@ export function ProgressBarChart({
 			return colorMapping[item.category];
 		}
 
-		return defaultColor;
+		return highlightLabel && item.label !== highlightLabel ? "#8fa3ad" : defaultColor;
 	};
 
 	const calculatePercentage = (count: number): number => {
@@ -138,7 +139,7 @@ export function ProgressBarChart({
 										bold={Boolean(isHighlighted)}
 										onClick={item.onClick}
 									>
-										{item.label}
+										{isHighlighted ? <Marked>{item.label}</Marked> : item.label}
 									</ItemLabel>
 								)}
 								{item.action}
@@ -164,5 +165,3 @@ export function ProgressBarChart({
 		</div>
 	);
 }
-
-export { DOMAIN_CATEGORY_COLORS } from "@workspace/lib/citations/domain-categories";

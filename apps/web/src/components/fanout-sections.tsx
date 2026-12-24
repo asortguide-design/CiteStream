@@ -5,14 +5,12 @@
  * (term cloud + Added/Preserved/Dropped word changes).
  */
 
-import { IconInfoCircle } from "@tabler/icons-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
 import { Switch } from "@workspace/ui/components/switch";
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { useState } from "react";
+import { InfoTitle } from "@/components/info-tip";
+import { Section } from "@/components/kit";
 import { ProgressBarChart } from "@/components/progress-bar-chart";
+import { Segmented } from "@/components/segmented";
 import { WordCloud } from "@/components/word-cloud";
 import {
 	type FanoutQueryStat,
@@ -25,19 +23,6 @@ import {
 import { getModelDisplayName } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-
-const FANOUT_PURPLE = "#8b5cf6";
-
-export function InfoTip({ children }: { children: React.ReactNode }) {
-	return (
-		<Tooltip>
-			<TooltipTrigger render={<span className="cursor-help" />}>
-				<IconInfoCircle className="text-muted-foreground/60 size-3.5" />
-			</TooltipTrigger>
-			<TooltipContent className="max-w-xs text-sm font-normal">{children}</TooltipContent>
-		</Tooltip>
-	);
-}
 
 /**
  * Engines that ran with web search but contributed no usable queries — they
@@ -179,51 +164,43 @@ export function QueryWordsSection({ terms, wordChanges }: { terms: TermStat[]; w
 	}));
 
 	return (
-		<div className="space-y-6">
-			<Card className="py-4">
-				<CardContent>
-					<WordCloud terms={terms} />
-				</CardContent>
-			</Card>
+		<div className="space-y-5">
+			<Section title={m.query_words()}>
+				<WordCloud terms={terms} />
+			</Section>
 
-			<Card className="gap-4">
-				<CardHeader>
-					<div className="flex flex-wrap items-center justify-between gap-3">
-						<div>
-							<CardTitle className="flex items-center gap-1.5 text-base">
-								{m.word_changes()}
-								<InfoTip>{WORD_TAB_HELP[tab]()}</InfoTip>
-							</CardTitle>
-							<CardDescription>{m.how_engines_rewrite_your()}</CardDescription>
-						</div>
-						<div className="flex items-center gap-4">
-							<div className="flex items-center gap-2">
-								<Switch id="qf-hide-stop" checked={hideStop} onCheckedChange={setHideStop} />
-								<label htmlFor="qf-hide-stop" className="text-muted-foreground cursor-pointer text-sm">
-									{m.hide_stop_words()}
-								</label>
-							</div>
-							<Tabs value={tab} onValueChange={(v) => setTab(v as WordTab)}>
-								<TabsList>
-									<TabsTrigger value="added">{m.added()}</TabsTrigger>
-									<TabsTrigger value="preserved">{m.preserved()}</TabsTrigger>
-									<TabsTrigger value="dropped">{m.dropped()}</TabsTrigger>
-								</TabsList>
-							</Tabs>
-						</div>
+			<Section
+				title={<InfoTitle title={m.word_changes()}>{WORD_TAB_HELP[tab]()}</InfoTitle>}
+				description={m.how_engines_rewrite_your()}
+				actions={
+					<>
+						<span className="flex items-center gap-2">
+							<Switch id="qf-hide-stop" checked={hideStop} onCheckedChange={setHideStop} />
+							<label htmlFor="qf-hide-stop" className="cursor-pointer text-sm text-muted-foreground">
+								{m.hide_stop_words()}
+							</label>
+						</span>
+						<Segmented
+							label={m.word_changes()}
+							value={tab}
+							onChange={setTab}
+							segments={[
+								{ value: "added" as const, label: m.added() },
+								{ value: "preserved" as const, label: m.preserved() },
+								{ value: "dropped" as const, label: m.dropped() },
+							]}
+						/>
+					</>
+				}
+			>
+				{items.length > 0 ? (
+					<ProgressBarChart items={items} />
+				) : (
+					<div className="text-muted-foreground py-6 text-center text-sm">
+						{hideStop ? NO_WORDS[tab].withoutStopWords() : NO_WORDS[tab].all()}
 					</div>
-				</CardHeader>
-				<Separator />
-				<CardContent>
-					{items.length > 0 ? (
-						<ProgressBarChart items={items} defaultColor={FANOUT_PURPLE} />
-					) : (
-						<div className="text-muted-foreground py-6 text-center text-sm">
-							{hideStop ? NO_WORDS[tab].withoutStopWords() : NO_WORDS[tab].all()}
-						</div>
-					)}
-				</CardContent>
-			</Card>
+				)}
+			</Section>
 		</div>
 	);
 }

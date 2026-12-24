@@ -4,6 +4,14 @@
 	"locales": ["en"],
 	"modules": ["./node_modules/@inlang/plugin-message-format/dist/index.js"],
 	"plugin.inlang.messageFormat": {
-		"pathPattern": "./messages/{locale}.json"
+		"pathPattern": [
+			"./messages/{locale}.json",
+			"./messages/{locale}/shell.json",
+			"./messages/{locale}/listen.json",
+			"./messages/{locale}/search.json",
+			"./messages/{locale}/act.json",
+			"./messages/{locale}/trust.json",
+			"./messages/{locale}/prove.json"
+		]
 	}
 }

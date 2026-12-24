@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
+import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
@@ -11,6 +10,8 @@ interface FullPageCardProps {
 	logoHref?: string;
 	title?: string;
 	subtitle?: string;
+	/** Where this page sits in a longer flow. */
+	steps?: ReactNode;
 	children?: ReactNode;
 	showBackButton?: boolean;
 	backButtonHref?: string;
@@ -19,68 +20,32 @@ interface FullPageCardProps {
 	className?: string;
 }
 
-/** The header and body of the card. `hasHeading` decides both whether the
- *  header renders and how the body is padded, so the two stay in sync. */
-function CardBody({ title, subtitle, children }: Pick<FullPageCardProps, "title" | "subtitle" | "children">) {
-	const hasHeading = Boolean(title || subtitle);
-
-	return (
-		<Card className="my-8">
-			{hasHeading && (
-				<CardHeader className={subtitle ? "text-center" : "text-center grid-rows-1 gap-0"}>
-					{title && <CardTitle className="text-xl">{title}</CardTitle>}
-					{subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
-				</CardHeader>
-			)}
-			{children && (
-				<>
-					{hasHeading && <Separator />}
-					<CardContent className={hasHeading ? "" : "flex flex-col items-center space-y-6 py-4 px-12"}>
-						{children}
-					</CardContent>
-				</>
-			)}
-		</Card>
-	);
-}
-
-function BackButton({
-	customBackButton,
-	showBackButton,
-	backButtonHref,
-	backButtonText,
-}: Required<Pick<FullPageCardProps, "showBackButton" | "backButtonHref" | "backButtonText">> &
-	Pick<FullPageCardProps, "customBackButton">) {
-	if (customBackButton) return <div className="flex justify-center">{customBackButton}</div>;
-	if (!showBackButton) return null;
-
-	return (
-		<div className="flex justify-center">
-			<Link to={backButtonHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
-				{backButtonText}
-			</Link>
-		</div>
-	);
-}
-
 export default function FullPageCard({
 	logoHref,
 	title,
 	subtitle,
-	children = undefined,
+	steps,
+	children,
 	showBackButton = false,
 	backButtonHref = "/app",
 	backButtonText = m.go_back(),
 	customBackButton,
-	className = "w-md",
+	className,
 }: FullPageCardProps) {
 	const { isAuthenticated } = useAuth();
 	const markHref = logoHref ?? (isAuthenticated ? "/app" : null);
+	const back =
+		customBackButton ??
+		(showBackButton && (
+			<Link to={backButtonHref} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+				{backButtonText}
+			</Link>
+		));
 
 	return (
-		<div className="min-h-screen bg-muted/30 flex items-center justify-center p-4">
-			<div className={`mx-auto ${className}`}>
-				<div className="flex items-center justify-center space-x-3">
+		<div className="flex min-h-svh items-center justify-center bg-muted p-4 sm:p-8">
+			<div className={cn("w-full max-w-md", className)}>
+				<div className="flex min-h-8 items-center justify-between gap-3">
 					{markHref ? (
 						<Link to={markHref} aria-label={m.go_to_your_organizations()}>
 							<Logo />
@@ -88,16 +53,14 @@ export default function FullPageCard({
 					) : (
 						<Logo />
 					)}
+					{back}
 				</div>
-				<CardBody title={title} subtitle={subtitle}>
-					{children}
-				</CardBody>
-				<BackButton
-					customBackButton={customBackButton}
-					showBackButton={showBackButton}
-					backButtonHref={backButtonHref}
-					backButtonText={backButtonText}
-				/>
+				<main className="mt-5 rounded-lg border bg-card p-5 sm:p-7">
+					{steps && <div className="mb-6">{steps}</div>}
+					{title && <h1 className="text-xl font-semibold tracking-tight text-balance break-words">{title}</h1>}
+					{subtitle && <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{subtitle}</p>}
+					{children && <div className={title || subtitle ? "mt-6" : undefined}>{children}</div>}
+				</main>
 			</div>
 		</div>
 	);

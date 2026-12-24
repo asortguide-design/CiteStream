@@ -20,15 +20,17 @@ export interface NavItem {
 export interface NavGroup {
 	label: string;
 	items: NavItem[];
+	icon?: Icon;
+	/** What the group is for, under its name when it has the panel to itself. */
+	hint?: string;
 }
 
-export function NavMain({ groups }: { groups: NavGroup[] }) {
+export function useResolvedNav(groups: NavGroup[]) {
 	const router = useRouter();
-	const { setOpenMobile } = useSidebar();
 	const { pathname } = useLocation();
 
 	const resolved = groups.map((group) => ({
-		label: group.label,
+		...group,
 		items: group.items.map((item) => ({ item, href: router.buildLocation(item.link).pathname })),
 	}));
 
@@ -37,11 +39,23 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
 		pathname,
 	);
 
+	return { resolved, activeHref };
+}
+
+export function NavMain({ groups }: { groups: NavGroup[] }) {
+	const { setOpenMobile } = useSidebar();
+	const { resolved, activeHref } = useResolvedNav(groups);
+
 	return (
 		<>
 			{resolved.map((group) => (
 				<SidebarGroup key={group.label}>
-					<SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+					<SidebarGroupLabel className={group.hint ? "h-auto flex-col items-start pb-2" : undefined}>
+						<span className={group.hint ? "text-base font-bold text-sidebar-foreground" : undefined}>
+							{group.label}
+						</span>
+						{group.hint && <span className="font-normal text-muted-foreground">{group.hint}</span>}
+					</SidebarGroupLabel>
 					<SidebarMenu>
 						{group.items.map(({ item, href }) => (
 							<SidebarMenuItem key={href}>

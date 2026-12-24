@@ -1,42 +1,35 @@
 /**
- * Single-step onboarding wizard.
- *
- * One LLM call returns brand info, competitors, and prompts for review before
- * saving.
+ * Sets up a new brand after its website is known: research it (or fill it in
+ * by hand), check each part, save once at the end.
  */
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { cleanAndValidateDomain, validateAdditionalDomain } from "@workspace/lib/citations/domain-categories";
+import type { OnboardingSuggestion } from "@workspace/lib/onboarding";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
-import { Separator } from "@workspace/ui/components/separator";
+import { Label } from "@workspace/ui/components/label";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { TagsInput } from "@workspace/ui/components/tags-input";
-import { AlertCircle, Play, Rocket } from "lucide-react";
-import { memo, useCallback, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { type CompetitorEntry, CompetitorsEditor, newCompetitorEntry } from "@/components/competitors-editor";
 import { type EditablePrompt, newPromptEntry, PromptsListEditor } from "@/components/prompts-list-editor";
-import { RichMessage } from "@/components/rich-message";
+import { AssistantsStep } from "@/components/setup/assistants-step";
+import { ResearchStep } from "@/components/setup/research-step";
+import { type SetupStep, StepList, setupSteps } from "@/components/setup/step-list";
 import { WriteErrorMessage } from "@/components/write-error-message";
+import { useBrandResearch } from "@/hooks/use-brand-research";
 import { brandKeys, useBrand } from "@/hooks/use-brands";
 import { citationKeys } from "@/hooks/use-citations";
 import { dashboardKeys } from "@/hooks/use-dashboard-summary";
-import { usePolledBrandJob } from "@/hooks/use-polled-brand-job";
+import { useDeploymentMode } from "@/hooks/use-deployment-features";
 import { promptsSummaryKeys } from "@/hooks/use-prompts-summary";
+import { validateWebsiteUrl } from "@/lib/brand-website";
 import { trackEvent } from "@/lib/posthog";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
-import {
-	cancelAnalyzeBrandFn,
-	getAnalyzeBrandStatusFn,
-	startAnalyzeBrandFn,
-	updateOnboardedBrandFn,
-} from "@/server/onboarding";
-
-interface PromptWizardProps {
-	onComplete: () => void;
-}
+import { updateOnboardedBrandFn } from "@/server/onboarding";
 
 interface WizardData {
 	brandName: string;
@@ -47,330 +40,317 @@ interface WizardData {
 	prompts: EditablePrompt[];
 }
 
+type Patch = (patch: Partial<WizardData>) => void;
+
 const DOMAIN_PASTE_SPLITTER = /[\n,\t]+/;
+const MAX_TAGS = 10;
 const normalizeDomain = (raw: string) => cleanAndValidateDomain(raw) ?? raw.trim();
 
-const EditableTagsInput = memo(
-	({
-		items,
-		onValueChange,
-		placeholder = m.add_item(),
-		maxItems = 10,
-		normalizeValue,
-		pasteSplitter,
-		onValidate,
-	}: {
-		items: string[];
-		onValueChange: (value: string[]) => void;
-		placeholder?: string;
-		maxItems?: number;
-		normalizeValue?: (raw: string) => string;
-		pasteSplitter?: RegExp;
-		onValidate?: (value: string, current: string[]) => true | string;
-	}) => (
-		<div className="space-y-2">
-			<TagsInput
-				value={items}
-				onValueChange={onValueChange}
-				placeholder={placeholder}
-				searchPlaceholder={placeholder}
-				maxItems={maxItems}
-				normalizeValue={normalizeValue}
-				pasteSplitter={pasteSplitter}
-				onValidate={onValidate}
-			/>
-			<p className="text-xs text-muted-foreground">
-				<RichMessage
-					message={items.length >= maxItems ? m.count_max_items_added : m.count_max_items_entered}
-					inputs={{ count: items.length, max: maxItems }}
-					tags={{ count: (children) => <strong>{children}</strong> }}
-				/>
-			</p>
-		</div>
-	),
-);
-EditableTagsInput.displayName = "EditableTagsInput";
+const hasDomain = (competitor: CompetitorEntry) => competitor.domains.some((domain) => domain.trim());
+const startedPrompts = (prompts: EditablePrompt[]) => prompts.filter((p) => p.enabled && p.value.trim());
 
-export default function PromptWizard({ onComplete }: PromptWizardProps) {
-	const { data: brand } = useBrand();
+function fromSuggestion(suggestion: OnboardingSuggestion, brand: { name: string; website: string }): WizardData {
+	const website = brand.website || suggestion.website || "";
+	const additionalDomains: string[] = [];
+	for (const domain of suggestion.additionalDomains) {
+		if (validateAdditionalDomain(domain, [website, ...additionalDomains]) === true) additionalDomains.push(domain);
+	}
+	return {
+		brandName: suggestion.brandName || brand.name,
+		website,
+		additionalDomains,
+		aliases: suggestion.aliases,
+		competitors: suggestion.competitors.map((c) =>
+			newCompetitorEntry({ name: c.name, domains: c.domains, aliases: c.aliases, expanded: false }),
+		),
+		prompts: suggestion.suggestedPrompts.map((p) => newPromptEntry({ value: p.prompt, tags: p.tags, enabled: true })),
+	};
+}
+
+function byHand(brand: { name: string; website: string }): WizardData {
+	return {
+		brandName: brand.name,
+		website: brand.website,
+		additionalDomains: [],
+		aliases: [],
+		competitors: [newCompetitorEntry()],
+		prompts: [newPromptEntry(), newPromptEntry(), newPromptEntry()],
+	};
+}
+
+function toPayload(brandId: string, data: WizardData) {
+	return {
+		brandId,
+		brandName: data.brandName.trim(),
+		website: data.website.trim(),
+		additionalDomains: data.additionalDomains,
+		aliases: data.aliases,
+		competitors: data.competitors
+			.filter((c) => c.name.trim() && hasDomain(c))
+			.map((c) => ({ name: c.name.trim(), domains: c.domains.filter((d) => d.trim()), aliases: c.aliases })),
+		prompts: startedPrompts(data.prompts).map((p) => ({ value: p.value.trim(), tags: p.tags, enabled: true })),
+	};
+}
+
+/** Why the reader can't move on from a step yet, or null. */
+function missingFrom(step: SetupStep, data: WizardData): string | null {
+	if (step === "brand") {
+		if (!data.brandName.trim()) return m.brand_needs_a_name();
+		const website = validateWebsiteUrl(data.website);
+		return website.isValid ? null : website.error;
+	}
+	if (step === "competitors") {
+		const incomplete = data.competitors.find((c) => Boolean(c.name.trim()) !== hasDomain(c));
+		return incomplete ? m.competitor_needs_both({ name: incomplete.name.trim() || m.unnamed_competitor() }) : null;
+	}
+	if (step === "questions" && startedPrompts(data.prompts).length === 0) return m.add_at_least_one_question();
+	return null;
+}
+
+function Field({ id, label, help, children }: { id?: string; label: string; help?: string; children: ReactNode }) {
+	return (
+		<div className="grid gap-1.5">
+			{id ? <Label htmlFor={id}>{label}</Label> : <p className="text-sm font-medium">{label}</p>}
+			{children}
+			{help && <p className="text-xs text-pretty text-muted-foreground">{help}</p>}
+		</div>
+	);
+}
+
+function BrandFields({ data, patch }: { data: WizardData; patch: Patch }) {
+	return (
+		<div className="space-y-5">
+			<Field id="wizard-name" label={m.brand_name()}>
+				<Input id="wizard-name" value={data.brandName} onChange={(e) => patch({ brandName: e.target.value })} />
+			</Field>
+			<Field id="wizard-website" label={m.website_url()}>
+				<Input id="wizard-website" value={data.website} onChange={(e) => patch({ website: e.target.value })} />
+			</Field>
+			<Field label={m.aliases()} help={m.other_names_help()}>
+				<TagsInput
+					value={data.aliases}
+					onValueChange={(aliases) => patch({ aliases })}
+					placeholder={m.add_alias()}
+					searchPlaceholder={m.add_alias()}
+					maxItems={MAX_TAGS}
+				/>
+			</Field>
+			<Field label={m.additional_domains()} help={m.other_domains_help()}>
+				<TagsInput
+					value={data.additionalDomains}
+					onValueChange={(additionalDomains) => patch({ additionalDomains })}
+					placeholder={m.add_domain()}
+					searchPlaceholder={m.add_domain()}
+					maxItems={MAX_TAGS}
+					normalizeValue={normalizeDomain}
+					pasteSplitter={DOMAIN_PASTE_SPLITTER}
+					onValidate={(value, current) => validateAdditionalDomain(value, [data.website.trim(), ...current])}
+				/>
+			</Field>
+		</div>
+	);
+}
+
+/** The page changes under the reader, so each step takes them to its heading. */
+const focusOnArrival = (heading: HTMLHeadingElement | null) => heading?.focus();
+
+const TITLES: Partial<Record<SetupStep, { title: () => string; detail: (found: boolean) => string }>> = {
+	brand: { title: m.your_brand, detail: (found) => (found ? m.check_what_we_found() : m.names_ai_might_use()) },
+	competitors: { title: m.your_competitors, detail: () => m.your_competitors_detail() },
+	questions: {
+		title: m.questions_to_ask,
+		detail: (found) => (found ? m.questions_to_ask_found() : m.questions_to_ask_by_hand()),
+	},
+	assistants: { title: m.assistants_well_ask, detail: () => m.assistants_well_ask_detail() },
+};
+
+function useFinishSetup(brandId: string, onComplete: () => void) {
 	const queryClient = useQueryClient();
 	const router = useRouter();
 	const writeError = useWriteErrorMessage();
-	const [reviewing, setReviewing] = useState(false);
+	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [submitError, setSubmitError] = useState<string | null>(null);
-	const [isSaving, setIsSaving] = useState(false);
-	const [data, setData] = useState<WizardData>({
-		brandName: "",
-		website: "",
-		additionalDomains: [],
-		aliases: [],
-		competitors: [],
-		prompts: [],
-	});
 
-	const brandId = brand?.id;
-
-	const analysis = usePolledBrandJob({
-		queryKey: ["analyze-brand", brandId],
-		start: () => {
-			if (!brand?.id || !brand.website) throw new Error("Brand isn't loaded yet.");
-			return startAnalyzeBrandFn({ data: { brandId: brand.id, website: brand.website, brandName: brand.name } });
-		},
-		poll: () => getAnalyzeBrandStatusFn({ data: { brandId: brandId! } }),
-		cancel: () => cancelAnalyzeBrandFn({ data: { brandId: brandId! } }),
-		onDone: ({ suggestion }) => {
-			const website = brand?.website || suggestion.website || "";
-			const additionalDomains: string[] = [];
-			for (const domain of suggestion.additionalDomains) {
-				if (validateAdditionalDomain(domain, [website, ...additionalDomains]) === true) {
-					additionalDomains.push(domain);
-				}
-			}
-			setData({
-				brandName: suggestion.brandName || brand?.name || "",
-				website,
-				additionalDomains,
-				aliases: suggestion.aliases,
-				competitors: suggestion.competitors.map((c) =>
-					newCompetitorEntry({
-						name: c.name,
-						domains: c.domains,
-						aliases: c.aliases,
-						expanded: false,
-					}),
-				),
-				prompts: suggestion.suggestedPrompts.map((p) =>
-					newPromptEntry({ value: p.prompt, tags: p.tags, enabled: true }),
-				),
-			});
-			setReviewing(true);
-			trackEvent("onboarding_analyzed", {
-				competitor_count: suggestion.competitors.length,
-				prompt_count: suggestion.suggestedPrompts.length,
-			});
-		},
-		onError: setError,
-		startErrorFallback: m.analysis_failed(),
-		timeoutMessage: m.brand_analysis_timed_out(),
-	});
-
-	const handleAnalyze = () => {
-		if (!brand?.website || !brand?.id) return;
+	const finish = async (data: WizardData) => {
 		setError(null);
-		analysis.run();
-	};
-
-	const updateBrandName = useCallback((brandName: string) => setData((p) => ({ ...p, brandName })), []);
-	const updateWebsite = useCallback((website: string) => setData((p) => ({ ...p, website })), []);
-	const updateAliases = useCallback((aliases: string[]) => setData((p) => ({ ...p, aliases })), []);
-	const updateAdditionalDomains = useCallback(
-		(additionalDomains: string[]) => setData((p) => ({ ...p, additionalDomains })),
-		[],
-	);
-	const updateCompetitors = useCallback(
-		(competitors: CompetitorEntry[]) => setData((p) => ({ ...p, competitors })),
-		[],
-	);
-	const updatePrompts = useCallback((prompts: EditablePrompt[]) => setData((p) => ({ ...p, prompts })), []);
-
-	const validateDomain = useCallback(
-		(val: string, current: string[]) =>
-			validateAdditionalDomain(val, [data.website.trim() || brand?.website, ...current]),
-		[data.website, brand?.website],
-	);
-
-	const previewCounts = useMemo(() => {
-		const enabled = data.prompts.filter((p) => p.enabled && p.value.trim().length > 0).length;
-		return { totalNew: enabled };
-	}, [data.prompts]);
-
-	const handleSubmit = useCallback(async () => {
-		if (!brand?.id) return;
-		setSubmitError(null);
-		setIsSaving(true);
+		setSaving(true);
 		try {
-			const competitorsPayload = data.competitors
-				.filter((c) => c.name.trim() && c.domains.some((d) => d.trim()))
-				.map((c) => ({
-					name: c.name.trim(),
-					domains: c.domains.filter((d) => d.trim()),
-					aliases: c.aliases,
-				}));
-
-			const promptsPayload = data.prompts
-				.filter((p) => p.enabled && p.value.trim())
-				.map((p) => ({ value: p.value.trim(), tags: p.tags, enabled: true }));
-
-			await updateOnboardedBrandFn({
-				data: {
-					brandId: brand.id,
-					brandName: data.brandName.trim() || brand.name,
-					website: data.website.trim() || brand.website,
-					additionalDomains: data.additionalDomains,
-					aliases: data.aliases,
-					competitors: competitorsPayload,
-					prompts: promptsPayload,
-				},
-			});
-
+			const payload = toPayload(brandId, data);
+			await updateOnboardedBrandFn({ data: payload });
 			trackEvent("wizard_completed", {
-				prompts_created: promptsPayload.length,
-				competitors_created: competitorsPayload.length,
+				prompts_created: payload.prompts.length,
+				competitors_created: payload.competitors.length,
 				skipped: false,
 			});
-
-			// Deployments without an onboardingRedirectUrlTemplate (e.g. local mode) skip the full reload, so caches fetched while !onboarded must be busted explicitly.
-			queryClient.invalidateQueries({ queryKey: brandKeys.all });
-			queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-			queryClient.invalidateQueries({ queryKey: citationKeys.all });
-			queryClient.invalidateQueries({ queryKey: promptsSummaryKeys.all });
-			// The $brand route loader feeds `brand` into AppSidebar; invalidate it so the sidebar picks up onboarded=true.
+			// Deployments without an onboardingRedirectUrlTemplate skip the full reload, so what was fetched before setup has to go.
+			for (const queryKey of [brandKeys.all, dashboardKeys.all, citationKeys.all, promptsSummaryKeys.all]) {
+				queryClient.invalidateQueries({ queryKey });
+			}
+			// The $brand route loader feeds the sidebar, which has to notice the brand is set up.
 			await router.invalidate();
-
 			onComplete();
 		} catch (err) {
-			setSubmitError(writeError(err, m.failed_to_save()));
+			setError(writeError(err, m.failed_to_save()));
 		} finally {
-			setIsSaving(false);
+			setSaving(false);
 		}
-	}, [brand, data, queryClient, router, onComplete, writeError]);
+	};
+	return { finish, saving, error };
+}
 
-	if (!reviewing) {
-		return (
-			<div className="max-w-2xl mx-auto space-y-3">
-				<p className="text-sm text-muted-foreground">
-					<RichMessage
-						message={m.well_analyze_website_using}
-						inputs={{ website: brand?.website ?? "" }}
-						tags={{ website: (children) => <strong>{children}</strong> }}
-					/>
-				</p>
-				{error && (
-					<div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-800">
-						<AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-						<span>
-							<WriteErrorMessage message={error} />
-						</span>
-					</div>
-				)}
-				<div className="flex items-center gap-2">
-					<Button
-						onClick={handleAnalyze}
-						disabled={analysis.running}
-						className="flex items-center gap-2 cursor-pointer"
-					>
-						{analysis.running ? (
-							<>
-								<Spinner /> {m.analyzing_brand()}
-							</>
-						) : (
-							<>
-								<Play className="h-4 w-4" /> {m.analyze_brand()}
-							</>
-						)}
-					</Button>
-					{analysis.running && (
-						<Button variant="outline" onClick={analysis.cancel} className="cursor-pointer">
-							{m.cancel()}
-						</Button>
-					)}
-				</div>
-			</div>
-		);
+function StepBody({
+	step,
+	data,
+	patch,
+	disabled,
+	assistants,
+}: {
+	step: SetupStep;
+	data: WizardData;
+	patch: Patch;
+	disabled: boolean;
+	assistants: ReactNode;
+}) {
+	switch (step) {
+		case "brand":
+			return <BrandFields data={data} patch={patch} />;
+		case "competitors":
+			return (
+				<CompetitorsEditor
+					competitors={data.competitors}
+					onChange={(competitors) => patch({ competitors })}
+					disabled={disabled}
+				/>
+			);
+		case "questions":
+			return (
+				<PromptsListEditor prompts={data.prompts} onChange={(prompts) => patch({ prompts })} showSystemTags={false} />
+			);
+		default:
+			return assistants;
 	}
+}
+
+/** Every part of the setup, one step at a time. Nothing is saved until the last. */
+function Review({
+	steps,
+	initial,
+	found,
+	assistants,
+	brandId,
+	onComplete,
+}: {
+	steps: SetupStep[];
+	initial: WizardData;
+	/** The details came from research rather than from the reader. */
+	found: boolean;
+	assistants: ReactNode;
+	brandId: string;
+	onComplete: () => void;
+}) {
+	const first = steps.indexOf("brand");
+	const [data, setData] = useState(initial);
+	const [at, setAt] = useState(first);
+	const [furthest, setFurthest] = useState(first);
+	const [problem, setProblem] = useState<string | null>(null);
+	const { finish, saving, error } = useFinishSetup(brandId, onComplete);
+	const step = steps[at];
+	const last = at === steps.length - 1;
+
+	const open = (index: number) => {
+		const missing = index > at ? missingFrom(step, data) : null;
+		setProblem(missing);
+		if (missing) return;
+		setAt(index);
+		setFurthest((current) => Math.max(current, index));
+	};
+	const save = () => {
+		const missing = missingFrom(step, data);
+		setProblem(missing);
+		if (!missing) void finish(data);
+	};
+	const patch: Patch = (changes) => {
+		setProblem(null);
+		setData((current) => ({ ...current, ...changes }));
+	};
 
 	return (
-		<div className="max-w-2xl mx-auto space-y-6">
-			<div className="space-y-2">
-				<h2 className="text-2xl font-bold">{m.brand_details()}</h2>
-				<p className="text-muted-foreground">{m.confirm_brand_identity_additional()}</p>
-				<div className="space-y-3">
-					<div>
-						<p className="text-xs text-muted-foreground">{m.brand_name()}</p>
-						<Input
-							value={data.brandName}
-							onChange={(e) => updateBrandName(e.target.value)}
-							placeholder={m.brand_name()}
-						/>
-					</div>
-					<div>
-						<p className="text-xs text-muted-foreground">{m.website_url()}</p>
-						<Input
-							type="url"
-							value={data.website}
-							onChange={(e) => updateWebsite(e.target.value)}
-							placeholder="https://example.com"
-						/>
-					</div>
-					<div>
-						<p className="text-xs text-muted-foreground">{m.additional_domains()}</p>
-						<EditableTagsInput
-							items={data.additionalDomains}
-							onValueChange={updateAdditionalDomains}
-							placeholder={m.add_domain()}
-							maxItems={10}
-							normalizeValue={normalizeDomain}
-							pasteSplitter={DOMAIN_PASTE_SPLITTER}
-							onValidate={validateDomain}
-						/>
-					</div>
-					<div>
-						<p className="text-xs text-muted-foreground">{m.aliases()}</p>
-						<EditableTagsInput
-							items={data.aliases}
-							onValueChange={updateAliases}
-							placeholder={m.add_alias()}
-							maxItems={10}
-						/>
-					</div>
-				</div>
+		<div className="space-y-6">
+			<StepList
+				steps={steps}
+				current={step}
+				canOpen={(target) => steps.indexOf(target) >= first && steps.indexOf(target) <= furthest}
+				onOpen={(target) => open(steps.indexOf(target))}
+			/>
+			<div>
+				<h2 key={step} ref={focusOnArrival} tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">
+					{TITLES[step]?.title()}
+				</h2>
+				<p className="mt-1 max-w-[62ch] text-sm text-pretty text-muted-foreground">{TITLES[step]?.detail(found)}</p>
 			</div>
-
-			<Separator />
-
-			<div className="space-y-3">
-				<div>
-					<h2 className="text-2xl font-bold">{m.competitors()}</h2>
-					<p className="text-muted-foreground">{m.companies_you_want_tracked()}</p>
-				</div>
-				<CompetitorsEditor competitors={data.competitors} onChange={updateCompetitors} disabled={isSaving} />
-			</div>
-
-			<Separator />
-
-			<div className="space-y-3">
-				<div>
-					<h2 className="text-2xl font-bold">{m.prompts()}</h2>
-					<p className="text-muted-foreground">{m.pick_which_ai_tracking()}</p>
-				</div>
-				<PromptsListEditor prompts={data.prompts} onChange={updatePrompts} showSystemTags={false} />
-			</div>
-
-			{submitError && (
-				<div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
-					<AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-					<div className="text-sm">
-						<WriteErrorMessage message={submitError} />
-					</div>
-				</div>
+			<StepBody step={step} data={data} patch={patch} disabled={saving} assistants={assistants} />
+			{(problem || error) && (
+				<p role="alert" className="rounded-md bg-negative-soft px-4 py-3 text-sm text-negative">
+					{problem ?? <WriteErrorMessage message={error ?? ""} />}
+				</p>
 			)}
-
-			<Button
-				onClick={handleSubmit}
-				disabled={isSaving || previewCounts.totalNew === 0}
-				className="flex items-center gap-2 cursor-pointer"
-			>
-				{isSaving ? (
-					<>
-						<Spinner /> {m.saving()}
-					</>
-				) : (
-					<>
-						<Rocket className="h-4 w-4" /> {m.start_tracking_total_new({ totalNew: previewCounts.totalNew })}
-					</>
+			<div className="flex flex-wrap gap-2 border-t pt-5">
+				{at > first && (
+					<Button variant="outline" onClick={() => open(at - 1)} disabled={saving}>
+						{m.back()}
+					</Button>
 				)}
-			</Button>
+				{last ? (
+					<Button onClick={save} disabled={saving}>
+						{saving && <Spinner />}
+						{saving ? m.saving() : m.start_with_count_questions({ count: startedPrompts(data.prompts).length })}
+					</Button>
+				) : (
+					<Button onClick={() => open(at + 1)}>{m.continue_action()}</Button>
+				)}
+			</div>
+		</div>
+	);
+}
+
+export default function PromptWizard({ onComplete }: { onComplete: () => void }) {
+	const { data: brand } = useBrand();
+	const mode = useDeploymentMode();
+	const [start, setStart] = useState<{ data: WizardData; found: boolean; noWorker: boolean } | null>(null);
+	const research = useBrandResearch(brand ?? undefined, (suggestion) => {
+		if (!brand) return;
+		setStart({ data: fromSuggestion(suggestion, brand), found: true, noWorker: false });
+		trackEvent("onboarding_analyzed", {
+			competitor_count: suggestion.competitors.length,
+			prompt_count: suggestion.suggestedPrompts.length,
+		});
+	});
+	const steps = setupSteps(mode === "cloud");
+
+	if (!brand) return null;
+	if (start) {
+		return (
+			<Review
+				steps={steps}
+				initial={start.data}
+				found={start.found}
+				assistants={<AssistantsStep targets={brand.trackedTargets ?? []} noWorker={start.noWorker} />}
+				brandId={brand.id}
+				onComplete={onComplete}
+			/>
+		);
+	}
+	return (
+		<div className="space-y-6">
+			<StepList steps={steps} current="brand" />
+			<ResearchStep
+				website={brand.website}
+				research={research}
+				onByHand={() => {
+					setStart({ data: byHand(brand), found: false, noWorker: research.noWorker });
+					if (research.running) research.cancel();
+				}}
+			/>
 		</div>
 	);
 }

@@ -1,0 +1,225 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"overview_named_up": [
+		{
+			"declarations": [
+				"input count",
+				"input brand",
+				"input percent",
+				"input days",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{#brand}{brand}{/brand} is named in {percent} of the latest AI answers, up {count} point in {days} days.",
+				"countPlural=other": "{#brand}{brand}{/brand} is named in {percent} of the latest AI answers, up {count} points in {days} days."
+			}
+		}
+	],
+	"overview_named_down": [
+		{
+			"declarations": [
+				"input count",
+				"input brand",
+				"input percent",
+				"input days",
+				"local countPlural = count: plural"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{#brand}{brand}{/brand} is named in {percent} of the latest AI answers, down {count} point in {days} days.",
+				"countPlural=other": "{#brand}{brand}{/brand} is named in {percent} of the latest AI answers, down {count} points in {days} days."
+			}
+		}
+	],
+	"overview_named_level": "{#brand}{brand}{/brand} is named in {percent} of the latest AI answers, about the same as {days} days ago.",
+	"overview_named_plain": "{#brand}{brand}{/brand} is named in {percent} of the latest AI answers.",
+	"overview_never_named": "No AI answer names {#brand}{brand}{/brand} yet.",
+	"overview_no_answers": "No AI answers about {#brand}{brand}{/brand} match these filters.",
+	"rival_ahead_questions": [
+		{
+			"declarations": ["input count", "input rival", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{rival} is ahead on {count} question.",
+				"countPlural=other": "{rival} is ahead on {count} questions."
+			}
+		}
+	],
+	"no_rival_ahead": "No rival is ahead on any question.",
+	"add_rivals_to_compare": "Add your competitors to see who is ahead.",
+	"early_reading": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Only {count} answer so far, so treat this as an early reading.",
+				"countPlural=other": "Only {count} answers so far, so treat this as an early reading."
+			}
+		}
+	],
+	"with_these_filters": "This covers only the answers your filters let through.",
+	"good": "Good",
+	"fair": "Fair",
+	"poor": "Weak",
+	"do_next": "Do Next",
+	"do_next_from_board": "Top open work on your board.",
+	"do_next_from_opportunities": "From your latest opportunities.",
+	"do_next_empty": "Nothing is lined up yet. Opportunities suggests work based on what AI answers cite today.",
+	"open_board_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Open Board ({count} Open)",
+				"countPlural=other": "Open Board ({count} Open)"
+			}
+		}
+	],
+	"see_all_count": "See All {count}",
+	"see_all_changes": "See All Changes",
+	"in_progress": "In Progress",
+	"what_changed_since": "Compared with the period before.",
+	"nothing_changed_much": "Nothing moved enough to report. We only list changes too big to be chance.",
+	"what_changed_subtitle": "What moved between this period and the one before it, and the answers behind each change.",
+	"what_changed_info": "We compare the same questions in both periods. A change is listed only when both periods have enough answers and the difference is too big to be chance.",
+	"compared_periods": "{current} compared with {previous}",
+	"compared_basis": [
+		{
+			"declarations": ["input count", "input after", "input before", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question asked in both periods. {after} answers now, {before} before.",
+				"countPlural=other": "{count} questions asked in both periods. {after} answers now, {before} before."
+			}
+		}
+	],
+	"skipped_questions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question ran in only one period and is left out.",
+				"countPlural=other": "{count} questions ran in only one period and are left out."
+			}
+		}
+	],
+	"changed_assistants": "{assistants} answered in only one of the two periods, which can shift the overall figures.",
+	"not_enough_to_compare": "Not Enough to Compare Yet",
+	"not_enough_to_compare_detail": "We need at least {needed} answers in this period and in the one before it. There are {after} now and {before} before.",
+	"no_earlier_period": "There's no earlier period to compare with. Pick a shorter one, such as the last 30 days.",
+	"nothing_changed": "Nothing Changed Much",
+	"nothing_of_this_kind": "No changes of this kind in this period.",
+	"show_changes_about": "Show changes about",
+	"kind_question": "Questions",
+	"kind_rival": "Rivals",
+	"kind_source": "Sources",
+	"kind_assistant": "Assistants",
+	"better": "Better",
+	"worse": "Worse",
+	"new_source": "New",
+	"dropped_source": "Gone",
+	"change_question_gain": "AI names {#brand}{brand}{/brand} more often for “{subject}”",
+	"change_question_loss": "AI names {#brand}{brand}{/brand} less often for “{subject}”",
+	"change_question_started": "AI started naming {#brand}{brand}{/brand} for “{subject}”",
+	"change_question_stopped": "AI stopped naming {#brand}{brand}{/brand} for “{subject}”",
+	"change_rival_loss": "{subject} is named more often",
+	"change_rival_gain": "{subject} is named less often",
+	"change_rival_started": "{subject} has started to appear in answers",
+	"change_rival_stopped": "{subject} no longer appears in answers",
+	"change_assistant_gain": "{subject} names {#brand}{brand}{/brand} more often",
+	"change_assistant_loss": "{subject} names {#brand}{brand}{/brand} less often",
+	"change_sentiment_all_gain": "AI speaks more favorably of {#brand}{brand}{/brand}",
+	"change_sentiment_all_loss": "AI speaks less favorably of {#brand}{brand}{/brand}",
+	"change_sentiment_gain": "AI speaks more favorably of {#brand}{brand}{/brand} for “{subject}”",
+	"change_sentiment_loss": "AI speaks less favorably of {#brand}{brand}{/brand} for “{subject}”",
+	"change_own_source_new": "AI started citing your site, {subject}",
+	"change_own_source_gone": "AI stopped citing your site, {subject}",
+	"change_rival_source_new": "AI started citing a rival's site, {subject}",
+	"change_rival_source_gone": "AI stopped citing a rival's site, {subject}",
+	"change_source_new": "AI started citing {subject}",
+	"change_source_gone": "AI stopped citing {subject}",
+	"figure_before": "Before",
+	"figure_now": "Now",
+	"change_answers": "From {before} answers before and {after} now",
+	"change_judged_answers": "From {before} answers that mention you before and {after} now. Score out of 100.",
+	"change_citations": "Citations, from {before} answers before and {after} now",
+	"see_answers": "See Answers",
+	"see_citations": "See Citations",
+	"see_question": "See Question",
+	"see_sentiment": "See Sentiment",
+	"see_evidence_for": "{action}: {title}",
+	"fix_question_title": "Win back “{question}”",
+	"fix_question_detail": "AI named you in {before} of answers to this question before and {after} now. Read the latest answers to see who is named instead and which pages they cite.",
+	"fix_rival_title": "Answer {rival}'s rise in AI answers",
+	"fix_rival_detail": "{rival} was named in {before} of answers before and {after} now. Look at the pages those answers cite and publish something stronger.",
+	"fix_assistant_title": "Find out why {assistant} names you less",
+	"fix_assistant_detail": "{assistant} named you in {before} of its answers before and {after} now. Compare what it cites now with what it cited before.",
+	"fix_sentiment_title": "Address what AI criticizes",
+	"fix_sentiment_question_title": "Address criticism in answers to “{question}”",
+	"fix_sentiment_detail": "Your sentiment score was {before} before and is {after} now. Read the negative answers and correct or respond to what they say.",
+	"fix_own_source_title": "Get your site cited again",
+	"fix_own_source_detail": "AI answers cited {domain} {before} times in the earlier period and not at all now. Check that the pages still load, are up to date, and answer the question directly.",
+	"fix_rival_source_title": "Compete with {domain}",
+	"fix_rival_source_detail": "AI answers now cite {domain}, {after} times in this period. See which pages they cite and publish a better one.",
+	"markets_subtitle": "How AI answers about you differ by country and language.",
+	"markets_info": "Each question is asked in one country and language. A question without its own uses your brand's. Figures cover the whole period.",
+	"market": "Market",
+	"leading_rival": "Leading Rival",
+	"answers": "Answers",
+	"questions": "Questions",
+	"your_home_market": "Home market",
+	"you_lead": "You lead",
+	"rival_at_share": "{rival}, {share}",
+	"no_answers_in_period": "No answers yet",
+	"few_answers": "Few answers",
+	"one_market_title": "You're Tracking One Market",
+	"one_market_detail": "Every question is asked in {market}. To compare markets, open Prompts, choose a question, and add a variant for another country or language. It appears here after its first answers.",
+	"add_a_market": "Add a Market",
+	"rivals_in_market": "Who Is Named in {market}",
+	"rivals_in_market_detail": "Share of the answers in this market that name each company.",
+	"same_question_across": "The Same Question Across Markets",
+	"same_question_across_detail": "How often AI names you when the same question is asked elsewhere. Differences of 20 points or more are flagged.",
+	"same_question_none": "No question is asked in more than one market. Add a variant of a question to compare the answers side by side.",
+	"same_question_none_for": "No question in {market} is asked in another market too.",
+	"answers_differ": "Differs",
+	"answers_similar": "Similar",
+	"too_few_to_tell": "Too few answers",
+	"named_most_rival": "{rival} leads at {share}",
+	"nobody_named": "No company named",
+	"pick_market": "Show {market}",
+	"question": "Question",
+	"no_markets_match": "No questions match these filters.",
+	"not_enough_to_compare_short": "There aren't enough answers in this period and the one before it to compare yet.",
+	"before_and_now": "{before} before, {after} now",
+	"competitive_landscape_detail": "You and the rivals you track, side by side.",
+	"country_in_language": "{country} ({language})",
+	"ahead_of_you": "Ahead of you",
+	"show_full_answer": "Show Full Answer",
+	"show_less_of_answer": "Show Less",
+	"sources_cited_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} source cited",
+				"countPlural=other": "{count} sources cited"
+			}
+		}
+	],
+	"web_queries_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} web search",
+				"countPlural=other": "{count} web searches"
+			}
+		}
+	],
+	"everyone_else": "Everyone else",
+	"who_gets_mentions": "Who Gets the Mentions",
+	"who_gets_mentions_detail": "Every company mention in these answers, split between you and your rivals.",
+	"praise": "Praise",
+	"criticism": "Criticism"
+}

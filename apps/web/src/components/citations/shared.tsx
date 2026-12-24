@@ -1,3 +1,4 @@
+import { DEFAULT_CHART_COLORS } from "@workspace/config/constants";
 import {
 	CATEGORY_CONFIG,
 	CITATION_CATEGORIES,
@@ -5,12 +6,11 @@ import {
 	type CitationCategory,
 	PAGE_TYPE_CONFIG,
 } from "@workspace/lib/citations/domain-categories";
+import { Pill } from "@/components/kit";
+import { OTHERS_COLOR } from "@/lib/company-colors";
 import { m } from "@/paraglide/messages";
 
 export const getCategoryLabel = (category: string) => CATEGORY_CONFIG[category as CitationCategory]?.label ?? category;
-
-export const getCategoryColorClass = (category: string) =>
-	CATEGORY_CONFIG[category as CitationCategory]?.badgeClass ?? "bg-gray-500/90 text-white";
 
 export const formatUrlForDisplay = (url: string) => {
 	let displayUrl = url.replace(/^https?:\/\//, "");
@@ -45,15 +45,40 @@ export const extractFilenameFromUrl = (url: string) => {
 	}
 };
 
-export const CATEGORY_META: Record<string, { label: string; color: string }> = Object.fromEntries(
-	CITATION_CATEGORIES.map((c) => [c, { label: CATEGORY_CONFIG[c].label, color: CATEGORY_CONFIG[c].chartColor }]),
-);
-export const PAGE_TYPE_META: Record<string, { label: string; color: string }> = Object.fromEntries(
-	CITATION_PAGE_TYPES.map((p) => [p, { label: PAGE_TYPE_CONFIG[p].label, color: PAGE_TYPE_CONFIG[p].chartColor }]),
+/** Categories and page types take the chart palette in a fixed order, so each keeps its colour whatever is on screen. */
+function paletteMeta<K extends string>(keys: readonly K[], labelOf: (key: K) => string) {
+	const named = keys.filter((key) => key !== "other");
+	return Object.fromEntries(
+		keys.map((key) => [
+			key,
+			{
+				label: labelOf(key),
+				color: key === "other" ? OTHERS_COLOR : (DEFAULT_CHART_COLORS[named.indexOf(key)] ?? OTHERS_COLOR),
+			},
+		]),
+	) as Record<string, { label: string; color: string }>;
+}
+
+export const CATEGORY_META = paletteMeta(CITATION_CATEGORIES, (key) => CATEGORY_CONFIG[key].label);
+export const PAGE_TYPE_META = paletteMeta(CITATION_PAGE_TYPES, (key) => PAGE_TYPE_CONFIG[key].label);
+export const CATEGORY_COLORS = Object.fromEntries(
+	Object.entries(CATEGORY_META).map(([category, { color }]) => [category, color]),
 );
 
+/** The brand's own pages are marked; every other kind is told apart by its dot. */
+export function CategoryPill({ category }: { category: string }) {
+	const label = getCategoryLabel(category);
+	if (category === "brand") return <Pill tone="brand">{label}</Pill>;
+	return (
+		<Pill>
+			<span className="size-2 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[category] ?? OTHERS_COLOR }} />
+			{label}
+		</Pill>
+	);
+}
+
 export const attributionDotClass = (a: "brand" | "competitor" | "other") =>
-	a === "brand" ? "bg-emerald-500" : a === "competitor" ? "bg-red-500" : "bg-gray-400";
+	a === "brand" ? "bg-marker ring-1 ring-foreground/30" : a === "competitor" ? "bg-chart-2" : "bg-muted-foreground/50";
 
 export function UnderlineTabs<T extends string>({
 	tabs,
@@ -71,7 +96,7 @@ export function UnderlineTabs<T extends string>({
 					key={key}
 					type="button"
 					onClick={() => onSelect(key)}
-					className={`shrink-0 cursor-pointer whitespace-nowrap pb-2.5 text-xs font-medium transition-colors border-b-2 ${
+					className={`shrink-0 cursor-pointer whitespace-nowrap pb-2.5 text-sm font-medium transition-colors border-b-2 ${
 						activeKey === key
 							? "border-foreground text-foreground"
 							: "border-transparent text-muted-foreground hover:text-foreground hover:border-border"

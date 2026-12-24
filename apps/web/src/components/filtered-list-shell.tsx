@@ -1,7 +1,7 @@
 import { Button } from "@workspace/ui/components/button";
-import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { FilterBar } from "@/components/filter-bar";
+import { EmptyState } from "@/components/kit";
 import { FilterSection } from "@/components/page-header";
 import type { ListFilterState } from "@/hooks/use-list-filters";
 import type { TrackedTarget } from "@/lib/model-filter";
@@ -78,16 +78,16 @@ export function FilteredListShell({
 		body = emptyState;
 	} else if ((effectiveFilteredCount ?? 0) === 0) {
 		body = (
-			<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
-				<div className="text-center py-8 text-muted-foreground">
-					<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-					<p className="mb-2">{noMatchesTitle ?? m.no_results_match_your()}</p>
-					<p className="text-sm mb-4">{noMatchesDescription ?? m.try_adjusting_your_search_or()}</p>
-					<Button variant="outline" size="sm" onClick={filters.clearFilters} className="cursor-pointer">
+			<EmptyState
+				title={noMatchesTitle ?? m.no_results_match_your()}
+				action={
+					<Button variant="outline" onClick={filters.clearFilters}>
 						{m.clear_filters()}
 					</Button>
-				</div>
-			</div>
+				}
+			>
+				{noMatchesDescription ?? m.try_adjusting_your_search_or()}
+			</EmptyState>
 		);
 	} else {
 		body = children;

@@ -6,6 +6,7 @@ import { Label } from "@workspace/ui/components/label";
 import { useState } from "react";
 import FullPageCard from "@/components/full-page-card";
 import { PlatformSelectionStep } from "@/components/platform-selection-step";
+import { StepList, setupSteps } from "@/components/setup/step-list";
 import { WriteErrorMessage } from "@/components/write-error-message";
 import { useOrganizationsChanged } from "@/hooks/use-organizations";
 import { validateWebsiteUrl } from "@/lib/brand-website";
@@ -78,9 +79,15 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 		await createBrand(null);
 	};
 
+	const steps = setupSteps(Boolean(platformState));
+
 	if (step === "platforms" && platformState) {
 		return (
-			<FullPageCard title={m.setup_brand_name({ brandName })} subtitle={m.choose_which_ai_platforms()}>
+			<FullPageCard
+				steps={<StepList steps={steps} current="assistants" />}
+				title={m.set_up_named_brand({ brandName })}
+				subtitle={m.choose_which_ai_platforms()}
+			>
 				<PlatformSelectionStep
 					state={platformState}
 					selected={selected}
@@ -89,7 +96,7 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 					error={error}
 					onBack={() => setStep("website")}
 					onSubmit={() => createBrand([...selected])}
-					submitLabel={isLoading ? m.setting_up() : m.complete_setup()}
+					submitLabel={isLoading ? m.setting_up() : m.continue_action()}
 				/>
 			</FullPageCard>
 		);
@@ -97,8 +104,9 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 
 	return (
 		<FullPageCard
-			title={m.setup_brand_name({ brandName })}
-			subtitle={m.configure_your_brand_to()}
+			steps={<StepList steps={steps} current="website" />}
+			title={m.set_up_named_brand({ brandName })}
+			subtitle={m.website_comes_first()}
 			showBackButton={true}
 		>
 			<form action={handleWebsiteSubmit} className="space-y-4">
@@ -114,17 +122,16 @@ export default function BrandOnboarding({ organizationSlug, brandId, brandName, 
 						value={website}
 						onChange={(e) => setWebsite(e.target.value)}
 					/>
-					<p className="text-xs text-muted-foreground">{m.enter_your_brands_website()}</p>
 				</div>
 
 				{error && (
-					<p className="text-sm text-destructive">
+					<p role="alert" className="text-sm text-negative">
 						<WriteErrorMessage message={error} />
 					</p>
 				)}
 
 				<Button type="submit" className="w-full" disabled={isLoading}>
-					{isLoading ? m.setting_up() : platformState ? m.continue_action() : m.complete_setup()}
+					{isLoading ? m.setting_up() : m.continue_action()}
 				</Button>
 			</form>
 		</FullPageCard>

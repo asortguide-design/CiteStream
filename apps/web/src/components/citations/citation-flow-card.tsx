@@ -1,11 +1,7 @@
-import { IconInfoCircle } from "@tabler/icons-react";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
 import { Button } from "@workspace/ui/components/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
 import { type ReactNode, useMemo, useState } from "react";
 import {
@@ -16,6 +12,8 @@ import {
 	MIN_CHART_WIDTH,
 } from "@/components/citations/citation-flow-chart";
 import { DomainPicker } from "@/components/citations/citation-flow-domain-picker";
+import { InfoTitle } from "@/components/info-tip";
+import { Section } from "@/components/kit";
 import { useElementWidth } from "@/hooks/use-element-width";
 import {
 	buildCitationFlow,
@@ -311,22 +309,16 @@ export function CitationFlowCard({
 	);
 
 	return (
-		<Card id={CITATION_FLOW_ID} className="scroll-mt-4 gap-4">
-			<CardHeader>
-				<div className="flex flex-col gap-3 @xl/card-header:flex-row @xl/card-header:items-center @xl/card-header:justify-between">
-					<div className="min-w-0 space-y-1">
-						<CardTitle className="flex items-center gap-1.5">
-							{m.citation_flow()}
-							<Tooltip>
-								<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 cursor-help text-muted-foreground" />} />
-								<TooltipContent className="max-w-xs text-sm font-normal">
-									<p className="mb-2">{m.every_citation_of_one()}</p>
-									<p>{m.subdomains_are_their_own()}</p>
-								</TooltipContent>
-							</Tooltip>
-						</CardTitle>
-						<CardDescription>{m.which_engines_cite_domain()}</CardDescription>
-					</div>
+		<div id={CITATION_FLOW_ID} className="scroll-mt-4">
+			<Section
+				title={
+					<InfoTitle title={m.citation_flow()}>
+						<p className="mb-2">{m.every_citation_of_one()}</p>
+						<p>{m.subdomains_are_their_own()}</p>
+					</InfoTitle>
+				}
+				description={m.which_engines_cite_domain()}
+				actions={
 					<DomainPicker
 						domains={domains}
 						value={domain}
@@ -334,10 +326,8 @@ export function CitationFlowCard({
 						search={search}
 						onSearchChange={onSearchChange}
 					/>
-				</div>
-			</CardHeader>
-			<Separator />
-			<CardContent>
+				}
+			>
 				<div ref={containerRef} className={cn("@container/flow transition-opacity", isLoading && flow && "opacity-60")}>
 					<FlowBody
 						domain={domain}
@@ -350,7 +340,7 @@ export function CitationFlowCard({
 						onExpandedChange={setExpanded}
 					/>
 				</div>
-			</CardContent>
-		</Card>
+			</Section>
+		</div>
 	);
 }

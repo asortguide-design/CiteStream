@@ -1,4 +1,4 @@
-import { IconBriefcase, IconPlus, IconSettings } from "@tabler/icons-react";
+import { IconPlus, IconSettings } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
@@ -8,13 +8,13 @@ import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
 import { m } from "@/paraglide/messages";
 
-const ROW = "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground";
+const ROW = "flex min-w-0 items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-accent";
 
 export function OrganizationDirectory({ organizations }: { organizations: OrganizationSummary[] }) {
 	const features = useDeploymentFeatures();
 
 	return (
-		<div className="flex w-full min-w-[280px] flex-col gap-4">
+		<div className="flex flex-col gap-4">
 			{organizations.map((organization) => (
 				<OrganizationBlock key={organization.id} organization={organization} />
 			))}
@@ -32,14 +32,15 @@ function OrganizationBlock({ organization }: { organization: OrganizationSummary
 	const { heading, children } = organizationTree(organization);
 
 	return (
-		<div>
+		<section className="overflow-hidden rounded-lg border">
 			<Tooltip>
 				<TooltipTrigger
-					render={<Link {...heading.link} aria-label={heading.ariaLabel} className={`${ROW} justify-between`} />}
+					render={
+						<Link {...heading.link} aria-label={heading.ariaLabel} className={`${ROW} justify-between bg-muted`} />
+					}
 				>
 					<span className="flex min-w-0 items-center gap-2">
-						<IconBriefcase className="size-4 shrink-0 text-muted-foreground" />
-						<span className="truncate font-medium">{heading.label}</span>
+						<span className="truncate font-semibold">{heading.label}</span>
 					</span>
 					<IconSettings className="size-4 shrink-0 text-muted-foreground" />
 				</TooltipTrigger>
@@ -47,7 +48,7 @@ function OrganizationBlock({ organization }: { organization: OrganizationSummary
 			</Tooltip>
 
 			{children.length > 0 && (
-				<div className="ml-4 border-l pl-1">
+				<div className="divide-y border-t">
 					{children.map((row) => (
 						<Link key={row.key} {...row.link} className={row.kind === "brand" ? ROW : `${ROW} text-muted-foreground`}>
 							<OrganizationRowIcon row={row} size="xs" />
@@ -56,6 +57,6 @@ function OrganizationBlock({ organization }: { organization: OrganizationSummary
 					))}
 				</div>
 			)}
-		</div>
+		</section>
 	);
 }

@@ -1,10 +1,9 @@
 import type { FanoutSupport } from "@workspace/config/fanout-support";
 import { getModelMeta } from "@workspace/config/models";
 import { ModelIcon } from "@workspace/ui/brand/model-icon";
-import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { cn } from "@workspace/ui/lib/utils";
-import { InfoTip } from "@/components/fanout-sections";
+import { InfoTitle } from "@/components/info-tip";
+import { Pill, Section, type Tone } from "@/components/kit";
 import type { TrackedTarget } from "@/lib/model-filter";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -13,17 +12,11 @@ type Status = FanoutSupport["status"];
 
 const RANK: Record<Status, number> = { supported: 0, discontinued: 1, unknown: 2, never: 3 };
 
-const PILL: Record<Status, { pill: string; status: string }> = {
-	supported: {
-		pill: "bg-emerald-500/15 text-emerald-900",
-		status: "text-emerald-700",
-	},
-	discontinued: {
-		pill: "bg-amber-500/15 text-amber-900",
-		status: "text-amber-700",
-	},
-	unknown: { pill: "bg-muted", status: "text-muted-foreground" },
-	never: { pill: "bg-muted", status: "text-muted-foreground" },
+const TONES: Record<Status, Tone> = {
+	supported: "positive",
+	discontinued: "caution",
+	unknown: "neutral",
+	never: "neutral",
 };
 
 const formatDay = (day: string, year = true) =>
@@ -74,35 +67,24 @@ export function FanoutEngineStatusCard({ targets, model }: { targets: TrackedTar
 	const engines = fanoutByModel(targets).filter((e) => !model || e.model === model);
 	if (engines.length === 0) return null;
 	return (
-		<Card className="gap-3 py-4">
-			<CardHeader className="max-sm:px-4">
-				<CardTitle className="flex items-center gap-1 text-base">
-					{m.query_availability()}
-					<InfoTip>{m.not_every_engine_reveals()}</InfoTip>
-				</CardTitle>
-			</CardHeader>
-			<CardContent className="flex flex-wrap gap-2 text-sm max-sm:px-4">
+		<Section title={<InfoTitle title={m.query_availability()}>{m.not_every_engine_reveals()}</InfoTitle>}>
+			<ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
 				{engines.map(({ model, support }) => {
 					const meta = getModelMeta(model);
-					const style = PILL[support.status];
 					return (
-						<Tooltip key={model}>
-							<TooltipTrigger
-								render={
-									<span
-										className={cn("inline-flex cursor-help items-center gap-1.5 rounded-full px-3 py-1", style.pill)}
-									/>
-								}
-							>
-								<ModelIcon iconId={meta.iconId} className="size-3.5" />
-								<span className="font-medium">{meta.label}</span>
-								<span className={style.status}>{label(support)}</span>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-xs text-sm font-normal">{detail(meta.label, support)}</TooltipContent>
-						</Tooltip>
+						<li key={model}>
+							<Tooltip>
+								<TooltipTrigger className="inline-flex cursor-help items-center gap-1.5 rounded-sm focus-visible:outline-2 focus-visible:outline-ring">
+									<ModelIcon iconId={meta.iconId} className="size-4" />
+									<span className="font-medium">{meta.label}</span>
+									<Pill tone={TONES[support.status]}>{label(support)}</Pill>
+								</TooltipTrigger>
+								<TooltipContent className="max-w-xs text-sm font-normal">{detail(meta.label, support)}</TooltipContent>
+							</Tooltip>
+						</li>
 					);
 				})}
-			</CardContent>
-		</Card>
+			</ul>
+		</Section>
 	);
 }

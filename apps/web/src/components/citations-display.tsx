@@ -220,6 +220,7 @@ export function CitationsDisplay({
 
 	return (
 		<>
+			{/* What answers rely on first, then where to act, then the detail and the history. */}
 			{showStats && (
 				<CitationStatsCards
 					brandShare={brandShare}
@@ -228,29 +229,29 @@ export function CitationsDisplay({
 				/>
 			)}
 
-			<CitationTrendCharts
-				citationData={citationData}
-				chartSourceCategories={chartSourceCategories}
-				chartPageTypes={chartPageTypes}
-			/>
-
-			<ChangesAndGapsRow whatsChanged={whatsChanged} contentGaps={contentGaps} days={days} />
-
-			<RemoteChannelMixCard source={listSource} />
-
 			{citationData.domainDistribution
 				? citationData.domainDistribution.length > 0 && (
 						<LocalTopDomainsCard domains={citationData.domainDistribution} {...domainCardProps} />
 					)
 				: listSource && <RemoteTopDomainsCard source={listSource} {...domainCardProps} />}
 
-			{flowSource && <CitationFlowSection source={flowSource} domain={flowDomain} onDomainChange={setFlowDomain} />}
+			<ChangesAndGapsRow whatsChanged={whatsChanged} contentGaps={contentGaps} days={days} />
 
 			{citationData.specificUrls
 				? citationData.specificUrls.length > 0 && (
 						<LocalTopUrlsCard urls={citationData.specificUrls} {...urlCardProps} />
 					)
 				: listSource && <RemoteTopUrlsCard source={listSource} {...urlCardProps} />}
+
+			<RemoteChannelMixCard source={listSource} />
+
+			{flowSource && <CitationFlowSection source={flowSource} domain={flowDomain} onDomainChange={setFlowDomain} />}
+
+			<CitationTrendCharts
+				citationData={citationData}
+				chartSourceCategories={chartSourceCategories}
+				chartPageTypes={chartPageTypes}
+			/>
 
 			{googleModule &&
 				googleModule.shopping.productCounts.all > 0 &&

@@ -600,7 +600,7 @@ function PromptRow({
 		<div
 			className={cn(
 				"-ml-3 border-l-2 pl-3 transition-colors",
-				changedKeys?.has(prompt._key) ? "border-amber-500" : "border-transparent",
+				changedKeys?.has(prompt._key) ? "border-primary" : "border-transparent",
 				!prompt.enabled && "opacity-60",
 			)}
 		>
@@ -787,7 +787,7 @@ function SelectionBar({
 		<div className="hidden md:flex flex-wrap items-center justify-between gap-x-2 gap-y-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
 			<span className="text-muted-foreground">
 				<RichMessage
-					message={m.count_selected}
+					message={m.count_prompts_selected}
 					inputs={{ count }}
 					tags={{ count: (children) => <strong className="text-foreground">{children}</strong> }}
 				/>

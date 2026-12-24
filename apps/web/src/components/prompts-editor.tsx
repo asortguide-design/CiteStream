@@ -4,6 +4,7 @@ import { MAX_PROMPTS } from "@workspace/lib/constants";
 import { Button } from "@workspace/ui/components/button";
 import { Sparkles } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { PageHeader } from "@/components/page-header";
 import {
 	SUGGESTION_PLACEHOLDER_ROWS,
 	SuggestionsReadyPill,
@@ -206,21 +207,20 @@ export function PromptsEditor({
 
 	return (
 		<div className="space-y-6">
-			<div className="flex flex-wrap items-center justify-between gap-4">
-				<div>
-					<h1 className="text-3xl font-bold tracking-tight">{pageTitle}</h1>
-					<p className="text-muted-foreground">{pageDescription}</p>
-				</div>
-				<Button
-					variant="outline"
-					type="button"
-					onClick={suggestions.start}
-					disabled={suggestions.running || filledValues.length >= MAX_PROMPTS || suggestions.remaining === 0}
-					className="flex shrink-0 items-center gap-2 cursor-pointer"
-				>
-					<Sparkles className="h-4 w-4" /> {m.suggest_prompts()}
-				</Button>
-			</div>
+			<PageHeader
+				title={pageTitle}
+				subtitle={pageDescription}
+				actions={
+					<Button
+						variant="outline"
+						type="button"
+						onClick={suggestions.start}
+						disabled={suggestions.running || filledValues.length >= MAX_PROMPTS || suggestions.remaining === 0}
+					>
+						<Sparkles className="size-4" /> {m.suggest_prompts()}
+					</Button>
+				}
+			/>
 
 			<PromptsListEditor
 				prompts={prompts}

@@ -1,0 +1,570 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"site_health_subtitle": "Can AI assistants open, read and understand your website? We check it the way they would.",
+	"site_redirects_elsewhere": "{site} sends visitors to {target}, which isn't one of your domains. Add it under Settings, Brand, then check again.",
+	"site_did_not_answer": "{site} didn't answer. Check that the address in Settings, Brand is right and the site is up, then try again.",
+	"site_was_just_checked": "Your site was checked moments ago. Give it a few seconds, then try again.",
+	"couldnt_check_site": "The check didn't finish. Try again.",
+	"reading_your_site": "Reading Your Site",
+	"reading_your_site_detail": "Reading your homepage and up to nine other pages. This takes up to half a minute.",
+	"check_my_site": "Check My Site",
+	"not_checked_yet": "Your site hasn't been checked yet",
+	"not_checked_yet_detail": "We'll read your homepage and up to nine other pages, starting with the ones AI already cites. You'll get a score, what's holding it back and how to fix each thing.",
+	"out_of_100": "Out of 100",
+	"score_same_as": "Out of 100, same as {date}",
+	"score_up_since": "Out of 100, up {points} since {date}",
+	"score_down_since": "Out of 100, down {points} since {date}",
+	"pages_that_open": "Pages That Open",
+	"part_of_whole": "{part} of {whole}",
+	"homepage_and_key_pages": "Homepage and key pages",
+	"to_fix": "To Fix",
+	"ordered_by_impact": "Biggest effect first",
+	"last_checked": "Last Checked",
+	"since_the_last_check": "Since the Last Check",
+	"getting_better": "Getting Better",
+	"new_problems": "New Problems",
+	"finding_pages_down": "{title}: from {before} pages to {now}",
+	"nothing_changed_since": "Nothing has changed.",
+	"what_to_fix": "What to Fix",
+	"what_to_fix_detail": "In order of how much each one costs your score. Open one to see what it means and how to fix it.",
+	"nothing_to_fix": "Nothing on the pages we read is costing you points.",
+	"good_to_know": "Good to Know",
+	"good_to_know_detail": "These don't affect your score.",
+	"on_count_of_total_pages": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} of {total} pages",
+				"countPlural=other": "{count} of {total} pages"
+			}
+		}
+	],
+	"minus_points": "-{points} pts",
+	"how_to_fix_it": "How to Fix It",
+	"what_you_can_do": "What You Can Do",
+	"crawlers": "Crawlers",
+	"pages_affected": "Pages Affected",
+	"links_to_repair": "Links to Repair",
+	"link_on_page_leads_to": "On {from}, the link to {to}",
+	"how_the_score_adds_up": "How the Score Adds Up",
+	"points_of_max": "{points} of {max}",
+	"score_is_our_estimate": "The score is our own estimate of how easily AI can use your site. No AI company publishes one.",
+	"past_checks": "Past Checks",
+	"crawlers_let_in": "AI crawlers let in",
+	"pages_open": "Pages open",
+	"readable_text": "Text readable without scripts",
+	"clear_labels": "Clear titles and labels",
+	"easy_to_find": "Pages easy to find",
+	"who_your_site_lets_in": "Who Your Site Lets In",
+	"who_your_site_lets_in_detail": "What your robots.txt file tells each AI company's crawlers about the pages we read.",
+	"for_ai_search": "AI Search",
+	"for_ai_search_detail": "These find pages to quote in answers. Blocking them keeps you out.",
+	"for_live_lookups": "Live Lookups",
+	"for_live_lookups_detail": "These open a page because someone asked about it. ChatGPT says its own may not follow robots.txt.",
+	"for_training": "Training",
+	"for_training_detail": "These collect text to teach future models. Blocking them is a fair choice and doesn't hurt your score.",
+	"let_in": "Let In",
+	"blocked": "Blocked",
+	"partly_blocked": "Partly Blocked",
+	"pages_we_read": "Pages We Read",
+	"pages_we_read_detail": "Your homepage, pages AI has cited, then pages from your sitemap.",
+	"pages_we_read_incomplete": "Time ran out before we'd read every page, so this check covers fewer than usual.",
+	"words_without_scripts": "Words Without Scripts",
+	"answer_time": "Load Time",
+	"count_seconds": "{count} s",
+	"cited_by_ai": "cited by AI",
+	"opens": "Opens",
+	"hidden_from_search": "Hidden From Search",
+	"refused_status": "Refused ({status})",
+	"error_status": "Error ({status})",
+	"leaves_your_site": "Leaves Your Site",
+	"no_answer": "No Answer",
+	"what_this_page_is_about": "What this page is about",
+	"one_or_two_sentences": "One or two sentences on what someone finds here.",
+	"robots_unreachable_title": "Your robots.txt file can't be read",
+	"robots_unreachable_meaning": "Crawlers read this file first to learn what they may open. When it gives an error, well-behaved crawlers stay away from the whole site.",
+	"robots_unreachable_fix": "Ask whoever runs your site why /robots.txt gives an error or times out. Having no file at all is fine; a broken one isn't.",
+	"search_blocked_title": "Some AI search crawlers are blocked",
+	"search_blocked_meaning": "These crawlers build the lists of pages AI assistants search when someone asks a question. While they're kept out, those assistants can't quote your pages.",
+	"search_blocked_fix": "Add this to robots.txt. A crawler with its own group ignores the rules under \"User-agent: *\", so copy over any private folders you still want kept out.",
+	"request_blocked_title": "Live lookups are blocked",
+	"request_blocked_meaning": "When someone asks an assistant about your page or pastes its link, the assistant tries to open it on the spot. These rules tell it not to.",
+	"request_blocked_fix": "Add this to robots.txt. A crawler with its own group ignores the rules under \"User-agent: *\", so copy over any private folders you still want kept out.",
+	"training_blocked_title": "Training crawlers are blocked",
+	"training_blocked_meaning": "These collect text to teach future models. Keeping them out is a choice many sites make, and it doesn't take you out of AI search.",
+	"training_blocked_fix": "Nothing, if this was on purpose. If you'd like future models to know your brand from your own words, remove the rules for these crawlers from robots.txt.",
+	"page_errors_title": "Pages don't open",
+	"page_errors_meaning": "These gave an error or no answer. An assistant that follows a link here finds nothing to quote.",
+	"page_errors_fix": "Bring each page back, or redirect its address to the closest page that works. Then remove it from your sitemap if it's gone for good.",
+	"pages_refused_title": "Pages turned our checker away",
+	"pages_refused_meaning": "Your site or its firewall refused to answer us. AI crawlers may be treated the same way, though some firewalls let known ones through.",
+	"pages_refused_fix": "In your firewall or bot protection settings (Cloudflare, for example), make sure AI search crawlers are allowed. Your host can confirm from the server logs.",
+	"redirects_away_title": "Pages lead to another website",
+	"redirects_away_meaning": "These addresses send visitors to a domain that isn't listed as yours, so we stopped there.",
+	"redirects_away_fix": "If the other domain is yours, add it under Settings, Brand. If it isn't, fix the redirect.",
+	"noindex_title": "Pages ask to be left out of search",
+	"noindex_meaning": "A \"noindex\" instruction tells search engines to skip these pages, and AI search relies on the same lists.",
+	"noindex_fix": "If a page should be found, remove this line from it, or the matching X-Robots-Tag header on your server. Leave it on pages you hide on purpose, such as a cart.",
+	"needs_javascript_title": "Pages are nearly empty without scripts",
+	"needs_javascript_meaning": "The words on these pages only appear after scripts run in a browser. Many AI crawlers don't run scripts, so they see a blank page.",
+	"needs_javascript_fix": "Ask your developer to send the main text in the page itself (server rendering or static pages). Most site builders have this on by default.",
+	"title_missing_title": "Pages have no title",
+	"title_missing_meaning": "The title is the first thing a crawler reads to learn what a page is about, and it's often shown beside a citation.",
+	"title_missing_fix": "Give each page its own short title.",
+	"description_missing_title": "Pages have no description",
+	"description_missing_meaning": "A description sums up the page in a sentence or two. Without one, search engines and assistants have to guess.",
+	"description_missing_fix": "Write one for each page. Your site builder usually calls it the meta or SEO description.",
+	"structured_data_broken_title": "Structured data has errors",
+	"structured_data_broken_meaning": "These pages carry a hidden block of facts for machines, but it's written wrongly, so it's ignored.",
+	"structured_data_broken_fix": "Paste the page's address into validator.schema.org to see the exact mistake, often a missing comma or quote.",
+	"structured_data_missing_title": "No structured data",
+	"structured_data_missing_meaning": "Structured data states facts such as your name, price or opening hours in a form machines read without guessing. It helps, but plain text matters more.",
+	"structured_data_missing_fix": "Start with your homepage by pasting this into the page's head. Product and FAQ pages have their own types at schema.org.",
+	"canonical_elsewhere_title": "Pages give credit to another website",
+	"canonical_elsewhere_meaning": "A \"canonical\" line tells search engines which address is the original. On these pages it names a site that isn't yours.",
+	"canonical_elsewhere_fix": "Point the line at the page itself.",
+	"canonical_missing_title": "Pages don't name their main address",
+	"canonical_missing_meaning": "When one page can be reached at several addresses, a \"canonical\" line says which one counts. It rarely matters on a small site.",
+	"canonical_missing_fix": "Add a line like this to each page, with that page's own address.",
+	"h1_count_title": "Pages don't have one clear main heading",
+	"h1_count_meaning": "These pages have no main heading, or more than one, so it's harder to tell what each is about.",
+	"h1_count_fix": "Use one H1 per page that says what it covers, and H2 for the sections below it.",
+	"lang_missing_title": "Pages don't say which language they're in",
+	"lang_missing_meaning": "Search engines and assistants match pages to people by language. Stating it removes the guesswork.",
+	"lang_missing_fix": "Set it on the page's html tag. Use your own language's code, such as hi for Hindi.",
+	"sitemap_missing_title": "No sitemap",
+	"sitemap_missing_meaning": "A sitemap lists your pages so crawlers find them all, including ones few links lead to.",
+	"sitemap_missing_fix": "Most site builders make one for you, often at /sitemap.xml. Once it exists, add this line to robots.txt with its address.",
+	"sitemap_broken_title": "Your sitemap can't be read",
+	"sitemap_broken_meaning": "There's a sitemap address, but what's there gives an error or isn't a sitemap.",
+	"sitemap_broken_fix": "Open the sitemap address named in robots.txt, or /sitemap.xml, in your browser. Rebuild it from your site builder or SEO plugin if it doesn't show a list of pages.",
+	"broken_links_title": "Links lead to pages that don't open",
+	"broken_links_meaning": "Links between the pages we read end in an error, which wastes a crawler's visit and a reader's click.",
+	"broken_links_fix": "Update each link to the right address, or remove it.",
+	"slow_pages_title": "Pages are slow to answer",
+	"slow_pages_meaning": "These took more than 2.5 seconds. An assistant looking something up on the spot may give up first.",
+	"slow_pages_fix": "Turn on page caching with your host or site builder. If it stays slow, ask your host why.",
+	"llms_txt_found_title": "You have an llms.txt file",
+	"llms_txt_missing_title": "You don't have an llms.txt file",
+	"llms_txt_meaning": "This is a proposed file that sums up a site for AI. No major assistant has said it uses it, so it's fine to skip.",
+	"fact_limit_reached": "You can keep up to {max} facts. Remove some to make room.",
+	"fact_already_listed": "That's already in your knowledge base.",
+	"fact_not_found": "This fact no longer exists.",
+	"add_facts_before_checking": "Add at least one fact to your knowledge base first.",
+	"answers_couldnt_be_checked": "The AI that compares answers with your facts didn't give a usable reply. Nothing was marked as checked, so you can try again.",
+	"finding_not_found": "This finding no longer exists. Reload the page.",
+	"persona_not_found": "This persona no longer exists.",
+	"persona_name_taken": "You already have a persona called {name}.",
+	"persona_limit_reached": "You can have up to {max} personas. Delete one to make room.",
+	"check_again": "Check Again",
+	"page_column": "Page",
+	"persona_question_gone": "One of these questions is no longer tracked. Reload the page and pick again.",
+	"knowledge_subtitle": "What's true about your brand, in your own words.",
+	"where_facts_go": "{#check}Fact Check{/check} compares AI answers with this list, and {#studio}Content Studio{/studio} writes only from what's on it.",
+	"topic": "Topic",
+	"whats_true": "What's True",
+	"source_page": "Source Page",
+	"source_page_optional": "Source Page (Optional)",
+	"add_fact": "Add Fact",
+	"add_facts": "Add Facts",
+	"edit_fact": "Edit Fact",
+	"delete_fact": "Delete Fact",
+	"add_fact_detail": "One fact at a time works best. AI answers are compared with exactly what you write.",
+	"edit_fact_detail": "Changing what it says clears the answers flagged against the old version, so they can be checked again.",
+	"topic_example": "Warranty",
+	"statement_example": "All products carry a one-year warranty.",
+	"whats_true_help": "Be exact: numbers, dates and places are what AI most often gets wrong.",
+	"source_page_help": "Where this is stated publicly. It helps when you ask someone to correct a claim.",
+	"source_isnt_a_web_address": "The source page needs to be a web address, such as example.com/warranty.",
+	"couldnt_save_facts": "This wasn't saved. Try again.",
+	"fact_saved": "Fact saved.",
+	"fact_added": "Fact added.",
+	"fact_deleted": "Fact deleted.",
+	"paste_facts": "Paste Several",
+	"paste_facts_detail": "Good for a list you already have somewhere.",
+	"import_facts": "Import Facts",
+	"import_facts_detail": "Here's what we read from your file. Nothing is saved yet.",
+	"facts_one_per_line": "One Fact per Line",
+	"facts_one_per_line_help": "Start each line with a topic and a colon.",
+	"facts_paste_example": "Warranty: All products carry a one-year warranty.\nFounded: Started in Pune in 2016.",
+	"count_facts_ready": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} fact ready to add",
+				"countPlural=other": "{count} facts ready to add"
+			}
+		}
+	],
+	"count_facts_already_there": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} is already in your knowledge base.",
+				"countPlural=other": "{count} are already in your knowledge base."
+			}
+		}
+	],
+	"count_facts_over_limit": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} won't fit under the limit.",
+				"countPlural=other": "{count} won't fit under the limit."
+			}
+		}
+	],
+	"count_lines_unusable": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} line can't be used. It needs a topic, a colon and a statement.",
+				"countPlural=other": "{count} lines can't be used. Each needs a topic, a colon and a statement."
+			}
+		}
+	],
+	"count_facts_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} fact added.",
+				"countPlural=other": "{count} facts added."
+			}
+		}
+	],
+	"add_count_facts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add {count} Fact",
+				"countPlural=other": "Add {count} Facts"
+			}
+		}
+	],
+	"delete_fact_title": "Delete this fact?",
+	"delete_fact_detail": "\"{topic}: {statement}\" and any answers flagged against it will be removed.",
+	"edit_fact_named": "Edit fact: {topic}",
+	"delete_fact_named": "Delete fact: {topic}",
+	"more_ways_to_add": "More Ways to Add",
+	"search_facts": "Search facts",
+	"count_of_total_facts": [
+		{
+			"declarations": ["input count", "input total", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} of {total} facts",
+				"countPlural=other": "{count} of {total} facts"
+			}
+		}
+	],
+	"count_of_max_facts": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} fact, up to {max}",
+				"countPlural=other": "{count} facts, up to {max}"
+			}
+		}
+	],
+	"no_facts_match": "No facts match your search.",
+	"no_facts_yet": "No facts yet",
+	"no_facts_yet_detail": "Start with what customers ask about most: prices, warranty, delivery, where you're based and what you sell. Five to ten facts is plenty to begin with.",
+	"csv_too_large": "That file is over 500 KB. Facts are short, so check it's the right one.",
+	"fact_check_subtitle": "Where AI answers about you disagree with your own facts.",
+	"check_answers": "Check Answers",
+	"checking_answers": "Checking Answers",
+	"couldnt_check_answers": "The check didn't finish. Try again.",
+	"of_total_naming_you": "Of {total} naming you in {days} days",
+	"left_to_check": "Left to Check",
+	"new_answers_join": "New answers join daily",
+	"to_review": "To Review",
+	"same_claims_counted_once": "Repeated claims count once",
+	"every_answer_is_checked": "Every recent answer is checked",
+	"every_answer_is_checked_detail": "New answers show up here as they come in. Changing your facts puts older ones back in line.",
+	"next_check_reads": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "The next check reads {count} answer",
+				"countPlural=other": "The next check reads the {count} newest answers"
+			}
+		}
+	],
+	"next_check_costs": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "It uses about {count} AI call. Nothing is spent until you press the button.",
+				"countPlural=other": "It uses about {count} AI calls. Nothing is spent until you press the button."
+			}
+		}
+	],
+	"count_answers_checked": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} answer checked.",
+				"countPlural=other": "{count} answers checked."
+			}
+		}
+	],
+	"count_conflicts_found": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} disagrees with your facts.",
+				"countPlural=other": "{count} disagree with your facts."
+			}
+		}
+	],
+	"no_conflicts_found": "None disagree with your facts.",
+	"count_answers_failed": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} couldn't be read this time and stays in line.",
+				"countPlural=other": "{count} couldn't be read this time and stay in line."
+			}
+		}
+	],
+	"answers_that_disagree": "Answers That Disagree",
+	"answers_that_disagree_detail": "Found by AI, so decide each one yourself.",
+	"show_findings": "Show findings",
+	"confirmed_wrong": "Confirmed",
+	"no_answers_checked_yet": "No answers have been checked against your current facts yet.",
+	"nothing_to_review": "Nothing to review. Every flagged claim has been decided.",
+	"nothing_confirmed": "You haven't confirmed any claim as wrong.",
+	"nothing_dismissed": "You haven't dismissed any claim.",
+	"no_facts_to_check_against": "Tell us what's true first",
+	"no_facts_to_check_against_detail": "We compare what AI says with the facts in your knowledge base. Add a few, such as your prices, warranty and location, and then check your answers.",
+	"edit_count_facts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Edit {count} Fact",
+				"countPlural=other": "Edit {count} Facts"
+			}
+		}
+	],
+	"what_ai_said": "What AI Said",
+	"your_fact": "Your Fact",
+	"its_wrong": "It's Wrong",
+	"not_a_problem": "Not a Problem",
+	"move_back_to_review": "Move Back to Review",
+	"confirm_wrong_named": "It's wrong: {claim}",
+	"dismiss_claim_named": "Not a problem: {claim}",
+	"couldnt_save_review": "Your decision wasn't saved. Try again.",
+	"review_saved": "Decision saved.",
+	"said_in_count_answers": [
+		{
+			"declarations": ["input count", "input date", "input models", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Said once, by {models} on {date}",
+				"countPlural=other": "Said in {count} answers by {models}, last on {date}"
+			}
+		}
+	],
+	"and_count_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "And {count} more",
+				"countPlural=other": "And {count} more"
+			}
+		}
+	],
+	"correct_claim_about": "Correct what AI says about: {topic}",
+	"ai_says_claim": "AI says: \"{claim}\"",
+	"fact_is": "Your fact: {statement}",
+	"how_to_correct_ai": "State the fact plainly on your own site, then look at the pages these answers cite and ask their owners to fix the claim.",
+	"personas_subtitle": "The same questions, asked the way your different buyers would ask them.",
+	"persona": "Persona",
+	"new_persona": "New Persona",
+	"save_persona": "Save Persona",
+	"edit_persona": "Edit Persona",
+	"delete_persona": "Delete Persona",
+	"no_personas_yet": "No personas yet",
+	"no_personas_yet_detail": "A student on a budget and a studio engineer get different answers to the same question. Describe a buyer, pick a few of your questions, and see whether AI still names you.",
+	"track_questions_first": "Track some questions first",
+	"track_questions_first_detail": "A persona asks questions you already track, in its own words. Add a few questions and come back.",
+	"persona_name_help": "What you'll call them here.",
+	"persona_name_example": "Budget Student",
+	"who_they_are": "Who They Are",
+	"who_they_are_help": "In a few words.",
+	"who_they_are_example": "College student living in a hostel",
+	"what_they_care_about": "What They Care About",
+	"what_they_care_about_help": "Up to six things that decide what they buy.",
+	"add_something_they_weigh": "Price, battery life...",
+	"type_and_press_enter": "Type something and press Enter.",
+	"questions_to_ask_as_them": "Questions to Ask as Them",
+	"picked_of_max": "{count} of {max}",
+	"search_questions_or_tags": "Search questions or tags",
+	"no_question_matches_search": "No questions match.",
+	"no_questions_left_to_add": "Every tracked question is already here.",
+	"new_persona_detail": "Next, AI rewrites the questions you pick in this buyer's voice. You can edit each one before it's saved.",
+	"add_questions_detail": "AI rewrites the questions you pick in this buyer's voice. You can edit each one before it's saved.",
+	"add_questions_for": "Add Questions for {name}",
+	"edit_persona_detail": "Questions already written stay as they are, so their history stays comparable.",
+	"write_their_version": "Write Their Version",
+	"review_wordings_detail": "Edit anything that doesn't sound like them. Leave your brand's name out unless the original has it.",
+	"wordings_are_simple": "The AI writer wasn't available, so these put a short introduction in front of each question. They work as they are, or edit them to sound more natural.",
+	"count_wordings_simple": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} of these is a simple version, because the AI's wording couldn't be used. Edit it if you like.",
+				"countPlural=other": "{count} of these are simple versions, because the AI's wording couldn't be used. Edit them if you like."
+			}
+		}
+	],
+	"start_tracking_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Start Tracking {count} Question",
+				"countPlural=other": "Start Tracking {count} Questions"
+			}
+		}
+	],
+	"couldnt_save_persona": "This persona wasn't saved. Try again.",
+	"couldnt_write_wordings": "The questions weren't rewritten. Try again.",
+	"persona_questions_cost": [
+		{
+			"declarations": ["input count", "input runs", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "This adds {count} tracked question, about {runs} more AI answers a day.",
+				"countPlural=other": "This adds {count} tracked questions, about {runs} more AI answers a day."
+			}
+		}
+	],
+	"persona_questions_allowance": [
+		{
+			"declarations": ["input count", "input max", "input used", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Your plan has used {used} of {max} prompts, and it counts toward that.",
+				"countPlural=other": "Your plan has used {used} of {max} prompts, and these count toward that."
+			}
+		}
+	],
+	"persona_created": "{name} is ready. Answers start coming in with the next run.",
+	"persona_saved": "Persona saved.",
+	"persona_deleted": "{name} deleted.",
+	"count_questions_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question added.",
+				"countPlural=other": "{count} questions added."
+			}
+		}
+	],
+	"delete_persona_title": "Delete {name}?",
+	"delete_persona_detail": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "What should happen to its {count} question?",
+				"countPlural=other": "What should happen to its {count} questions?"
+			}
+		}
+	],
+	"delete_persona_no_questions": "It has no questions, so nothing else changes.",
+	"what_happens_to_questions": "What happens to its questions",
+	"stop_asking_them": "Stop asking them",
+	"stop_asking_them_detail": "Past answers stay in your reports.",
+	"keep_asking_them": "Keep asking them",
+	"keep_asking_them_detail": "They carry on as ordinary tracked questions.",
+	"delete_with_answers": "Delete them and their answers",
+	"delete_with_answers_detail": "Your past figures change too. This can't be undone.",
+	"how_each_persona_sees_you": "How Often AI Names You",
+	"how_each_persona_sees_you_detail": "Last 30 days. Each persona is compared with the same questions as you first wrote them.",
+	"named_when_they_ask": "When They Ask",
+	"plain_question": "Plain Question",
+	"as_them": "As Them",
+	"difference": "Difference",
+	"count_answers_so_far": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} answer so far",
+				"countPlural=other": "{count} answers so far"
+			}
+		}
+	],
+	"too_few_answers": "Too few answers",
+	"about_the_same": "About the same",
+	"points_difference": "{points} pts",
+	"count_questions_tracked": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} question",
+				"countPlural=other": "{count} questions"
+			}
+		}
+	],
+	"persona_summary": "{role}. Cares about {priorities}.",
+	"persona_has_no_questions": "This persona has no questions yet. Add some to see how AI answers them.",
+	"paused": "Paused",
+	"from_the_question": "From: {question}",
+	"compare_answers": "Compare Answers",
+	"compare_answers_to": "Compare answers to: {question}",
+	"compare_answers_detail": "The newest answer to each version from the same assistant.",
+	"answered_on": "Answered {date}",
+	"no_answer_from_assistant": "No answer from this assistant in the last 30 days.",
+	"no_answers_to_compare_yet": "No answers yet. They come in with the next run.",
+	"persona_questions_count_everywhere": "Persona questions are part of your overall figures like any other. Use the \"{tag}\" tag in the filters on other pages to look at them alone.",
+	"answers_read": "Answers Checked",
+	"problems_fixed": "Problems Fixed",
+	"brand_settings_subtitle": "How we recognise you in AI answers and in the pages they cite.",
+	"brand_details_help": "AI answers are searched for your name and aliases. Your domains tell us which cited pages are yours.",
+	"assistants_asked": "Assistants Asked",
+	"facts_on_file": "Facts on File",
+	"competitors_subtitle": "Who you're compared with in every report.",
+	"competitors_saved": "Competitors saved.",
+	"now_tracking": "Now tracking {name}. Edit its name if the domain got it wrong.",
+	"named_in_answers_30_days": "Named in answers, last 30 days",
+	"not_enough_data": "Too few answers",
+	"also_called": "also called {names}",
+	"edit_competitor_named": "Edit {name}",
+	"remove_competitor_named": "Remove {name}",
+	"could_these_be_rivals": "Could These Be Rivals?",
+	"could_these_be_rivals_detail": "Sites AI cited for several of your questions in the last 30 days that you don't track. Track the ones that compete with you.",
+	"no_new_domains": "Nothing new right now. Sites show up here once AI cites them at least five times across two or more questions.",
+	"track_domain_named": "Track {domain}",
+	"cited_across_questions": [
+		{
+			"declarations": ["input count", "input questions", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Cited {count} time over {questions} questions",
+				"countPlural=other": "Cited {count} times over {questions} questions"
+			}
+		}
+	],
+	"count_prompts_selected": "{#count}{count}{/count} selected"
+}

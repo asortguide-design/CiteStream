@@ -1,7 +1,9 @@
 import { useRouteContext } from "@tanstack/react-router";
 import type { ClientConfig } from "@workspace/config/types";
 import type { Competitor } from "@workspace/lib/db/schema";
+import { cn } from "@workspace/ui/lib/utils";
 import * as React from "react";
+import { Marked } from "@/components/kit";
 import {
 	type ChartDataPoint,
 	type ChartSubject,
@@ -56,8 +58,11 @@ function SeriesLegend({
 					onBlur={() => onHover(null)}
 					onClick={() => onPin(pinned === line.id ? null : line.id)}
 				>
-					<div className="h-2 w-2 shrink-0 rounded-[2px]" style={{ backgroundColor: line.color }} />
-					{line.label}
+					<div
+						className={cn("w-3.5 shrink-0 rounded-full", line.primary ? "h-[3px]" : "h-0.5")}
+						style={{ backgroundColor: line.color }}
+					/>
+					{line.primary ? <Marked className="font-medium">{line.label}</Marked> : line.label}
 				</button>
 			))}
 		</div>

@@ -33,7 +33,8 @@ const DATE_LABEL_SPACING = 70;
 const Y_MAX = 100;
 const Y_TICKS = [0, 20, 40, 60, 80, 100];
 const BRAND_STROKE_WIDTH = 3;
-const COMPETITOR_STROKE_WIDTH = 2;
+const COMPETITOR_STROKE_WIDTH = 1.5;
+const HIGHLIGHT_STROKE_WIDTH = 10;
 const DIMMED_OPACITY = 0.25;
 const DOT_RING_WIDTH = 1.5;
 // The tooltip body below draws its own surface.
@@ -74,6 +75,21 @@ function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSerie
 			strokeOpacity: opacity,
 			curve: bump,
 		};
+		// The brand's own line runs over a highlighter stroke, so it reads first among its rivals.
+		const highlight = line.primary
+			? [
+					decorative(
+						lineY(observed, {
+							id: `${line.id}-highlight`,
+							x: "date",
+							y: "value",
+							...stroke,
+							stroke: "var(--marker)",
+							strokeWidth: HIGHLIGHT_STROKE_WIDTH,
+						}),
+					),
+				]
+			: [];
 		const dots = (id: string, size: number) =>
 			dot(observed, {
 				id,
@@ -93,6 +109,7 @@ function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSerie
 		return {
 			// Only the dots answer the pointer, so a day lists each series once and never a carried-over value.
 			lines: [
+				...highlight,
 				decorative(
 					lineY(rows, {
 						id: `${line.id}-dashed`,
@@ -105,8 +122,8 @@ function definitionFor(data: ChartDataPoint[], series: LineSeries[], activeSerie
 				),
 				decorative(lineY(observed, { id: `${line.id}-solid`, x: "date", y: "value", ...stroke })),
 			],
-			dots: dots(line.id, 3),
-			focused: whenFocused(dots(`${line.id}-focused`, 5), { match: "x" }),
+			dots: dots(line.id, line.primary ? 2.5 : 2),
+			focused: whenFocused(dots(`${line.id}-focused`, 4), { match: "x" }),
 		};
 	});
 	// Painted in passes, so one series' dots never sit under another's line.
@@ -179,7 +196,7 @@ export function LineChart({
 			className="min-h-0 w-full flex-1 text-muted-foreground"
 			style={BARE_TOOLTIP}
 			renderTooltipBody={({ points }) => (
-				<div className="border-border/50 bg-background text-foreground grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl">
+				<div className="border-border/50 bg-background text-foreground grid min-w-[8rem] items-start gap-1.5 rounded-md border px-2.5 py-1.5 text-xs shadow-sm">
 					<div className="font-medium">{formatShortDate(String(points[0]?.xValue))}</div>
 					<div className="grid gap-1.5">
 						{series.map((line) => {
@@ -190,7 +207,7 @@ export function LineChart({
 									<div className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: line.color }} />
 									<div className="flex flex-1 items-center justify-between gap-4 leading-none">
 										<span className="text-muted-foreground">{line.label}</span>
-										<span className="text-foreground font-mono tabular-nums">{String(point.yValue)}%</span>
+										<span className="text-foreground font-medium tabular-nums">{String(point.yValue)}%</span>
 									</div>
 								</div>
 							);

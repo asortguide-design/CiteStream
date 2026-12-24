@@ -1,0 +1,678 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"that_didnt_work": "That didn't work. Try again in a moment.",
+	"trend_from_to": "Mention rate over time, from {first} on {firstDay} to {last} on {lastDay}",
+	"period_from_to": "{from} to {to}",
+	"no_change": "No change",
+	"up_count_points": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Up {countNumber} point",
+				"countPlural=other": "Up {countNumber} points"
+			}
+		}
+	],
+	"down_count_points": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Down {countNumber} point",
+				"countPlural=other": "Down {countNumber} points"
+			}
+		}
+	],
+	"nothing_earlier_to_compare": "There are no earlier answers to compare that with.",
+	"too_few_earlier_answers": "Too few answers were checked in the {days} days before to compare that with.",
+	"same_as_days_before": "That is the same as in the {days} days before.",
+	"points_more_than_before": [
+		{
+			"declarations": [
+				"input count",
+				"input days",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "That is {countNumber} point more than in the {days} days before.",
+				"countPlural=other": "That is {countNumber} points more than in the {days} days before."
+			}
+		}
+	],
+	"points_fewer_than_before": [
+		{
+			"declarations": [
+				"input count",
+				"input days",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "That is {countNumber} point less than in the {days} days before.",
+				"countPlural=other": "That is {countNumber} points less than in the {days} days before."
+			}
+		}
+	],
+	"no_rival_named_more": "No rival it was compared with was named more often.",
+	"rivals_named_more": [
+		{
+			"declarations": [
+				"input count",
+				"input leader",
+				"input rate",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "One rival was named more often: {leader}, in {rate} of answers.",
+				"countPlural=other": "{countNumber} rivals were named more often, led by {leader} in {rate} of answers."
+			}
+		}
+	],
+	"count_pieces_of_work_finished": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} piece of work was finished.",
+				"countPlural=other": "{countNumber} pieces of work were finished."
+			}
+		}
+	],
+	"assistants_named_brand_in": [
+		{
+			"declarations": [
+				"input count",
+				"input brand",
+				"input rate",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "AI assistants named {#brand}{brand}{/brand} in {rate} of the {countNumber} answer checked in this period.",
+				"countPlural=other": "AI assistants named {#brand}{brand}{/brand} in {rate} of the {countNumber} answers checked in this period."
+			}
+		}
+	],
+	"only_few_answers": [
+		{
+			"declarations": [
+				"input count",
+				"input mentions",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Only {countNumber} answer was checked and {mentions} named the brand. Read this as a first impression, not a result.",
+				"countPlural=other": "Only {countNumber} answers were checked and {mentions} named the brand. Read this as a first impression, not a result."
+			}
+		}
+	],
+	"from_rate_before": "from {rate} before",
+	"named_in_of_answers": [
+		{
+			"declarations": [
+				"input mentions",
+				"local mentionsNumber = mentions: number",
+				"input count",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Named in {mentionsNumber} of {countNumber} answer",
+				"countPlural=other": "Named in {mentionsNumber} of {countNumber} answers"
+			}
+		}
+	],
+	"across_count_questions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "to {countNumber} question.",
+				"countPlural=other": "to {countNumber} questions."
+			}
+		}
+	],
+	"next_to_rivals": "Next to Rivals",
+	"next_to_rivals_note": "How often each brand is named in the same answers. One answer can name several brands, so these don't add up to 100%.",
+	"by_assistant": "By Assistant",
+	"by_assistant_note": "How often each AI assistant names the brand, and how that changed since the period before.",
+	"assistant": "Assistant",
+	"change": "Change",
+	"answers_checked": "Answers Checked",
+	"not_measured_before": "Not measured before",
+	"rival_named_in": "{rival} is named in {rate}",
+	"best_and_weakest_questions": "Best and Weakest Questions",
+	"best_and_weakest_note": "What people might ask an assistant, and how often its answer names the brand. Questions that already contain the brand's name are left out.",
+	"named_most_often": "Named Most Often",
+	"named_least_often": "Named Least Often",
+	"where_answers_come_from": "Where the Answers Come From",
+	"where_answers_come_from_note": "The websites assistants link to most as their sources, by share of all links. Being present on these sites helps an assistant find a brand.",
+	"brands_own_site": "{brand}'s own site",
+	"a_rivals_site": "A rival's site",
+	"count_citations": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} link",
+				"countPlural=other": "{countNumber} links"
+			}
+		}
+	],
+	"work_finished": "Work Finished",
+	"work_finished_note": "The mention rate on the questions each piece of work was meant to help: when it started, and since it was finished. Other things change in the meantime too, so this shows what followed, not proof of the cause.",
+	"finished_on": "Finished {date}",
+	"before_and_after": "{before} before, {after} since",
+	"what_it_may_be_worth": "What It May Be Worth",
+	"value_is_estimate_note": "An estimate for planning, not revenue. It multiplies how often each question is searched by the mention rate, the share of people who click, and what a visit is worth.",
+	"estimated_worth_now": "Estimated worth of today's mentions",
+	"estimated_still_on_table": "Estimated worth of the answers that leave the brand out",
+	"about_amount_a_month": "About {amount} a month",
+	"value_rests_on": [
+		{
+			"declarations": [
+				"input count",
+				"input clickRate",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Based on {countNumber} question, with {clickRate} of people clicking.",
+				"countPlural=other": "Based on {countNumber} questions, with {clickRate} of people clicking."
+			}
+		}
+	],
+	"value_partly_ai_estimates": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "For {countNumber} of them, the searches and visit value are AI estimates nobody has checked.",
+				"countPlural=other": "For {countNumber} of them, the searches and visit values are AI estimates nobody has checked."
+			}
+		}
+	],
+	"questions_not_valued": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} question has no value set and isn't counted.",
+				"countPlural=other": "{countNumber} questions have no value set and aren't counted."
+			}
+		}
+	],
+	"a_note_with_this_report": "A note with this report",
+	"how_these_figures_are_made": "How these figures are made: the same questions are put to each AI assistant again and again, because its answers vary. The mention rate is the share of those answers that name the brand.",
+	"made_with_on": "Made with {appName} on {date}",
+	"last_90_days": "Last 90 days",
+	"own_dates": "Choose Dates",
+	"doesnt_expire": "Doesn't expire",
+	"expires_after_days": "Expires after {days} days",
+	"trend_over_time": "Trend Over Time",
+	"most_cited_sources": "Most Cited Sources",
+	"value_estimate": "Value Estimate",
+	"pick_both_dates": "Pick a first and a last day.",
+	"start_after_end": "The first day is after the last day.",
+	"date_in_the_future": "That date hasn't happened yet.",
+	"period_too_long": "A report can cover up to a year.",
+	"period": "Period",
+	"first_day": "First day",
+	"last_day": "Last day",
+	"what_to_include": "What to Include",
+	"nothing_to_show_for": "There is nothing to show for these in this period, so the report leaves them out: {sections}.",
+	"untitled_report": "Untitled Report",
+	"how_ai_talks_about_brand": "How AI Talks About {brandName}",
+	"report_title": "Title",
+	"note_optional": "Note (Optional)",
+	"note_placeholder": "What you worked on, and what comes next",
+	"link_lifetime": "Link Lifetime",
+	"create_link": "Create Link",
+	"link_shows_these_figures": "The link keeps showing these figures even as new answers come in. You can turn it off at any time.",
+	"reports_description": "One page your boss or client can read without knowing this app or signing in.",
+	"expired": "Expired",
+	"link_works": "Works",
+	"shared_reports": "Shared Reports",
+	"shared_reports_note": "Views count people outside your team.",
+	"report": "Report",
+	"link": "Link",
+	"views": "Views",
+	"actions_column": "Actions",
+	"open": "Open",
+	"copy_link": "Copy Link",
+	"revoke_title": "Revoke {title}",
+	"your_report_is_ready": "Your Report Is Ready",
+	"anyone_with_link_can_read": "Anyone with this link can read the report, no sign-in needed. Search engines are asked not to list it.",
+	"report_link": "Report link",
+	"open_report": "Open Report",
+	"new_report": "New Report",
+	"new_report_description": "Choose what goes in. The preview is exactly what the reader sees.",
+	"no_reports_yet": "No Reports Shared Yet",
+	"no_reports_yet_detail": "Pick a period and what to include, then send the link. It opens on any phone or computer and prints cleanly to PDF.",
+	"revoke_this_link": "Turn Off This Link?",
+	"revoke_this_link_detail": "\"{title}\" stops opening for everyone who has the link. This can't be undone, but you can share a new report.",
+	"revoke_link": "Turn Off Link",
+	"report_not_available": "This Report Isn't Available",
+	"report_not_available_detail": "The link may be incomplete, or it may have been turned off. Ask the person who sent it for a new one.",
+	"shared_report_description": "A report on how AI assistants talk about a brand.",
+	"print_or_save_pdf": "Print or Save as PDF",
+	"value_settings": "Currency and click rate",
+	"question_no_longer_tracked": "One of these questions is no longer tracked. Reload the page and try again.",
+	"question_listed_twice": "The same question is listed twice.",
+	"count_questions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} question",
+				"countPlural=other": "{countNumber} questions"
+			}
+		}
+	],
+	"count_questions_estimated": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} question estimated by AI",
+				"countPlural=other": "{countNumber} questions estimated by AI"
+			}
+		}
+	],
+	"estimate_failed": "The estimate didn't come back in a usable form, so nothing was changed. Try again, or type the figures in yourself.",
+	"property_id_is_a_number": "The property ID is a number, like 123456789. An ID that starts with G- is a different one.",
+	"not_a_service_account_key": "That isn't a service account key. Paste everything in the .json file Google gave you, including the curly brackets at each end.",
+	"encryption_key_needed": "Keys can't be stored safely on this server yet. Whoever runs it needs to set ELMO_ENCRYPTION_KEY first.",
+	"count_rows_of_visits": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} row of visits",
+				"countPlural=other": "{countNumber} rows of visits"
+			}
+		}
+	],
+	"ga_key_revoked": "Google didn't accept this key. It may have been deleted or switched off. Create a new key and connect again.",
+	"ga_no_access": "This account can't see the property. In Google Analytics, open Admin, then Property Access Management, and add {email} as a Viewer.",
+	"ga_bad_property": "Google Analytics doesn't know this property ID. Check the number under Admin, then Property Details.",
+	"ga_api_disabled": "The Google Analytics Data API is switched off for this key's project. Turn it on in Google Cloud, wait a few minutes, and try again.",
+	"ga_quota": "Google Analytics has had too many requests for now. Try again in an hour.",
+	"ga_unreachable": "Google Analytics didn't answer. Try again in a few minutes.",
+	"ga_too_large": "This property has more rows than can be read at once. Import a CSV file instead.",
+	"ga_key_unreadable": "The stored key can't be read on this server any more. Connect again with the same key file.",
+	"ga_unknown_problem": "Google Analytics answered in a way we didn't expect. Try again, and reconnect if it keeps happening.",
+	"report_has_no_answers": "No AI answers were checked in this period, so there is nothing to report yet.",
+	"not_enough_answers_to_compare": "Not enough answers to compare yet",
+	"csv_file": "CSV file",
+	"count_rows_cant_be_used": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} row can't be used and will be left out",
+				"countPlural=other": "{countNumber} rows can't be used and will be left out"
+			}
+		}
+	],
+	"line_problem": "Line {line}: {problem}",
+	"and_count_more_rows": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "And {countNumber} more row.",
+				"countPlural=other": "And {countNumber} more rows."
+			}
+		}
+	],
+	"not_a_tracked_question": "not a question you track",
+	"several_questions_match": "several tracked questions read the same, so add the prompt_id column from an export",
+	"searches_must_be_whole": "Searches must be a whole number, 0 or more",
+	"value_must_be_amount": "The value must be an amount, 0 or more",
+	"listed_twice": "listed twice, so only the first is used",
+	"count_questions_ready": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} question is ready to import.",
+				"countPlural=other": "{countNumber} questions are ready to import."
+			}
+		}
+	],
+	"count_replace_current": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} replaces the figures you have now.",
+				"countPlural=other": "{countNumber} replace the figures you have now."
+			}
+		}
+	],
+	"monthly_searches": "Monthly Searches",
+	"value_per_visit": "Value per Visit",
+	"file_too_big": "That file is over 5 MB. Split it into smaller ones.",
+	"file_has_no_rows": "That file has no rows in it.",
+	"value_file_columns_missing": "The file needs the columns monthly_searches and value_per_visit, and either question or prompt_id. The easiest start is to export a CSV from this page and fill it in.",
+	"import_values": "Import Values",
+	"import_values_detail": "Export a CSV from this page, fill in the two number columns in Excel or Google Sheets, and bring it back here. Nothing is saved until you've seen what will change.",
+	"import_action": "Import",
+	"fill_in_both": "Fill in both to value this question",
+	"saved_short": "Saved",
+	"ai_estimate": "AI Estimate",
+	"monthly_searches_for": "Monthly searches for {question}",
+	"value_per_visit_for": "Value per visit for {question}",
+	"not_set": "Not set",
+	"no_answers": "No answers",
+	"not_valued": "Not valued",
+	"value_by_question": "Value by Question",
+	"value_by_question_note": "Type in the first two columns. Each row saves when you leave it.",
+	"sort_again": "Sort Again",
+	"worth_now": "Worth Now",
+	"still_on_the_table": "Still on the Table",
+	"total_of_valued": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Total for {countNumber} valued question.",
+				"countPlural=other": "Total for {countNumber} valued questions."
+			}
+		}
+	],
+	"prompt_value_description": "A rough monthly value for each question people ask AI, so you know which ones to work on first.",
+	"currency": "Currency",
+	"click_rate_percent": "Click Rate (%)",
+	"click_rate_between": "The click rate must be between 0 and 100.",
+	"how_its_worked_out": "How It's Worked Out",
+	"value_formula": "Monthly searches, times how often AI names you, times how many people click, times what a visit is worth.",
+	"value_formula_example": "For example: 1,000 searches a month, named in 40% of answers, 5% of people click, and each visit is worth {perVisit}. That is about {amount} a month. Still on the table is the same sum for the other 60% of answers, the ones that leave you out.",
+	"value_not_revenue": "This is an estimate to compare questions with each other. It isn't revenue, and nobody can measure it exactly.",
+	"click_rate_meaning": "The share of people who go on to visit a brand after an AI answer names it. We start at 5% because nobody publishes a dependable figure. Use your own if you have one.",
+	"estimate_not_revenue": "Estimated, each month. Not revenue.",
+	"from_answers_without_you": "Estimated, each month, from answers that leave you out",
+	"questions_valued": "Questions Valued",
+	"valued_of_total": "{valued} of {total}",
+	"count_are_ai_estimates": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} uses an AI estimate",
+				"countPlural=other": "{countNumber} use AI estimates"
+			}
+		}
+	],
+	"estimating_values": "Asking AI for rough figures. This can take a minute.",
+	"estimates_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Added AI estimates for {countNumber} question. Check them, and type over any that look wrong.",
+				"countPlural=other": "Added AI estimates for {countNumber} questions. Check them, and type over any that look wrong."
+			}
+		}
+	],
+	"estimates_left": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} question still has no value. Run it again to continue.",
+				"countPlural=other": "{countNumber} questions still have no value. Run it again to continue."
+			}
+		}
+	],
+	"values_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Imported values for {countNumber} question.",
+				"countPlural=other": "Imported values for {countNumber} questions."
+			}
+		}
+	],
+	"export_csv": "Export CSV",
+	"import_csv": "Import CSV",
+	"estimate_for_me": "Estimate for Me",
+	"no_questions_tracked_yet": "No Questions Tracked Yet",
+	"no_questions_tracked_detail": "Add the questions your customers ask AI assistants. Once they've been answered a few times, you can see here what each one may be worth.",
+	"add_questions": "Add Questions",
+	"did_add_action": "added to the action board:",
+	"did_update_action": "updated on the action board:",
+	"did_complete_action": "finished:",
+	"did_create_content": "started a draft:",
+	"did_publish_content": "published:",
+	"did_add_outreach": "shortlisted for outreach:",
+	"did_update_outreach": "updated outreach to",
+	"did_create_persona": "added the persona",
+	"did_delete_persona": "deleted the persona",
+	"did_create_fact": "added a fact:",
+	"did_update_fact": "changed a fact:",
+	"did_delete_fact": "deleted a fact:",
+	"did_review_finding": "reviewed a fact check finding:",
+	"did_audit_site": "checked the site",
+	"did_share_report": "shared the report",
+	"did_revoke_report": "turned off the link to the report",
+	"did_update_value": "set prompt values:",
+	"did_connect_traffic": "connected",
+	"did_disconnect_traffic": "disconnected",
+	"did_import_traffic": "imported",
+	"did_update_competitors": "changed the competitors:",
+	"did_update_prompts": "changed the prompts:",
+	"did_update_brand": "changed the brand details:",
+	"did_something": "made a change:",
+	"activity_description": "Who changed what, and when.",
+	"today": "Today",
+	"yesterday": "Yesterday",
+	"time": "Time",
+	"person": "Person",
+	"what_they_did": "What They Did",
+	"details": "Details",
+	"search_activity": "Search activity",
+	"area": "Area",
+	"everywhere": "Everything",
+	"no_activity_yet": "Nothing Has Happened Yet",
+	"no_activity_yet_detail": "Finished actions, new drafts, shared reports and other changes your team makes to this brand are listed here as they happen.",
+	"nothing_matches_filters": "Nothing Matches These Filters",
+	"ga_step_api": "In Google Cloud, pick or create a project and {#link}turn on the Google Analytics Data API{/link}.",
+	"ga_step_account": "In the same project, {#link}create a service account{/link}. Any name works, and it needs no roles.",
+	"ga_step_key": "Open the account you made, go to Keys, choose Add Key, then JSON. A file downloads.",
+	"ga_step_access": "In {#link}Google Analytics{/link}, open Admin, then Property Access Management, and add the account's email address as a Viewer.",
+	"ga_step_property": "Still in Admin, open Property Details and copy the property ID at the top right.",
+	"connect_google_analytics": "Connect Google Analytics",
+	"connect_google_analytics_detail": "This takes about ten minutes, once. It gives read-only access to your visit numbers and nothing else.",
+	"property_id": "Property ID",
+	"key_file": "Key File",
+	"choose_key_file": "Choose the key file",
+	"or_paste_key_file": "Or paste what's inside the file",
+	"key_is_encrypted": "The key is encrypted before it's stored and is never shown again, here or anywhere else.",
+	"checking_connection": "Checking With Google",
+	"date_must_be_iso": "\"{value}\" isn't a date like 2026-03-31",
+	"date_is_in_future": "{value} hasn't happened yet",
+	"sessions_must_be_whole": "\"{value}\" isn't a whole number of visits",
+	"conversions_must_be_number": "\"{value}\" isn't a number of conversions",
+	"revenue_must_be_number": "\"{value}\" isn't an amount of revenue",
+	"traffic_file_columns_missing": "The file needs at least these columns: date, source and sessions. Landing page, conversions and revenue are optional.",
+	"file_has_too_many_rows": "That file has more than {max} rows. Split it by month, or leave out rows that don't come from AI.",
+	"visits_ready_between": [
+		{
+			"declarations": [
+				"input count",
+				"input from",
+				"input to",
+				"local countPlural = count: plural",
+				"local countNumber = count: number"
+			],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} visit is ready to import, from {from} to {to}.",
+				"countPlural=other": "{countNumber} visits are ready to import, from {from} to {to}."
+			}
+		}
+	],
+	"no_ai_visits_in_file": "No row in this file comes from an AI assistant we recognise.",
+	"count_other_sources": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} row comes from somewhere else, like search or email, and is left out.",
+				"countPlural=other": "{countNumber} rows come from somewhere else, like search or email, and are left out."
+			}
+		}
+	],
+	"day": "Day",
+	"landing_page": "Landing Page",
+	"visits": "Visits",
+	"revenue": "Revenue",
+	"not_known": "Not known",
+	"import_visits": "Import Visits",
+	"import_visits_detail": "Export sessions by date, session source and landing page from your analytics tool as a CSV file. Only visits from AI assistants are kept. Importing the same day and page again replaces it.",
+	"import_visits_overlap": "Days that Google Analytics already covers keep its figures.",
+	"download_example_file": "Download an Example File",
+	"visits_by_assistant_label": "Visits by assistant: {list}",
+	"week_from": "Week from {date}",
+	"none_short": "None",
+	"week_starting": "Week starting",
+	"ai_traffic_description": "People who came to your site from an AI assistant, and what they did there.",
+	"no_earlier_visits": "Nothing earlier to compare with",
+	"same_as_before_days": "Same as the {days} days before",
+	"more_than_before_days": "{count} more than the {days} days before",
+	"fewer_than_before_days": "{count} fewer than the {days} days before",
+	"disconnect_google_analytics": "Disconnect Google Analytics?",
+	"disconnect_google_analytics_detail": "New visits stop coming in and the stored key is deleted. To connect again you'll need a key file.",
+	"disconnect": "Disconnect",
+	"also_delete_synced_visits": "Also delete the visits it brought in",
+	"google_analytics_property": "Google Analytics, property {id}.",
+	"updated_at_time": "Updated {time}.",
+	"not_updated_yet": "Not updated yet.",
+	"updating": "Updating",
+	"update_now": "Update Now",
+	"showing_visits_until_last_update": "Until this is fixed, you're seeing visits from the last update.",
+	"connect_again": "Connect again",
+	"where_visitors_land": "Where Visitors Land",
+	"where_visitors_land_note": "The first page people see after clicking in an AI answer, and whether AI answers cited that page in the same period.",
+	"no_landing_pages": "The visits in this period came without a landing page.",
+	"conversions": "Conversions",
+	"cited_count_times": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} time",
+				"countPlural=other": "{countNumber} times"
+			}
+		}
+	],
+	"not_cited": "No",
+	"visits_from_ai": "Visits from AI",
+	"rate_of_visits": "{rate} of visits",
+	"as_recorded_by_source": "As your analytics recorded it",
+	"no_visits_in_period": "No Visits from AI in This Period",
+	"no_visits_in_period_detail": "Try a longer period. If you expected some, check that the property ID belongs to the right website.",
+	"visits_over_time": "Visits Over Time",
+	"visits_over_time_note": "By the assistant they came from.",
+	"visits_next_to_mentions": "Visits Next to Mentions",
+	"visits_next_to_mentions_note": "Two rows over the same weeks, each on its own scale. If they rise together that's worth a look, but it doesn't show that one caused the other.",
+	"imported_days_skipped": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} imported day isn't counted because Google Analytics covers it.",
+				"countPlural=other": "{countNumber} imported days aren't counted because Google Analytics covers them."
+			}
+		}
+	],
+	"one_source_per_day": "No visit is counted twice: from the first to the last day Google Analytics reports an AI visit, only its figures count. Imported files fill in the days before and after.",
+	"visits_undercount": "Real numbers are likely higher. Many people read an answer and come later on their own, and some apps don't say where a visitor came from. Google's AI Overviews are recorded as ordinary Google search.",
+	"last_count_days": "Last {days} days",
+	"see_who_ai_sends": "See Who AI Sends You",
+	"see_who_ai_sends_detail": "Connect Google Analytics to have visits from ChatGPT, Perplexity, Gemini and others update by themselves, or import a CSV file from any analytics tool.",
+	"shopify_not_connected": "Shopify isn't connected to this app. If your shop sends its sales to Google Analytics, they show up here as revenue.",
+	"cited_in_answers": "Cited by AI",
+	"count_already_match": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{countNumber} question already has these figures and stays as it is.",
+				"countPlural=other": "{countNumber} questions already have these figures and stay as they are."
+			}
+		}
+	],
+	"more_information": "More information",
+	"sign_in_to_app": "Sign in to {name}.",
+	"connect_to_app": "Connect to {name}",
+	"label_wants_your_data": "{label} is asking to read and manage your {name} data.",
+	"client_runs_on_your_computer": "This client runs on your computer, so {name} can't tell which program is asking. Continue only if you just started this from a client you trust.",
+	"someone_asks_an_assistant": "Someone asks an AI assistant",
+	"example_question": "Which running shoes last longest without costing a fortune?",
+	"example_answer": "For everyday running, {#brand}Northpeak Dash{/brand} is the pair most testers keep going back to{#one}{/one}. If you need a wide fit, look at Strideline instead{#two}{/two}.",
+	"example_source_one": "Twelve Pairs, 500 Miles Each",
+	"example_source_two": "The Best Wide-Fit Running Shoes",
+	"example_is_made_up": "An example. The brands, sites and answer are made up.",
+	"what_the_product_does": "{name} asks AI assistants the questions your customers ask, over and over. You see how often they name you, who they name instead, and which pages they read before answering.",
+	"setup_steps": "Setup steps",
+	"step_of_total": "Step {step} of {total}",
+	"assistants": "Assistants",
+	"brand_not_loaded": "The brand hasn't loaded yet. Reload the page and try again.",
+	"we_can_research": "We can read {#website}{website}{/website} and search the web to suggest your competitors, other names and a first set of questions. It takes a minute or two, and you check everything before it's saved. Or fill it in yourself.",
+	"research_for_me": "Research for Me",
+	"fill_in_by_hand": "Fill In by Hand",
+	"researching_your_brand": "Researching your brand",
+	"nobody_took_the_research": "Nothing Has Picked Up the Research",
+	"nobody_took_the_research_detail": "Research is done by a separate program called the background worker, and it doesn't seem to be running on this server. Ask whoever set up the server to start it. You don't have to wait: fill in the details by hand and carry on.",
+	"research_didnt_finish": "The Research Didn't Finish",
+	"research_took_too_long": "It was still going after six minutes, so we stopped it.",
+	"nothing_was_lost": "Nothing was lost. You can fill in the details by hand, or try again.",
+	"no_assistants_set_up": "No assistants are set up on this server, so no questions will be asked yet. Whoever runs the server adds them with the SCRAPE_TARGETS setting.",
+	"assistants_are_set_on_server": "Whoever runs this server chooses the assistants. You can turn some off for this brand later, in Setup.",
+	"answers_need_worker": "The background worker wasn't running a moment ago. Your setup will be saved, but no answers come in until it's started.",
+	"brand_needs_a_name": "Give your brand a name to continue.",
+	"competitor_needs_both": "{name} needs both a name and a website. Add what's missing or remove it.",
+	"add_at_least_one_question": "Add at least one question to continue.",
+	"other_names_help": "Other ways people write your name, like a short form or an old name.",
+	"other_domains_help": "Other websites you own. Links to them count as links to you.",
+	"check_what_we_found": "This is what we found. Change anything that's wrong.",
+	"names_ai_might_use": "We look for these names and websites in every AI answer.",
+	"your_competitors": "Your Competitors",
+	"your_competitors_detail": "The brands you'd like to be compared with. You can leave this empty and add them later.",
+	"questions_to_ask": "Questions to Ask",
+	"questions_to_ask_found": "These are sent to each assistant again and again. Turn off any that don't fit, reword them, or add your own.",
+	"questions_to_ask_by_hand": "Write what a customer would type before they know your name, like \"best running shoes for flat feet\". Five to ten is a good start.",
+	"assistants_well_ask": "Assistants We'll Ask",
+	"assistants_well_ask_detail": "Each one gets all of your questions, and we record who it names.",
+	"start_with_count_questions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural", "local countNumber = count: number"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Start with {countNumber} Question",
+				"countPlural=other": "Start with {countNumber} Questions"
+			}
+		}
+	],
+	"set_up_named_brand": "Set Up {brandName}",
+	"website_comes_first": "Start with the website. Everything else follows from it.",
+	"pick_brand_or_organization": "Open a brand, or an organization to change its settings.",
+	"remove_member_named": "Remove {name}",
+	"remove_member_title": "Remove {name}?",
+	"remove_member_detail": "They lose access to every brand in this organization right away. You can invite them again later."
+}

@@ -1,6 +1,7 @@
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@workspace/ui/components/chart";
 import { cn } from "@workspace/ui/lib/utils";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { Marked } from "@/components/kit";
 import { formatShortDate } from "@/lib/chart-utils";
 
 export interface CompanyTrend {
@@ -13,6 +14,15 @@ export interface CompanyTrend {
 
 /** Series keys are indexes rather than names, which can hold characters a CSS variable can't. */
 const keyOf = (index: number) => `c${index}`;
+
+const LINE = {
+	type: "monotone",
+	dot: false,
+	connectNulls: true,
+	isAnimationActive: false,
+	strokeLinecap: "round",
+	strokeLinejoin: "round",
+} as const;
 
 export function CompanyTrendChart({
 	dates,
@@ -66,7 +76,7 @@ export function CompanyTrendChart({
 						tickFormatter={format}
 					/>
 					<ChartTooltip
-						cursor={false}
+						cursor={{ stroke: "var(--border)" }}
 						content={
 							<ChartTooltipContent
 								indicator="dot"
@@ -80,39 +90,68 @@ export function CompanyTrendChart({
 										/>
 										<span className="flex flex-1 justify-between gap-4">
 											<span className="text-muted-foreground">{config[name as string]?.label}</span>
-											<span className="font-mono tabular-nums">{format(Number(value))}</span>
+											<span className="font-medium tabular-nums">{format(Number(value))}</span>
 										</span>
 									</>
 								)}
 							/>
 						}
 					/>
-					{companies.map((c, i) => (
-						<Line
-							key={c.name}
-							dataKey={keyOf(i)}
-							type="bump"
-							stroke={`var(--color-${keyOf(i)})`}
-							strokeWidth={c.isBrand ? 3 : 2}
-							dot={
-								c.isBrand
-									? { r: 3, fill: `var(--color-${keyOf(i)})`, strokeWidth: 0 }
-									: { r: 2.25, fill: "var(--card)", stroke: `var(--color-${keyOf(i)})`, strokeWidth: 1.5 }
-							}
-							connectNulls
-							isAnimationActive={false}
-						/>
-					))}
+					{companies.flatMap((c, i) =>
+						c.isBrand
+							? []
+							: [
+									<Line
+										key={c.name}
+										{...LINE}
+										dataKey={keyOf(i)}
+										stroke={`var(--color-${keyOf(i)})`}
+										strokeWidth={1.5}
+										activeDot={{ r: 3, strokeWidth: 0 }}
+									/>,
+								],
+					)}
+					{/* The brand goes last, over a highlighter stroke, so it reads first however many rivals cross it. */}
+					{companies.flatMap((c, i) =>
+						c.isBrand
+							? [
+									<Line
+										key="highlight"
+										{...LINE}
+										dataKey={keyOf(i)}
+										stroke="var(--marker)"
+										strokeWidth={10}
+										activeDot={false}
+										tooltipType="none"
+									/>,
+									<Line
+										key={c.name}
+										{...LINE}
+										dataKey={keyOf(i)}
+										stroke={`var(--color-${keyOf(i)})`}
+										strokeWidth={3}
+										activeDot={{ r: 4, strokeWidth: 0 }}
+									/>,
+								]
+							: [],
+					)}
 				</LineChart>
 			</ChartContainer>
-			<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2">
+			<ul className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 pl-11 text-xs">
 				{companies.map((c) => (
-					<span key={c.name} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-						<span className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: c.color }} />
-						{c.name}
-					</span>
+					<li key={c.name} className="flex items-center gap-1.5">
+						<span
+							className={cn("w-3.5 shrink-0 rounded-full", c.isBrand ? "h-[3px]" : "h-0.5")}
+							style={{ backgroundColor: c.color }}
+						/>
+						{c.isBrand ? (
+							<Marked className="font-medium">{c.name}</Marked>
+						) : (
+							<span className="text-muted-foreground">{c.name}</span>
+						)}
+					</li>
 				))}
-			</div>
+			</ul>
 		</div>
 	);
 }

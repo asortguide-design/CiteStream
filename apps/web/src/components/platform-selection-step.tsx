@@ -64,7 +64,7 @@ export function PlatformSelectionStep({
 			)}
 
 			{error && (
-				<p className="text-sm text-destructive">
+				<p role="alert" className="text-sm text-negative">
 					<WriteErrorMessage message={error} />
 				</p>
 			)}

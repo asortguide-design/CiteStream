@@ -1,11 +1,10 @@
-import { IconArrowDownRight, IconExternalLink, IconInfoCircle, IconPlus } from "@tabler/icons-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
+import { IconExternalLink, IconMinus, IconPlus } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { formatPeriodLabel, formatUrlForDisplay, UnderlineTabs } from "@/components/citations/shared";
 import type { CitationData } from "@/components/citations/types";
+import { InfoTitle } from "@/components/info-tip";
+import { Section } from "@/components/kit";
 import { m } from "@/paraglide/messages";
 
 type WhatsChanged = NonNullable<CitationData["whatsChanged"]>;
@@ -53,10 +52,10 @@ const NO_CHANGES: Record<ChangeType, () => string> = {
 };
 
 const CHANGE_ICONS: Record<ChangeType, ReactNode> = {
-	new_pages: <IconPlus className="h-3.5 w-3.5 text-green-600" />,
-	new_domains: <IconPlus className="h-3.5 w-3.5 text-green-600" />,
-	dropped_pages: <IconArrowDownRight className="h-3.5 w-3.5 text-red-600" />,
-	dropped_domains: <IconArrowDownRight className="h-3.5 w-3.5 text-red-600" />,
+	new_pages: <IconPlus className="h-3.5 w-3.5 text-positive" />,
+	new_domains: <IconPlus className="h-3.5 w-3.5 text-positive" />,
+	dropped_pages: <IconMinus className="h-3.5 w-3.5 text-negative" />,
+	dropped_domains: <IconMinus className="h-3.5 w-3.5 text-negative" />,
 };
 
 const MAX_VISIBLE_CHANGES = 6;
@@ -131,39 +130,31 @@ export function RecentChangesCard({ whatsChanged, days }: { whatsChanged: WhatsC
 	}, [whatsChanged, changeTypeFilter]);
 
 	return (
-		<Card className="h-full flex flex-col">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-1.5">
-					{m.recent_changes()}
-					<Tooltip>
-						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">
-							{m.compares_periods({
-								days: formatPeriodLabel(days),
-								previousDays: formatPeriodLabel(days),
-							})}
-						</TooltipContent>
-					</Tooltip>
-				</CardTitle>
-				<CardDescription>{m.how_ai_citations_have({ days: formatPeriodLabel(days) })}</CardDescription>
-			</CardHeader>
-			<Separator />
-			<CardContent className="flex-1">
-				<UnderlineTabs
-					tabs={CHANGE_TYPE_TABS}
-					activeKey={changeTypeFilter}
-					onSelect={(key) => setChangeTypeFilter(key)}
-				/>
-				<div className="divide-y divide-border/50">
-					{visibleChanges.map((change) => {
-						const described = describeChange(change);
-						return <ChangeRow key={`${change.type}-${described.id}`} icon={CHANGE_ICONS[change.type]} {...described} />;
+		<Section
+			title={
+				<InfoTitle title={m.recent_changes()}>
+					{m.compares_periods({
+						days: formatPeriodLabel(days),
+						previousDays: formatPeriodLabel(days),
 					})}
-					{visibleChanges.length === 0 && (
-						<p className="text-sm text-muted-foreground text-center py-4">{NO_CHANGES[changeTypeFilter]()}</p>
-					)}
-				</div>
-			</CardContent>
-		</Card>
+				</InfoTitle>
+			}
+			description={m.how_ai_citations_have({ days: formatPeriodLabel(days) })}
+		>
+			<UnderlineTabs
+				tabs={CHANGE_TYPE_TABS}
+				activeKey={changeTypeFilter}
+				onSelect={(key) => setChangeTypeFilter(key)}
+			/>
+			<div className="divide-y divide-border">
+				{visibleChanges.map((change) => {
+					const described = describeChange(change);
+					return <ChangeRow key={`${change.type}-${described.id}`} icon={CHANGE_ICONS[change.type]} {...described} />;
+				})}
+				{visibleChanges.length === 0 && (
+					<p className="text-sm text-muted-foreground text-center py-4">{NO_CHANGES[changeTypeFilter]()}</p>
+				)}
+			</div>
+		</Section>
 	);
 }

@@ -13,26 +13,16 @@ import { useOptionalChartDataContext } from "@/contexts/chart-data-context";
 import { useChartExport } from "@/hooks/use-chart-export";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { visibilityBadgeProps } from "@/lib/chart-utils";
+import { HIGHLIGHT_CLASS } from "@/lib/highlight";
 import type { LookbackPeriod } from "@/lib/lookback";
 import { languageName } from "@/lib/market-names";
 import { m } from "@/paraglide/messages";
 import { BaseChart } from "./base-chart";
 import { ChartActionsFooter } from "./chart-footer";
 
-function PlaceholderBars({ heights }: { heights: readonly number[] }) {
-	const bars = heights.map((height, index) => ({ key: `bar-${index}`, height }));
-	return (
-		<div className="h-16 w-full mb-3 flex items-end justify-center gap-[3px]">
-			{bars.map((bar) => (
-				<div key={bar.key} className="w-1.5 rounded-sm bg-muted-foreground/10" style={{ height: `${bar.height}%` }} />
-			))}
-		</div>
-	);
-}
-
 function PromptTitle({ name, highlight }: { name: string; highlight: string }) {
 	const term = highlight.trim();
-	if (!term) return <CardTitle className="text-sm">{name}</CardTitle>;
+	if (!term) return <CardTitle className="text-[0.9375rem] font-semibold">{name}</CardTitle>;
 
 	const pattern = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
 	const segments = name.split(pattern).map((part, index) => ({
@@ -42,10 +32,10 @@ function PromptTitle({ name, highlight }: { name: string; highlight: string }) {
 	}));
 
 	return (
-		<CardTitle className="text-sm">
+		<CardTitle className="text-[0.9375rem] font-semibold">
 			{segments.map((segment) =>
 				segment.isMatch ? (
-					<mark key={segment.key} className="bg-yellow-200 rounded-sm">
+					<mark key={segment.key} className={HIGHLIGHT_CLASS}>
 						{segment.part}
 					</mark>
 				) : (
@@ -108,8 +98,8 @@ function VariantsHint({ variants }: { variants: PromptCardVariant[] }) {
 
 export function PromptChartSkeleton() {
 	return (
-		<Card className="py-3 gap-3">
-			<CardHeader className="flex justify-between items-center px-3">
+		<Card className="gap-3 py-3 shadow-none">
+			<CardHeader className="flex items-center justify-between px-4">
 				<Skeleton className="h-4 w-48" />
 				<Skeleton className="h-5 w-24 rounded-full" />
 			</CardHeader>
@@ -215,8 +205,8 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 		const isFirstEval = !hasEverBeenEvaluated;
 
 		return (
-			<Card className="py-3 gap-3">
-				<CardHeader className="flex justify-between items-center px-3">{heading}</CardHeader>
+			<Card className="gap-3 py-3 shadow-none">
+				<CardHeader className="flex items-center justify-between px-4">{heading}</CardHeader>
 				<Separator className="py-0 my-0" />
 				{/* h-[300px] instead of h-[250px] to compensate for the missing footer section,
 				   keeping overall card height consistent with data-filled cards for virtualization */}
@@ -230,14 +220,13 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 										<div className="h-2 w-2 rounded-full bg-muted-foreground/30 animate-pulse [animation-delay:0.2s]" />
 										<div className="h-2 w-2 rounded-full bg-muted-foreground/30 animate-pulse [animation-delay:0.4s]" />
 									</div>
-									<p className="text-sm font-medium text-muted-foreground">{m.evaluating_for_first_time()}</p>
-									<p className="text-xs text-muted-foreground/70 mt-1">{m.results_will_appear_here()}</p>
+									<p className="text-sm font-medium">{m.evaluating_for_first_time()}</p>
+									<p className="text-xs text-muted-foreground mt-1">{m.results_will_appear_here()}</p>
 								</>
 							) : (
 								<>
-									<PlaceholderBars heights={[20, 35, 15, 45, 25, 40, 30, 50, 20, 35, 45, 28]} />
-									<p className="text-sm font-medium text-muted-foreground">{m.no_data_in_selected()}</p>
-									<p className="text-xs text-muted-foreground/70 mt-1">{m.try_selecting_longer_time()}</p>
+									<p className="text-sm font-medium">{m.no_data_in_selected()}</p>
+									<p className="text-xs text-muted-foreground mt-1">{m.try_selecting_longer_time()}</p>
 								</>
 							)}
 						</div>
@@ -251,15 +240,14 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 		return (
 			<>
 				{exportPortal}
-				<Card className="py-3 gap-3">
-					<CardHeader className="flex justify-between items-center px-3">{heading}</CardHeader>
+				<Card className="gap-3 py-3 shadow-none">
+					<CardHeader className="flex items-center justify-between px-4">{heading}</CardHeader>
 					<Separator className="py-0 my-0" />
 					<CardContent className="px-3">
 						<div className="h-[250px] flex items-center justify-center">
 							<div className="flex flex-col items-center text-center max-w-xs">
-								<PlaceholderBars heights={[10, 15, 8, 12, 10, 14, 8, 12, 10, 15, 12, 9]} />
-								<p className="text-sm font-medium text-muted-foreground">{m.no_brands_found_in()}</p>
-								<p className="text-xs text-muted-foreground/70 mt-1">{m.your_brand_and_competitors()}</p>
+								<p className="text-sm font-medium">{m.no_brands_found_in()}</p>
+								<p className="text-xs text-muted-foreground mt-1">{m.your_brand_and_competitors()}</p>
 							</div>
 						</div>
 					</CardContent>
@@ -283,8 +271,8 @@ export const CachedPromptChart = memo(function CachedPromptChart({
 	return (
 		<>
 			{exportPortal}
-			<Card className="py-3 gap-3">
-				<CardHeader className="flex justify-between items-center px-3">
+			<Card className="gap-3 py-3 shadow-none">
+				<CardHeader className="flex items-center justify-between px-4">
 					{heading}
 					{lastBrandVisibility !== null && (
 						<Badge

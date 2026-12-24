@@ -1,15 +1,12 @@
-import { IconEditCircle } from "@tabler/icons-react";
 import { Link, useSearch } from "@tanstack/react-router";
 import type { Competitor } from "@workspace/lib/db/schema";
 import { matchesTagFilter } from "@workspace/lib/tag-utils";
 import { buttonVariants } from "@workspace/ui/components/button";
-import { Card } from "@workspace/ui/components/card";
-import { cn } from "@workspace/ui/lib/utils";
-import { Inbox } from "lucide-react";
 import { useMemo } from "react";
 import { type PromptCardVariant, PromptChartSkeleton } from "@/components/cached-prompt-chart";
 import { ALL_MODELS_VALUE } from "@/components/filter-bar";
 import { FilteredListShell } from "@/components/filtered-list-shell";
+import { EmptyState, LoadFailed } from "@/components/kit";
 import { PageHeader } from "@/components/page-header";
 import { PromptOrderDropdown } from "@/components/prompt-order-dropdown";
 import { VirtualizedPromptList } from "@/components/virtualized-prompt-list";
@@ -78,6 +75,7 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 		data: promptsSummary,
 		isLoading: isLoadingSummary,
 		error: summaryError,
+		refetch,
 	} = usePromptsSummary(brandId, { lookback, model: modelParam });
 	const { data: batchChartData, isLoading: isLoadingChartData } = useBatchChartData(brandId, {
 		lookback,
@@ -131,33 +129,22 @@ function PromptsContent({ brandId }: { brandId: string | undefined }) {
 			isLoading={isInitialLoad}
 			loadingState={<ContentLoadingSkeleton />}
 			isError={Boolean(summaryError)}
-			errorState={
-				<Card className="p-6">
-					<div className="text-center text-muted-foreground">
-						<p className="mb-2">{m.failed_to_load_prompts()}</p>
-						<p className="text-sm">{m.try_refreshing_page()}</p>
-					</div>
-				</Card>
-			}
+			errorState={<LoadFailed onRetry={() => refetch()} />}
 			totalCount={promptsSummary?.prompts?.length}
 			filteredCount={matchingPrompts.length}
 			noMatchesTitle={m.no_prompts_match_your_filters()}
 			noMatchesDescription={m.try_adjusting_your_search_tag()}
 			emptyState={
-				<div className="border-2 border-dashed border-muted rounded-lg min-h-48 flex items-center justify-center">
-					<div className="text-center py-8 text-muted-foreground">
-						<Inbox className="h-12 w-12 mx-auto mb-4 opacity-50" />
-						<p className="mb-4">{m.no_prompts_yet()}</p>
-						<Link
-							to="/app/org/$org/brand/$brand/settings/prompts"
-							params={brandParams}
-							className={cn(buttonVariants({ size: "sm" }), "h-7 flex cursor-pointer")}
-						>
-							<IconEditCircle />
-							<span>{m.edit()}</span>
+				<EmptyState
+					title={m.no_prompts_yet()}
+					action={
+						<Link to="/app/org/$org/brand/$brand/settings/prompts" params={brandParams} className={buttonVariants({})}>
+							{m.set_up_prompts()}
 						</Link>
-					</div>
-				</div>
+					}
+				>
+					{m.set_up_prompts_to()}
+				</EmptyState>
 			}
 		>
 			<ChartSection

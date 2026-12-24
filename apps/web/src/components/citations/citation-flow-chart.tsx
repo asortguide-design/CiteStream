@@ -576,7 +576,7 @@ export function FlowChart({
 			</svg>
 			{hovered && pointer && (
 				<div
-					className="pointer-events-none absolute z-10 grid w-max min-w-48 max-w-72 gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
+					className="pointer-events-none absolute z-10 grid w-max min-w-48 max-w-72 gap-1.5 rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-sm"
 					style={{
 						top: pointer.y + TOOLTIP_OFFSET,
 						...(pointer.x > layout.width - TOOLTIP_MAX_WIDTH - TOOLTIP_OFFSET

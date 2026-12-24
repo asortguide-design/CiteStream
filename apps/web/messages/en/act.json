@@ -1,0 +1,400 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"add_to_board": "Add to Board",
+	"add_to_board_title": "Add to Board: {title}",
+	"on_the_board": "On the Board",
+	"on_the_board_open": "On the Board: open {title}",
+	"couldnt_add_to_board": "This wasn't added. Try again.",
+	"action_not_found": "This action no longer exists. Reload the page.",
+	"assignee_not_on_team": "That person isn't a member of this workspace.",
+	"action_board_subtitle": "Work worth doing, who has it, and what AI answers said before and after.",
+	"new_action": "New Action",
+	"edit_action": "Edit Action",
+	"create_action": "Create Action",
+	"delete_action": "Delete Action",
+	"delete": "Delete",
+	"todo": "To Do",
+	"doing": "Doing",
+	"done": "Done",
+	"dismissed": "Dismissed",
+	"dismissed_count": "Dismissed ({count})",
+	"back_to_board": "Back to the Board",
+	"todo_empty": "Nothing waiting. Add one yourself, or pick from Opportunities.",
+	"doing_empty": "Move an action here when work starts. That's when we record where you stand.",
+	"done_empty": "Finished work lands here, with what AI answers say since.",
+	"dismissed_explained": "Actions you decided against. They stay here so the same finding isn't suggested as new.",
+	"no_actions_yet": "Nothing on the board yet",
+	"no_actions_yet_detail": "Opportunities suggests work from what AI answers cite today. Add the ones you agree with, or write your own.",
+	"see_opportunities": "See Opportunities",
+	"no_actions_match": "No actions match these filters.",
+	"all_categories": "All Categories",
+	"everyone": "Everyone",
+	"unassigned": "Unassigned",
+	"technical": "Technical",
+	"accuracy": "Accuracy",
+	"category": "Category",
+	"assignee": "Assignee",
+	"priority": "Priority",
+	"status": "Status",
+	"due_date": "Due Date",
+	"priority_high": "High priority",
+	"due_on_date": "Due {date}",
+	"overdue_since_date": "Overdue since {date}",
+	"done_on_date": "Done {date}",
+	"move_title": "Move or change: {title}",
+	"move_to_status": "Move to {status}",
+	"dismiss": "Dismiss",
+	"moved_title_to_status": "{title} moved to {status}.",
+	"couldnt_move_action": "That move wasn't saved, so it was put back. Try again.",
+	"action_title": "Title",
+	"action_detail": "What to Do",
+	"linked_questions": "Linked Questions",
+	"linked_questions_help": "We compare how often AI names you in answers to these, before the work and after.",
+	"filter_questions": "Filter questions",
+	"no_questions_match": "No questions match.",
+	"count_questions_selected": "{count} selected",
+	"select_up_to_max": "{count} of {max} selected",
+	"couldnt_save_action": "This wasn't saved. Try again.",
+	"delete_action_title": "Delete this action?",
+	"delete_action_detail": "\"{title}\" and the before figure recorded for it will be removed for everyone. Dismiss it instead to keep a record.",
+	"couldnt_delete": "This wasn't deleted. Try again.",
+	"before_and_since": "Before and Since",
+	"before_and_since_detail": "How often AI answers named you in the 30 days before work started, and since it was finished. Other things change too, so this shows what happened, not what caused it.",
+	"named_before_since": [
+		{
+			"declarations": ["input count", "input before", "input since", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Named in {before} before, {since} since ({count} answer)",
+				"countPlural=other": "Named in {before} before, {since} since ({count} answers)"
+			}
+		}
+	],
+	"before_since_answers": "Before: {before}. Answers since: {sinceCount}.",
+	"lift_up": "{points} points higher",
+	"lift_down": "{points} points lower",
+	"lift_level": "Too close to call",
+	"lift_level_help": "The difference is within what answers vary by on their own.",
+	"too_early_to_tell": "Too early to tell",
+	"too_early_detail": [
+		{
+			"declarations": ["input count", "input before", "input needed", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Named in {before} before. {count} of {needed} answers in since.",
+				"countPlural=other": "Named in {before} before. {count} of {needed} answers in since."
+			}
+		}
+	],
+	"no_before_figure_detail": "There were too few answers to these questions in the 30 days before work started.",
+	"no_before_figure_since": [
+		{
+			"declarations": ["input count", "input since", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Named in {since} since ({count} answer), but too few answers came before to compare.",
+				"countPlural=other": "Named in {since} since ({count} answers), but too few answers came before to compare."
+			}
+		}
+	],
+	"link_questions_to_measure": "Link questions to see before and since.",
+	"starting_point": [
+		{
+			"declarations": ["input count", "input rate", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Starting point: named in {rate} of {count} answer",
+				"countPlural=other": "Starting point: named in {rate} of {count} answers"
+			}
+		}
+	],
+	"starting_point_too_few": "Starting point: too few answers to compare against later",
+	"show_more_count": "Show {count} More",
+	"show_fewer": "Show Fewer",
+	"from_source": "From {source}",
+	"write_draft": "Write a Draft",
+	"new_action_detail": "It starts in To Do.",
+	"opportunities_subtitle": "What to write, refresh, pitch and join in on, worked out from the answers AI gives about you.",
+	"count_opportunities": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Opportunity",
+				"countPlural=other": "{count} Opportunities"
+			}
+		}
+	],
+	"the_short_version": "The Short Version",
+	"hide_evidence": "Hide Evidence",
+	"show_evidence": "Show Evidence",
+	"your_pages_cited": "Your Pages Cited",
+	"rival_pages_cited": "Rival Pages Cited",
+	"questions_it_helps": "Questions It Helps",
+	"none_of_your_pages": "None of your pages are cited for these questions yet.",
+	"no_rival_pages": "No rival pages are cited for these questions.",
+	"no_questions_linked": "Not tied to one question. It helps across the board.",
+	"not_enough_answers_yet": "Not enough answers yet",
+	"not_enough_answers_detail": "We need a few days of answers to your tracked questions before we can suggest work. They come in on their own.",
+	"couldnt_write_opportunities": "We couldn't work out your opportunities",
+	"couldnt_write_opportunities_detail": "The AI that writes this list didn't give a usable answer. Your data is fine. Try again in a minute.",
+	"no_opportunities_in_category": "No opportunities in this category this week.",
+	"checked_on_date": "Worked out {date}. Refreshed weekly.",
+	"suggestions_need_judgment": "Written by AI from your tracked answers. Use your own judgment before acting on it.",
+	"untitled_draft": "Untitled Draft",
+	"couldnt_write_draft": "The AI didn't finish this draft. Everything you entered is still here, so you can try again or start blank.",
+	"pick_a_question_first": "Pick at least one question for the draft to answer.",
+	"draft_not_found": "This draft no longer exists.",
+	"content_studio_subtitle": "Pages that answer the questions people ask AI, with every gap marked for you to fill.",
+	"new_draft": "New Draft",
+	"drafts": "Drafts",
+	"back_to_drafts": "All Drafts",
+	"no_drafts_yet": "No drafts yet",
+	"no_drafts_yet_detail": "Pick a question you want to be named for. We'll draft a page from your facts and mark every gap you need to fill.",
+	"content_format": "Format",
+	"format_comparison": "Comparison",
+	"format_guide": "Guide",
+	"format_faq": "FAQ",
+	"format_landing_page": "Landing Page",
+	"format_listicle": "List",
+	"format_comparison_help": "You and the alternatives, side by side",
+	"format_guide_help": "How to choose, or how to do it",
+	"format_faq_help": "Short answers to several questions",
+	"format_landing_page_help": "One product or service, start to finish",
+	"format_listicle_help": "A ranked or grouped list",
+	"draft_status": "Draft",
+	"in_review": "In Review",
+	"published": "Published",
+	"last_edited": "Last Edited",
+	"words": "Words",
+	"count_words": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} word",
+				"countPlural=other": "{count} words"
+			}
+		}
+	],
+	"count_gaps_to_fill": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} gap to fill",
+				"countPlural=other": "{count} gaps to fill"
+			}
+		}
+	],
+	"cited_count_30_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Cited {count} time in 30 days",
+				"countPlural=other": "Cited {count} times in 30 days"
+			}
+		}
+	],
+	"cited_before_not_recently": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Cited {count} time, none in 30 days",
+				"countPlural=other": "Cited {count} times, none in 30 days"
+			}
+		}
+	],
+	"not_cited_yet": "Not cited yet",
+	"questions_to_answer": "Questions to Answer",
+	"questions_to_answer_help": "One page answers a few related questions well. Pick up to {max}.",
+	"working_title": "Working Title",
+	"working_title_help": "Optional. Leave it empty and one will be suggested.",
+	"note_for_the_draft": "Anything to Know",
+	"note_for_the_draft_help": "Optional. An angle, a must-mention, something to avoid.",
+	"write_with_ai": "Write It With AI",
+	"start_blank": "Start Blank",
+	"writing_draft": "Writing your draft…",
+	"writing_draft_detail": "Reading your facts, your site and what AI says today. This can take a minute or two.",
+	"what_the_draft_uses": "What the Draft Uses",
+	"what_the_draft_uses_detail": "Your saved facts, your website, today's AI answers to these questions, and the pages they cite. Anything else is left as a gap marked [ADD: …] for you to fill.",
+	"count_facts_saved": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} fact saved about your brand.",
+				"countPlural=other": "{count} facts saved about your brand."
+			}
+		}
+	],
+	"no_facts_saved": "No facts saved about your brand yet, so expect more gaps.",
+	"open_knowledge_base": "Open Knowledge Base",
+	"draft_title": "Draft Title",
+	"draft_body": "Draft text in Markdown",
+	"write": "Write",
+	"preview": "Preview",
+	"nothing_to_preview": "The preview shows up here as you write.",
+	"all_changes_saved": "All changes saved",
+	"changes_not_saved_yet": "Not saved yet",
+	"save_failed_retrying": "Couldn't save. Trying again.",
+	"save_now": "Save Now",
+	"changed_elsewhere": "This draft was changed somewhere else since you opened it.",
+	"changed_elsewhere_detail": "Saving is paused so neither version is lost. Copy anything you need first.",
+	"load_other_version": "Load the Other Version",
+	"keep_mine": "Keep Mine",
+	"leave_without_saving_draft": "Your last changes haven't been saved. If you leave now they'll be lost.",
+	"ready_to_publish": "Ready to Publish?",
+	"checks_passed": "{passed} of {total}",
+	"check_answers_first": "Answers the question first",
+	"check_answers_first_help": "Answer the question in the first paragraph, in two or three sentences, using its own words.",
+	"check_headings": "Has headings",
+	"check_headings_help": "Add at least two second-level headings (## Like This).",
+	"check_source": "Links to a source",
+	"check_source_help": "Link at least one source that isn't your own site.",
+	"check_table": "Has a comparison table",
+	"check_table_help": "Add a table that puts the options side by side.",
+	"check_gaps": "No gaps left",
+	"check_gaps_help": "Write something, then fill in everything marked [ADD: …].",
+	"check_passed": "Done:",
+	"check_missing": "Missing:",
+	"next_gap": "Go to the Next Gap",
+	"copy_as": "Copy or Download",
+	"copy_markdown": "Copy as Markdown",
+	"copy_html": "Copy as HTML",
+	"download_md": "Download .md",
+	"copied_to_clipboard": "Copied.",
+	"couldnt_copy": "Your browser blocked the copy. Select the text and copy it by hand.",
+	"publish": "Mark as Published",
+	"publish_title": "Where did you publish it?",
+	"publish_detail": "Paste the page's address. We'll show here when AI answers start citing it.",
+	"page_address": "Page Address",
+	"also_finish_action": "Also mark \"{title}\" as done, so before and since is measured from today",
+	"couldnt_publish": "This wasn't saved. Check the address and try again.",
+	"change_address": "Change Address",
+	"published_at": "Published at",
+	"brief": "Brief",
+	"brief_audience": "Who it's for",
+	"brief_angle": "What's new about it",
+	"brief_must_cover": "Has to cover",
+	"brief_sources": "Pages AI cites today",
+	"brief_note": "Your note",
+	"delete_draft": "Delete Draft",
+	"delete_draft_title": "Delete this draft?",
+	"delete_draft_detail": "\"{title}\" will be deleted for everyone. A page you've already published isn't affected.",
+	"for_action": "For the action",
+	"more_options": "More options",
+	"outreach_subtitle": "Other people's pages that AI answers quote, where a rival gets named and you don't.",
+	"pages_to_win": "Pages to Win",
+	"pipeline": "Pipeline",
+	"pages_to_win_detail": "Cited in the last 30 days by answers that name a rival and not you. Most often first.",
+	"page": "Page",
+	"answers_without_you": "Answers Without You",
+	"count_answers_without_you": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} answer without you",
+				"countPlural=other": "{count} answers without you"
+			}
+		}
+	],
+	"rivals_named": "Rivals Named",
+	"you_named": "You Named",
+	"of_count_answers": "{count} of {total}",
+	"add_to_pipeline": "Add to Pipeline",
+	"add_to_pipeline_title": "Add to Pipeline: {title}",
+	"in_pipeline": "In Pipeline",
+	"in_pipeline_open": "In Pipeline: open {title}",
+	"no_pages_to_win": "No pages to win right now",
+	"no_pages_to_win_detail": "Either answers that name rivals name you too, or they aren't quoting pages you can pitch. This updates as new answers come in.",
+	"pipeline_empty": "Nobody in the pipeline yet",
+	"pipeline_empty_detail": "Add a page from Pages to Win. Keep the contact, your notes and the pitch here, and see whether being listed changed the answers.",
+	"see_pages_to_win": "See Pages to Win",
+	"outreach_shortlisted": "Shortlisted",
+	"outreach_contacted": "Contacted",
+	"outreach_replied": "Replied",
+	"outreach_won": "Won",
+	"outreach_declined": "Declined",
+	"contact": "Contact",
+	"no_contact_yet": "No contact yet",
+	"last_contacted": "Last Contacted",
+	"contact_name": "Contact Name",
+	"contact_email": "Contact Email",
+	"outreach_notes": "Notes",
+	"pitch": "Pitch",
+	"pitch_help": "CiteStream never sends email. Copy the pitch, or open it in your own mail app.",
+	"pitch_subject": "Subject",
+	"pitch_message": "Message",
+	"write_pitch": "Write a Pitch With AI",
+	"rewrite_pitch": "Write Another",
+	"writing_pitch": "Writing…",
+	"undo_pitch": "Put the Old One Back",
+	"copy_pitch": "Copy Pitch",
+	"open_in_email": "Open in Email",
+	"did_you_send_it": "Did you send it?",
+	"mark_contacted": "Mark as Contacted",
+	"fill_gaps_first": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Fill in {count} gap marked [ADD: …] before you send it.",
+				"countPlural=other": "Fill in {count} gaps marked [ADD: …] before you send it."
+			}
+		}
+	],
+	"outreach_target_not_found": "This page is no longer in your pipeline. Reload to see what is.",
+	"page_cant_be_pitched": "This page belongs to you, a rival or an encyclopedia, so it can't be pitched.",
+	"couldnt_write_pitch": "The AI didn't come back with a usable pitch. What you had is unchanged. Try again, or write your own below.",
+	"couldnt_save_target": "This wasn't saved. Try again.",
+	"couldnt_add_target": "This wasn't added. Try again.",
+	"couldnt_change_status": "That status wasn't saved, so it was put back. Try again.",
+	"remove_from_pipeline": "Remove From Pipeline",
+	"remove_target_title": "Remove this page?",
+	"remove_target_detail": "The contact, notes and pitch for \"{title}\" will be deleted for everyone.",
+	"page_named_since": [
+		{
+			"declarations": ["input count", "input before", "input since", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "You're named in {since} of {count} answer quoting it since you added it, against {before} before.",
+				"countPlural=other": "You're named in {since} of {count} answers quoting it since you added it, against {before} before."
+			}
+		}
+	],
+	"page_named_no_before": [
+		{
+			"declarations": ["input count", "input since", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "You're named in {since} of {count} answer quoting it since you added it. Too few came before to compare.",
+				"countPlural=other": "You're named in {since} of {count} answers quoting it since you added it. Too few came before to compare."
+			}
+		}
+	],
+	"page_too_early": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Too early to tell. {count} answer has quoted it since you added it.",
+				"countPlural=other": "Too early to tell. {count} answers have quoted it since you added it."
+			}
+		}
+	],
+	"too_early": "Too early",
+	"status_for_title": "Status of {title}",
+	"open_page": "Open Page",
+	"unsaved_edits_detail": "What you changed here hasn't been saved.",
+	"count_rivals_more": "{names} and {count} more",
+	"new_status_saved": "{title} is now {status}.",
+	"was_rate_before": "was {before}",
+	"not_yet": "Not yet",
+	"you_named_when_quoted": "You Named",
+	"you_named_when_quoted_detail": "You Named is the share of answers quoting that page which name you: since you added it (up to the last 30 days), and in the 30 days before.",
+	"pitch_page_action": "Pitch {title}"
+}

@@ -1,63 +1,60 @@
 /**
- * Two-column shell for the sign-in and sign-up pages: the form on the left, the
- * pitch on the right.
- *
- * Both columns fill the same vertical band, tall enough for the longest form
- * either page renders, and centred in the viewport. Within it the logo and the
- * headline start at the top edge and the footer and the offer card finish at
- * the bottom, so the two columns agree on where the page begins and ends —
- * and moving between sign-in and sign-up leaves everything but the form itself
- * where it was.
- *
- * The pitch stacks under the form on a narrow screen rather than being dropped,
- * so a phone still gets the argument — just after the thing it came to do.
+ * Shell for the signed-out pages: the form beside a worked example of what the
+ * product shows. Narrow screens get the form first and the example beneath it.
  */
 
+import { cloudPricingUrl, marketingUrl, type ReferralSource } from "@workspace/config/referrals";
 import type { ReactNode } from "react";
+import { AnswerExample } from "@/components/auth/answer-example";
 import { Logo } from "@/components/logo";
+import { m } from "@/paraglide/messages";
+
+const GITHUB_URL = "https://github.com/elmohq/elmo";
 
 interface AuthSplitLayoutProps {
 	title: string;
 	subtitle?: string;
 	children: ReactNode;
-	/** The sales panel. Rendered beside the form on wide screens, beneath it otherwise. */
-	pitch: ReactNode;
-	/** Small print under the form. */
-	footer?: ReactNode;
+	/** Only the hosted service has prices to show. */
+	isCloud?: boolean;
+	/** Tells the linked pages where a visitor came from. */
+	source: ReferralSource;
 }
 
-const COLUMN = "flex items-center justify-center px-6 py-12 sm:px-10 lg:px-12";
-
-/**
- * Cloud sign-up is the longest thing either column holds, so it sets the band.
- * A field-level error can still outgrow it; the columns drift by half that and
- * settle back once it clears.
- */
-const BAND = "flex w-full flex-col lg:min-h-[39rem]";
-
-export function AuthSplitLayout({ title, subtitle, children, pitch, footer }: AuthSplitLayoutProps) {
+export function AuthSplitLayout({ title, subtitle, children, isCloud, source }: AuthSplitLayoutProps) {
+	const linkClass = "underline-offset-2 hover:text-foreground hover:underline";
 	return (
-		<div className="grid min-h-svh grid-cols-1 lg:grid-cols-2">
-			<div className={COLUMN}>
-				<div className={`${BAND} max-w-sm`}>
+		<div className="grid min-h-svh grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+			<div className="flex justify-center px-6 py-8 sm:px-10 lg:py-12">
+				<div className="flex w-full max-w-sm flex-col">
 					<Logo />
-					<div className="flex flex-1 items-center py-10">
+					<main className="flex flex-1 items-center py-10">
 						<div className="w-full">
-							<h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-							{subtitle && <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>}
+							<h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+							{subtitle && <p className="mt-2 text-sm text-pretty text-muted-foreground">{subtitle}</p>}
 							<div className="mt-8">{children}</div>
 						</div>
-					</div>
-					{footer}
+					</main>
+					<nav
+						className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+						aria-label={m.more_information()}
+					>
+						<a href={marketingUrl("/docs", source)} className={linkClass}>
+							{m.docs()}
+						</a>
+						{isCloud && (
+							<a href={cloudPricingUrl(source)} className={linkClass}>
+								{m.pricing()}
+							</a>
+						)}
+						<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+							{m.github()}
+						</a>
+					</nav>
 				</div>
 			</div>
-
-			<aside className={`relative border-t bg-muted/40 lg:border-l lg:border-t-0 ${COLUMN}`}>
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] [background-size:48px_48px] opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]"
-				/>
-				<div className={`relative mx-auto ${BAND} max-w-lg`}>{pitch}</div>
+			<aside className="flex items-center border-t bg-muted px-6 py-12 sm:px-10 lg:border-t-0 lg:border-l lg:px-16">
+				<AnswerExample />
 			</aside>
 		</div>
 	);

@@ -70,7 +70,7 @@ export function FilterTriggerButton({
 			<span className="text-muted-foreground flex items-center">{icon}</span>
 			<span className="text-foreground">{label}</span>
 			{badgeCount !== undefined && badgeCount > 0 && (
-				<span className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
+				<span className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded bg-primary px-1 text-[0.6875rem] font-medium text-primary-foreground">
 					{badgeCount}
 				</span>
 			)}
@@ -427,6 +427,7 @@ export function FilterBar({
 	searching,
 	searchDebounceMs,
 	extraControls,
+	showLocales = true,
 }: {
 	availableTags: readonly string[];
 	trackedTargets: TrackedTarget[];
@@ -443,14 +444,16 @@ export function FilterBar({
 	/** Page-specific controls rendered inline with the dropdown group
 	 *  (e.g. the prompts list's sort dropdown). */
 	extraControls?: ReactNode;
+	/** Off where the page itself splits the figures by country and language. */
+	showLocales?: boolean;
 }) {
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-2">
 			<div className="flex flex-wrap items-center gap-1.5">
 				{showModelSelector && <ModelDropdown trackedTargets={trackedTargets} />}
 				<TagsDropdown availableTags={availableTags} />
-				<LocaleDropdown kind="countries" />
-				<LocaleDropdown kind="languages" />
+				{showLocales && <LocaleDropdown kind="countries" />}
+				{showLocales && <LocaleDropdown kind="languages" />}
 				<LookbackDropdown />
 				{extraControls}
 				<ResultCount count={resultCount} total={resultTotal} />

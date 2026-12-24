@@ -1,8 +1,6 @@
-import { IconAlertTriangle, IconInfoCircle } from "@tabler/icons-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@workspace/ui/components/card";
-import { Separator } from "@workspace/ui/components/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
+import { InfoTitle } from "@/components/info-tip";
+import { Section } from "@/components/kit";
 import { ListPagination, usePagedList } from "@/components/list-pagination";
 import { m } from "@/paraglide/messages";
 
@@ -16,43 +14,30 @@ export function ContentGapsCard({
 	const { page, setPage, pageItems, totalItems } = usePagedList(prompts, PAGE_SIZE);
 
 	return (
-		<Card className="h-full flex flex-col">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-1.5">
-					{m.content_gaps()}
-					<Tooltip>
-						<TooltipTrigger render={<IconInfoCircle className="h-3.5 w-3.5 text-muted-foreground cursor-help" />} />
-						<TooltipContent className="max-w-xs text-sm font-normal">{m.content_gaps_tooltip()}</TooltipContent>
-					</Tooltip>
-				</CardTitle>
-				<CardDescription>{m.content_gaps_description()}</CardDescription>
-			</CardHeader>
-			<Separator />
-			<CardContent className="flex-1 flex flex-col">
-				<div className="divide-y divide-border/50 flex-1">
-					{pageItems.map((prompt) => (
-						<BrandPromptLink key={prompt.id} promptId={prompt.id} className="flex items-start gap-2.5 py-2 group">
-							<div className="shrink-0 mt-0.5">
-								<IconAlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+		<Section
+			title={<InfoTitle title={m.content_gaps()}>{m.content_gaps_tooltip()}</InfoTitle>}
+			description={m.content_gaps_description()}
+		>
+			<div className="divide-y divide-border flex-1">
+				{pageItems.map((prompt) => (
+					<BrandPromptLink key={prompt.id} promptId={prompt.id} className="flex items-start gap-2.5 py-2 group">
+						<div className="min-w-0 flex-1">
+							<div className="flex items-center gap-1.5">
+								<span className="text-sm font-medium truncate text-foreground group-hover:underline">
+									{prompt.value}
+								</span>
 							</div>
-							<div className="min-w-0 flex-1">
-								<div className="flex items-center gap-1.5">
-									<span className="text-sm font-medium truncate text-foreground group-hover:underline">
-										{prompt.value}
-									</span>
-								</div>
-								<p className="text-xs text-muted-foreground mt-0.5">
-									{m.competitors_cited({ uniqueCompetitors: prompt.uniqueCompetitors })}{" "}
-									{m.competitor_cited_brand_not({
-										competitorCitationCount: prompt.competitorCitationCount,
-									})}
-								</p>
-							</div>
-						</BrandPromptLink>
-					))}
-				</div>
-				<ListPagination page={page} pageSize={PAGE_SIZE} totalItems={totalItems} onPageChange={setPage} />
-			</CardContent>
-		</Card>
+							<p className="text-xs text-muted-foreground mt-0.5">
+								{m.competitors_cited({ uniqueCompetitors: prompt.uniqueCompetitors })}{" "}
+								{m.competitor_cited_brand_not({
+									competitorCitationCount: prompt.competitorCitationCount,
+								})}
+							</p>
+						</div>
+					</BrandPromptLink>
+				))}
+			</div>
+			<ListPagination page={page} pageSize={PAGE_SIZE} totalItems={totalItems} onPageChange={setPage} />
+		</Section>
 	);
 }

@@ -105,8 +105,8 @@ export function ChartExportPreview({
 							{name}
 						</span>
 					) : (
-						<span className="font-titan-one font-normal lowercase text-blue-600" style={{ fontSize: 24 }}>
-							{"elmo"}
+						<span className="font-bold tracking-tight text-foreground" style={{ fontSize: 22 }}>
+							{DEFAULT_APP_NAME}
 						</span>
 					)}
 				</div>

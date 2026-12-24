@@ -171,12 +171,9 @@ function PlanHeaderCard({
 function SectionHeading({ children }: { children: ReactNode }) {
 	return (
 		<>
-			<div className="border-b px-3 pt-7 pb-2 text-xs font-semibold tracking-wide uppercase">{children}</div>
+			<div className="border-b px-3 pt-7 pb-2 text-sm font-semibold">{children}</div>
 			{PLAN_KEYS.map((key) => (
-				<div
-					key={key}
-					className="border-b px-3 pt-7 pb-2 text-center text-xs font-medium tracking-wide text-muted-foreground uppercase"
-				>
+				<div key={key} className="border-b px-3 pt-7 pb-2 text-center text-sm font-medium text-muted-foreground">
 					{PLANS[key].name}
 				</div>
 			))}

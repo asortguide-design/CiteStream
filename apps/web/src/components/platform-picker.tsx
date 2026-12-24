@@ -138,10 +138,14 @@ export function PlatformList({ options, className }: { options: PlatformOption[]
 	);
 }
 
-const PLATFORM_ROW = "flex items-center gap-3 rounded-md border p-3";
+const PLATFORM_ROW = "-mr-px -mb-px flex items-center gap-3 border-r border-b px-3 py-2.5";
 
 function PlatformGrid({ children, className }: { children: ReactNode; className?: string }) {
-	return <div className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-3", className)}>{children}</div>;
+	return (
+		<div className={cn("overflow-hidden rounded-md border", className)}>
+			<div className="grid sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+		</div>
+	);
 }
 
 function PlatformRowBody({ option }: { option: PlatformOption }) {
