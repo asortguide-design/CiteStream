@@ -1,4 +1,3 @@
-import { Card, CardContent } from "@workspace/ui/components/card";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -153,59 +152,57 @@ export function SentimentFilterCard({
 	const toggle = (sentiment: SentimentFilter) => onChange(value === sentiment ? undefined : sentiment);
 	const clear = sentimentTotal(counts);
 	return (
-		<Card className="gap-0 py-4">
-			<CardContent className="space-y-3">
-				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-					<div className="text-sm">
-						{clear > 0 ? (
-							<RichMessage
-								message={m.positive_across_answers}
-								inputs={{
-									positive: formatPercent(counts.positive, clear),
-									all: counts.all.toLocaleString(getLocale()),
-								}}
-								tags={{
-									summary: (children) => <span className="font-semibold tabular-nums">{children}</span>,
-									rest: (children) => <span className="text-muted-foreground">{children}</span>,
-								}}
-							/>
-						) : (
-							<RichMessage
-								message={m.no_sentiment_yet_across}
-								inputs={{ all: counts.all.toLocaleString(getLocale()) }}
-								tags={{
-									summary: (children) => <span className="font-semibold">{children}</span>,
-									rest: (children) => <span className="text-muted-foreground">{children}</span>,
-								}}
-							/>
-						)}
-					</div>
-					<ResponseSortDropdown value={sort} onChange={onSortChange} />
-				</div>
-				<SentimentBar counts={counts} selected={value === "unmentioned" ? undefined : value} onSelect={toggle} />
-				<div className="-mx-2 flex flex-wrap items-center gap-0.5">
-					{SENTIMENTS.map((sentiment) => (
-						<FilterOption
-							key={sentiment}
-							active={value === sentiment}
-							dimmed={Boolean(value) && value !== sentiment}
-							onClick={() => toggle(sentiment)}
-							dot={<span className="size-2 rounded-full" style={{ background: SENTIMENT_STYLES[sentiment].color }} />}
-							label={SENTIMENT_STYLES[sentiment].label}
-							count={counts[sentiment]}
+		<div className="space-y-3 rounded-lg border bg-card px-4 py-3">
+			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+				<div className="text-sm">
+					{clear > 0 ? (
+						<RichMessage
+							message={m.positive_across_answers}
+							inputs={{
+								positive: formatPercent(counts.positive, clear),
+								all: counts.all.toLocaleString(getLocale()),
+							}}
+							tags={{
+								summary: (children) => <span className="font-semibold tabular-nums">{children}</span>,
+								rest: (children) => <span className="text-muted-foreground">{children}</span>,
+							}}
 						/>
-					))}
-					<span className="mx-1 h-4 w-px bg-border" />
-					<FilterOption
-						active={value === "unmentioned"}
-						dimmed={Boolean(value) && value !== "unmentioned"}
-						onClick={() => toggle("unmentioned")}
-						dot={<span className="size-2 rounded-full border border-muted-foreground/60" />}
-						label={m.doesnt_mention_you()}
-						count={counts.unmentioned}
-					/>
+					) : (
+						<RichMessage
+							message={m.no_sentiment_yet_across}
+							inputs={{ all: counts.all.toLocaleString(getLocale()) }}
+							tags={{
+								summary: (children) => <span className="font-semibold">{children}</span>,
+								rest: (children) => <span className="text-muted-foreground">{children}</span>,
+							}}
+						/>
+					)}
 				</div>
-			</CardContent>
-		</Card>
+				<ResponseSortDropdown value={sort} onChange={onSortChange} />
+			</div>
+			<SentimentBar counts={counts} selected={value === "unmentioned" ? undefined : value} onSelect={toggle} />
+			<div className="-mx-2 flex flex-wrap items-center gap-0.5">
+				{SENTIMENTS.map((sentiment) => (
+					<FilterOption
+						key={sentiment}
+						active={value === sentiment}
+						dimmed={Boolean(value) && value !== sentiment}
+						onClick={() => toggle(sentiment)}
+						dot={<span className="size-2 rounded-full" style={{ background: SENTIMENT_STYLES[sentiment].color }} />}
+						label={SENTIMENT_STYLES[sentiment].label}
+						count={counts[sentiment]}
+					/>
+				))}
+				<span className="mx-1 h-4 w-px bg-border" />
+				<FilterOption
+					active={value === "unmentioned"}
+					dimmed={Boolean(value) && value !== "unmentioned"}
+					onClick={() => toggle("unmentioned")}
+					dot={<span className="size-2 rounded-full border border-muted-foreground/60" />}
+					label={m.doesnt_mention_you()}
+					count={counts.unmentioned}
+				/>
+			</div>
+		</div>
 	);
 }

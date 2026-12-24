@@ -21,13 +21,9 @@ import { type Crumb, useBreadcrumbs } from "@/lib/breadcrumbs";
 const CRUMB = "block rounded-md px-2 py-1 leading-tight transition-none";
 
 function CrumbLabel({ crumb }: { crumb: Crumb }) {
-	if (!crumb.kind) return <>{crumb.label}</>;
-
 	return (
 		<>
-			<span className="mb-0.5 block text-[10px] font-medium uppercase leading-none tracking-wider text-muted-foreground/70">
-				{crumb.kind}
-			</span>
+			{crumb.kind && <span className="sr-only">{crumb.kind} </span>}
 			{crumb.label}
 		</>
 	);
@@ -37,7 +33,7 @@ export function SiteHeader() {
 	const crumbs = useBreadcrumbs();
 
 	return (
-		<header className="bg-background sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+		<header className="bg-background sticky top-0 z-10 flex h-13 shrink-0 items-center gap-2 border-b">
 			<div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
 				<SidebarTrigger className="-ml-1 cursor-pointer" />
 				<Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />

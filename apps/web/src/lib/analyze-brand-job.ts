@@ -11,11 +11,13 @@ import { cancelLatestBrandJob, IN_FLIGHT_STATES, latestBrandJob, readBrandJob } 
 
 const ANALYZE_BRAND_QUEUE = "analyze-brand";
 
-const GENERIC_FAILURE = "Brand analysis failed. Please try again.";
+const GENERIC_FAILURE = "The research stopped with an error.";
 
 /** Discriminated status returned to the wizard while it polls. */
 export type AnalyzeBrandStatus =
-	{ status: "pending" } | { status: "done"; suggestion: OnboardingSuggestion } | { status: "failed"; error: string };
+	| { status: "pending"; waiting: boolean }
+	| { status: "done"; suggestion: OnboardingSuggestion }
+	| { status: "failed"; error: string };
 
 export interface AnalyzeBrandInput {
 	/** Brand id (== org id) the analysis belongs to. Must be access-checked by the caller. */

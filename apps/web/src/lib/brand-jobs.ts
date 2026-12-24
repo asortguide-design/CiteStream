@@ -15,7 +15,8 @@ export const IN_FLIGHT_STATES = new Set(["created", "active", "retry"]);
 export type BrandJob = JobWithMetadata<Record<string, unknown>>;
 
 export type BrandJobStatus<T> =
-	{ status: "pending" } | { status: "done"; output: T } | { status: "failed"; error: string };
+	/** `waiting` while no worker has taken the job, which is all we can see of one that isn't running. */
+	{ status: "pending"; waiting: boolean } | { status: "done"; output: T } | { status: "failed"; error: string };
 
 /** Newest first. Bounded by the queue's retention, so a brand only ever has a handful. */
 export async function brandJobs(queue: string, brandId: string): Promise<BrandJob[]> {
@@ -43,13 +44,13 @@ export async function readBrandJob<T>(
 
 	// No job yet — the enqueue may not be visible, or the worker hasn't picked
 	// it up. Either way the client should keep polling.
-	if (!job) return { status: "pending" };
+	if (!job) return { status: "pending", waiting: true };
 	if (job.state === "completed") return { status: "done", output: job.output as T };
 	if (job.state === "failed" || job.state === "cancelled") {
 		console.error(`[${queue}] job ended without a result`, { brandId, jobId: job.id, state: job.state });
 		return { status: "failed", error: failureMessage };
 	}
-	return { status: "pending" };
+	return { status: "pending", waiting: job.state === "created" };
 }
 
 export async function cancelLatestBrandJob(queue: string, brandId: string): Promise<void> {

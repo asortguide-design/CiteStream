@@ -267,12 +267,12 @@ export interface ChartDataPoint {
 }
 
 export function visibilityBadgeProps(value: number): {
-	variant: "default" | "secondary" | "destructive";
+	variant: "secondary";
 	className: string;
 } {
-	if (value > 75) return { variant: "default", className: "bg-emerald-600 hover:bg-emerald-600 text-white" };
-	if (value > 45) return { variant: "secondary", className: "bg-amber-500 hover:bg-amber-500 text-white" };
-	return { variant: "destructive", className: "bg-rose-500 hover:bg-rose-500 text-white" };
+	if (value > 75) return { variant: "secondary", className: "bg-positive-soft text-positive" };
+	if (value > 45) return { variant: "secondary", className: "bg-secondary text-secondary-foreground" };
+	return { variant: "secondary", className: "bg-caution-soft text-caution" };
 }
 
 export function latestObservedPoint(chartData: ChartDataPoint[], ids: string[]): ChartDataPoint | undefined {

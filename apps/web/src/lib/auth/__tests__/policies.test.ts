@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { evaluateDeploymentPolicy, type RequestInfo } from "@/lib/auth/policies";
-import { DEMO_FEATURES, LOCAL_FEATURES, WHITELABEL_FEATURES } from "@/test/mocks/auth";
+import { CLOUD_FEATURES, DEMO_FEATURES, LOCAL_FEATURES, WHITELABEL_FEATURES } from "@/test/mocks/auth";
 
 function req(method: string, pathname: string, authorizationHeader?: string): RequestInfo {
 	return { pathname, method, authorizationHeader };
@@ -176,6 +176,18 @@ describe("evaluateDeploymentPolicy", () => {
 		it("allows API v1 with valid key", () => {
 			const result = evaluateDeploymentPolicy(features, apiReq("GET", "/api/v1/prompts"));
 			expect(result.action).toBe("allow");
+		});
+	});
+
+	describe("shared report links", () => {
+		it.each([
+			["local", LOCAL_FEATURES],
+			["demo", DEMO_FEATURES],
+			["whitelabel", WHITELABEL_FEATURES],
+			["cloud", CLOUD_FEATURES],
+		])("open without a session or key in %s mode, page and data alike", (_mode, features) => {
+			expect(evaluateDeploymentPolicy(features, req("GET", "/r/some-token")).action).toBe("allow");
+			expect(evaluateDeploymentPolicy(features, req("GET", "/_serverFn/some-id")).action).toBe("allow");
 		});
 	});
 

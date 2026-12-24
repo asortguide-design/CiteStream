@@ -48,17 +48,14 @@ export function UnsavedChangesBar({ isDirty, isSaving, summary, error, onSave, o
 	return (
 		<>
 			{isDirty && (
-				<div className="sticky bottom-4 z-10 animate-in fade-in slide-in-from-bottom-2">
+				<div className="sticky bottom-4 z-10 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
 					{/* The bar floats over the list, so the base layer stays opaque and
 					    the dirty tint is layered on top of it. */}
-					<div className="rounded-lg border border-amber-500/40 bg-background shadow-lg">
-						<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg bg-amber-500/10 px-4 py-3">
+					<div className="rounded-lg border border-caution/40 bg-background shadow-md">
+						<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg bg-caution-soft/50 px-4 py-3">
 							<div className="flex items-center gap-2.5 text-sm">
-								<span className="relative flex h-2 w-2 shrink-0">
-									<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
-									<span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
-								</span>
-								<span className="font-medium text-amber-700">{m.unsaved_changes()}</span>
+								<span className="size-2 shrink-0 rounded-full bg-caution" aria-hidden="true" />
+								<span className="font-medium text-caution">{m.unsaved_changes()}</span>
 								{summary && <span className="text-muted-foreground">{summary}</span>}
 							</div>
 

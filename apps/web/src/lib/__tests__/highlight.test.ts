@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rehypeHighlight, rehypeMarkRange, splitHighlights } from "@/lib/highlight";
+import { rehypeHighlight, rehypeMarkRange, rehypeNames, splitHighlights } from "@/lib/highlight";
 
 interface Node {
 	type: string;
@@ -131,5 +131,43 @@ describe("rehypeMarkRange", () => {
 	it("marks an escaped character whole instead of slicing it", () => {
 		const tree = markRange(10, 22, root(p(text("&", 21, 26))));
 		expect(tree.children?.[0].children).toEqual([passage("&")]);
+	});
+});
+
+describe("rehypeNames", () => {
+	const span = (className: string, value: string): Node => ({
+		type: "element",
+		tagName: "span",
+		properties: { className: [className] },
+		children: [text(value)],
+	});
+	const name = (tree: Node, brand: string | undefined, rivals: string[]) => {
+		rehypeNames({ brand, rivals, brandClass: "marked", rivalClass: "underline" })()(tree);
+		return tree;
+	};
+
+	it("tells the brand from its rivals, whatever the casing and formatting", () => {
+		expect(name(root(p(text("ACME beats "), el("strong", text("Globex")))), "Acme", ["Globex"])).toEqual(
+			root(p(span("marked", "ACME"), text(" beats "), el("strong", span("underline", "Globex")))),
+		);
+	});
+
+	it("matches whole names only, in any script", () => {
+		const untouched = () => root(p(text("Acmeville and Glöbexé")));
+		expect(name(untouched(), "Acme", ["Glöbex"])).toEqual(untouched());
+		expect(name(root(p(text("तरंग, सोनक"))), "तरंग", [])).toEqual(root(p(span("marked", "तरंग"), text(", सोनक"))));
+	});
+
+	it("prefers the longer of two names that start alike", () => {
+		expect(name(root(p(text("Acme Air vs Acme"))), "Acme", ["Acme Air"])).toEqual(
+			root(p(span("underline", "Acme Air"), text(" vs "), span("marked", "Acme"))),
+		);
+	});
+
+	it("reads a name's punctuation literally, and leaves the answer alone with no names", () => {
+		expect(name(root(p(text("Try C++ (Co.)"))), undefined, ["C++"])).toEqual(
+			root(p(text("Try "), span("underline", "C++"), text(" (Co.)"))),
+		);
+		expect(name(root(p(text("Acme"))), undefined, [])).toEqual(root(p(text("Acme"))));
 	});
 });

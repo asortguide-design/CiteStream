@@ -1,6 +1,6 @@
 /**
  * Dependency-free term cloud. Sizes each term by sqrt(count) (so a 100× term
- * isn't 100× the height), colors it by frequency, and centers the biggest terms
+ * isn't 100× the height), inks it deeper the more frequent it is, and centers the biggest terms
  * so it reads like a cloud rather than a sorted list. Deterministic — no random
  * placement — so it's SSR-stable.
  */
@@ -13,19 +13,8 @@ export interface WordCloudTerm {
 	count: number;
 }
 
-// Frequent → rare. Index 0 is for the biggest terms.
-const PALETTE = [
-	"#7c3aed", // violet
-	"#4f46e5", // indigo
-	"#2563eb", // blue
-	"#0891b2", // cyan
-	"#0d9488", // teal
-	"#059669", // emerald
-	"#d97706", // amber
-];
-
 const MIN_PX = 13;
-const MAX_PX = 40;
+const MAX_PX = 34;
 
 export function WordCloud({
 	terms,
@@ -62,13 +51,15 @@ export function WordCloud({
 		<div className={cn("flex flex-wrap items-center justify-center gap-x-3 gap-y-1 leading-tight", className)}>
 			{ordered.map((it) => {
 				const t = scale(it.count);
-				const color = PALETTE[Math.min(PALETTE.length - 1, Math.round((1 - t) * (PALETTE.length - 1)))];
 				return (
 					<span
 						key={it.term}
 						title={`${it.term} · ${it.count.toLocaleString(getLocale())}`}
 						className="font-semibold"
-						style={{ fontSize: Math.round(MIN_PX + t * (MAX_PX - MIN_PX)), color, opacity: 0.62 + t * 0.38 }}
+						style={{
+							fontSize: Math.round(MIN_PX + t * (MAX_PX - MIN_PX)),
+							color: `color-mix(in oklab, var(--primary) ${Math.round(68 + t * 32)}%, white)`,
+						}}
 					>
 						{it.term}
 					</span>

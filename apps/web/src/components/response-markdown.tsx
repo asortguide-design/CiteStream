@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import ReactMarkdown, { type Components, defaultUrlTransform, type UrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { HIGHLIGHT_CLASS, type MarkRange, rehypeHighlight, rehypeMarkRange } from "@/lib/highlight";
+import { Ref } from "@/components/kit";
+import { HIGHLIGHT_CLASS, type MarkRange, rehypeHighlight, rehypeMarkRange, rehypeNames } from "@/lib/highlight";
+import { sourceKey } from "@/lib/source-key";
 
 /**
  * Engines inline their source favicons as `data:image/…` payloads, which the
@@ -18,6 +20,8 @@ const urlTransform: UrlTransform = (url, key, node) => {
 	}
 	return defaultUrlTransform(url);
 };
+
+const RIVAL_CLASS = "underline decoration-muted-foreground/60 decoration-2 underline-offset-3";
 
 const components: Components = {
 	mark: ({ className, children, node }) => (
@@ -54,6 +58,25 @@ const components: Components = {
 		) : null,
 };
 
+/** Numbers each link to a listed source, so it can be found in the list below the answer. */
+function withSourceNumbers(sources: readonly { url: string }[]): Components {
+	const numbers = new Map(sources.map((source, index) => [sourceKey(source.url), index + 1]));
+	return {
+		...components,
+		a: ({ href, children }) => {
+			const n = href ? numbers.get(sourceKey(href)) : undefined;
+			return (
+				<>
+					<a href={href} target="_blank" rel="noopener noreferrer">
+						{children}
+					</a>
+					{n && <Ref n={n} className="ml-0.5" />}
+				</>
+			);
+		},
+	};
+}
+
 /**
  * Renders an answer-engine answer as markdown.
  *
@@ -64,20 +87,28 @@ export function ResponseMarkdown({
 	children,
 	highlight,
 	markRange,
+	names,
+	sources,
 }: {
 	children: string;
 	highlight?: string;
 	markRange?: MarkRange;
+	/** Companies to pick out wherever the answer names them. */
+	names?: { brand?: string; rivals: readonly string[] };
+	/** In the order they're numbered. */
+	sources?: readonly { url: string }[];
 }) {
+	const rendered = useMemo(() => (sources?.length ? withSourceNumbers(sources) : components), [sources]);
 	return (
 		<div className="prose prose-sm max-w-none break-words">
 			<ReactMarkdown
 				remarkPlugins={[remarkGfm]}
 				rehypePlugins={[
 					...(markRange ? [rehypeMarkRange(markRange)] : []),
+					...(names ? [rehypeNames({ ...names, brandClass: "marked", rivalClass: RIVAL_CLASS })] : []),
 					...(highlight ? [rehypeHighlight(highlight)] : []),
 				]}
-				components={components}
+				components={rendered}
 				urlTransform={urlTransform}
 			>
 				{children}
