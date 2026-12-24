@@ -2,8 +2,8 @@
  * A shared report, open to anyone holding its link and to every deployment mode. It loads the frozen
  * snapshot and nothing else, and a wrong, expired or revoked link all end on the same page.
  */
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Button } from "@workspace/ui/components/button";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Button, buttonVariants } from "@workspace/ui/components/button";
 import { Logo } from "@/components/logo";
 import { ReportView } from "@/components/prove/report-view";
 import { useAppName } from "@/hooks/use-app-name";
@@ -52,23 +52,39 @@ export const Route = createFileRoute("/r/$token")({
 function SharedReportPage() {
 	const { report } = Route.useLoaderData();
 	const appName = useAppName();
+	const { clientConfig } = Route.useRouteContext();
+	const check = clientConfig?.brandCheck;
 	return (
 		<div className="min-h-svh bg-muted/60 print:bg-background">
 			<style>{PRINT_CSS}</style>
 			<div className="mx-auto max-w-[52rem] sm:px-6 sm:py-8 print:max-w-none print:p-0">
-				<div className="flex items-center justify-between gap-4 px-5 py-3 sm:px-0 sm:pt-0 sm:pb-4 print:hidden">
+				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3 sm:px-0 sm:pt-0 sm:pb-4 print:hidden">
 					<Logo />
-					<Button variant="outline" size="sm" onClick={() => window.print()}>
-						{m.print_or_save_pdf()}
-					</Button>
+					<div className="flex items-center gap-2">
+						<Button variant="outline" size="sm" onClick={() => window.print()}>
+							{m.print_or_save_pdf()}
+						</Button>
+						{/* Whoever reads this report has a brand of their own. `ref` lets us count who came from one. */}
+						{check && (
+							<Link to="/check" search={{ ref: "report" }} className={buttonVariants({ size: "sm" })}>
+								{m.check_your_brand()}
+							</Link>
+						)}
+					</div>
 				</div>
 				<main className="border-y bg-background px-5 py-8 sm:rounded-lg sm:border sm:px-12 sm:py-11 print:border-0 print:p-0">
-					<ReportView report={report} madeWith={appName} />
+					<ReportView
+						report={report}
+						madeWith={appName}
+						checkUrl={check ? checkAddress(clientConfig.branding.url) : undefined}
+					/>
 				</main>
 			</div>
 		</div>
 	);
 }
+
+const checkAddress = (site: string) => `${site.replace(/\/$/, "")}/check?ref=report`;
 
 function ReportNotAvailable() {
 	return (

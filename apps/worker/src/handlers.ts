@@ -1,12 +1,14 @@
 import * as Sentry from "@sentry/node";
 import { getDeploymentFeatures } from "@workspace/deployment";
 import type { OnboardingSuggestion } from "@workspace/lib/onboarding";
+import { BRAND_CHECK_QUEUE, type BrandCheckData } from "@workspace/lib/queues/check-jobs";
 import { PROCESS_PROMPT_QUEUE } from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE } from "@workspace/lib/queues/report-jobs";
 import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rollups/constants";
 import type { Job, PgBoss } from "pg-boss";
 import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
 import { AUTOPILOT_QUEUES, checkSignalsJob, readLibraryJob, writePagesJob } from "./jobs/autopilot";
+import { brandCheckJob } from "./jobs/brand-check";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
 import { type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
@@ -117,6 +119,14 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		withSentry("suggest-prompts", suggestPromptsJob, { sampleRate: JOB_TRACE_RATE.rare }),
 	);
 	console.log("Registered handler: suggest-prompts");
+
+	// Two at a time, so a busy day on the free page can't crowd out customers' own tracking.
+	await boss.work<BrandCheckData>(
+		BRAND_CHECK_QUEUE,
+		{ batchSize: 1, localConcurrency: 2 },
+		withSentry(BRAND_CHECK_QUEUE, brandCheckJob, { sampleRate: JOB_TRACE_RATE.rare }),
+	);
+	console.log(`Registered handler: ${BRAND_CHECK_QUEUE}`);
 
 	await boss.work<ScheduleMaintenanceData>(
 		"schedule-maintenance",

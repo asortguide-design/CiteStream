@@ -88,6 +88,7 @@ declare global {
 			readonly GOOGLE_CLIENT_ID?: string;
 			readonly GOOGLE_CLIENT_SECRET?: string;
 			readonly RESEND_FROM_EMAIL?: string;
+			readonly BRAND_CHECK_DAILY_LIMIT?: string;
 			readonly TURNSTILE_SECRET_KEY?: string;
 		}
 	}

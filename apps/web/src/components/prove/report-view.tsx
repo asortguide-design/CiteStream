@@ -326,10 +326,13 @@ export function emptySections(report: ReportSnapshot, asked: SectionName[]): Sec
 export function ReportView({
 	report,
 	madeWith,
+	checkUrl,
 	className,
 }: {
 	report: ReportSnapshot;
 	madeWith: string;
+	/** Address of the free AI Check, when readers of a shared report may use it. */
+	checkUrl?: string;
 	className?: string;
 }) {
 	const missing = new Set(emptySections(report, ["rivals", "assistants", "questions", "sources", "actions", "value"]));
@@ -360,6 +363,15 @@ export function ReportView({
 			<footer className="border-t pt-4 text-xs text-pretty text-muted-foreground break-inside-avoid">
 				<p className="max-w-[75ch]">{m.how_these_figures_are_made()}</p>
 				<p className="mt-2">{m.made_with_on({ appName: madeWith, date: formatLongDate(report.made) })}</p>
+				{checkUrl && (
+					<p className="mt-1">
+						<a href={checkUrl} className="font-medium text-foreground underline underline-offset-4">
+							{m.see_if_ai_names_your_brand()}
+						</a>
+						{/* On paper a link is only its words, so the printed copy spells the address out. */}
+						<span className="hidden print:inline"> {checkUrl.replace(/^https?:\/\/|\?.*$/g, "")}</span>
+					</p>
+				)}
 			</footer>
 		</article>
 	);

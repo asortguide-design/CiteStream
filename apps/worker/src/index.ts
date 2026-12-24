@@ -4,6 +4,7 @@ import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { getDeploymentFeatures } from "@workspace/deployment";
 import { db } from "@workspace/lib/db/db";
 import { getProvider, validateScrapeTargets } from "@workspace/lib/providers";
+import { BRAND_CHECK_JOB_OPTIONS, BRAND_CHECK_QUEUE } from "@workspace/lib/queues/check-jobs";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS } from "@workspace/lib/queues/prompt-jobs";
 import { GENERATE_REPORT_QUEUE, REPORT_JOB_OPTIONS } from "@workspace/lib/queues/report-jobs";
 import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rollups/constants";
@@ -81,6 +82,7 @@ async function main() {
 		retryBackoff: false,
 		expireInSeconds: 60 * 15,
 	});
+	await boss.createQueue(BRAND_CHECK_QUEUE, BRAND_CHECK_JOB_OPTIONS);
 	await boss.createQueue("schedule-maintenance", {
 		retryLimit: 3,
 		retryDelay: 300, // 5 minutes between retries

@@ -6,6 +6,7 @@ import { CRISP_WEBSITE_ID } from "@workspace/config/constants";
 import { getDeploymentModeFromEnv, getEnvValidationState } from "@workspace/config/env";
 import type { ClientConfig } from "@workspace/config/types";
 import { getDeployment } from "@workspace/deployment";
+import { dailyCheckLimit } from "@workspace/lib/brand-check/store";
 import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { countUsers } from "@workspace/lib/db/provisioning";
 import { storedCredentialsLoaded, withStoredCredentials } from "@workspace/lib/secrets";
@@ -62,6 +63,7 @@ export const getClientConfig = createServerFn({ method: "GET" }).handler(async (
 		canRegister,
 		hasUsers,
 		turnstileSiteKey: deployment.mode === "cloud" ? process.env.VITE_TURNSTILE_SITE_KEY || undefined : undefined,
+		brandCheck: dailyCheckLimit() > 0,
 	};
 });
 

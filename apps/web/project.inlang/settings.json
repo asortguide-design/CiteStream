@@ -7,6 +7,7 @@
 		"pathPattern": [
 			"./messages/{locale}.json",
 			"./messages/{locale}/shell.json",
+			"./messages/{locale}/check.json",
 			"./messages/{locale}/listen.json",
 			"./messages/{locale}/search.json",
 			"./messages/{locale}/act.json",
