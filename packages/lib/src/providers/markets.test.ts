@@ -1,7 +1,7 @@
 import { DEFAULT_MARKET } from "@workspace/config/markets";
 import { parseScrapeTargets } from "@workspace/config/scrape-targets";
 import { describe, expect, it } from "vitest";
-import { countryToSend, describeCountryHandling, sentCountry } from "./index";
+import { countryToSend, describeCountryHandling, sentCity, sentCountry } from "./index";
 
 const target = (spec: string) => parseScrapeTargets(spec)[0];
 
@@ -45,5 +45,14 @@ describe("sentCountry", () => {
 
 	it("claims no country for a provider answering from its own default", () => {
 		expect(sentCountry(target("bing-ai-mode:searchapi:online"), DEFAULT_MARKET.country)).toBeNull();
+	});
+});
+
+describe("sentCity", () => {
+	it("records a city only where the provider was given it", () => {
+		expect(sentCity(target("chatgpt:openai-api:gpt-5-mini:online"), "IN", "Jaipur")).toBe("Jaipur");
+		expect(sentCity(target("chatgpt:openai-api:gpt-5-mini:online"), "IN", null)).toBeNull();
+		expect(sentCity(target("chatgpt:openai-api:gpt-5-mini"), "IN", "Jaipur")).toBeNull();
+		expect(sentCity(target("chatgpt:cloro:online"), "IN", "Jaipur")).toBeNull();
 	});
 });

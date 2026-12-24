@@ -1,22 +1,14 @@
 import { randomUUID } from "node:crypto";
+import { type ContentFormat, MAX_DRAFT_QUESTIONS } from "@workspace/lib/content/formats";
+import type { DraftBrief } from "@workspace/lib/content/prompt";
+import { writeDraft } from "@workspace/lib/content/write";
 import { db } from "@workspace/lib/db/db";
-import { brandActions, brandFacts, brands, competitors, contentDrafts, prompts } from "@workspace/lib/db/schema";
-import { runStructuredCompletionPrompt } from "@workspace/lib/onboarding";
-import { getWebsiteExcerpt } from "@workspace/lib/website-excerpt";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { brandActions, brandFacts, contentDrafts } from "@workspace/lib/db/schema";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { ActionStatus } from "@/lib/action-board";
-import { type ContentFormat, type ContentStatus, MAX_DRAFT_QUESTIONS } from "@/lib/content-formats";
-import {
-	type DraftBrief,
-	type DraftGrounding,
-	draftPrompt,
-	type GeneratedDraft,
-	generatedDraftSchema,
-	groundDraft,
-} from "@/lib/content-prompt";
+import type { ContentStatus } from "@/lib/content-formats";
 import { countWords, findGaps } from "@/lib/content-text";
-import { getLatestAnswers, getPageCitations, type PageCitations } from "@/lib/page-reads";
-import { getPerPromptCitationPages } from "@/lib/rollup-read";
+import { getPageCitations, type PageCitations } from "@/lib/page-reads";
 import { m } from "@/paraglide/messages";
 import { ownedPromptIds } from "@/server/act-scope";
 
@@ -39,6 +31,8 @@ export interface Draft extends Omit<DraftSummary, "words" | "gaps"> {
 	brief: DraftBrief | null;
 	model: string | null;
 	action: { id: string; title: string; status: ActionStatus } | null;
+	/** Its copy in the connected WordPress. */
+	wordpressId: number | null;
 	/** Identifies the title and body as last saved, so a save can't bury someone else's. */
 	version: string;
 }
@@ -105,6 +99,7 @@ export async function getDraft(brandId: string, draftId: string): Promise<Draft 
 		brief: draft.brief as DraftBrief | null,
 		model: draft.model,
 		action: row.action && { ...row.action, status: row.action.status as ActionStatus },
+		wordpressId: draft.wordpressId,
 		version: row.version,
 		citations: live ? ((await getPageCitations(brandId, [live])).get(live) ?? null) : null,
 	};
@@ -141,75 +136,13 @@ export function createBlankDraft(brandId: string, input: DraftInput) {
 	return insertDraft(brandId, input, { title: input.title || m.untitled_draft(), body: "", brief, model: null });
 }
 
-const ANSWERS_PER_QUESTION = 3;
-const ANSWER_CHARS = 1800;
-const WEBSITE_CHARS = 8000;
-const WEBSITE_TIMEOUT_MS = 12_000;
-const MAX_CITED_PAGES = 12;
-
-/** The page still gets written, with more gaps, when the site is slow or down. */
-async function websiteText(url: string): Promise<string> {
-	const timeout = new Promise<string>((resolve) => setTimeout(resolve, WEBSITE_TIMEOUT_MS, ""));
-	const text = await Promise.race([getWebsiteExcerpt(url).catch(() => ""), timeout]);
-	return text.slice(0, WEBSITE_CHARS);
-}
-
-async function gatherGrounding(brandId: string, promptIds: string[]): Promise<DraftGrounding> {
-	const [[brand], rivals, facts, questions, answers, pages] = await Promise.all([
-		db.select({ name: brands.name, website: brands.website }).from(brands).where(eq(brands.id, brandId)),
-		db.select({ name: competitors.name }).from(competitors).where(eq(competitors.brandId, brandId)),
-		db
-			.select({ topic: brandFacts.topic, statement: brandFacts.statement, sourceUrl: brandFacts.sourceUrl })
-			.from(brandFacts)
-			.where(eq(brandFacts.brandId, brandId)),
-		db
-			.select({ id: prompts.id, text: prompts.value })
-			.from(prompts)
-			.where(and(eq(prompts.brandId, brandId), inArray(prompts.id, promptIds))),
-		getLatestAnswers(brandId, promptIds, ANSWERS_PER_QUESTION),
-		getPerPromptCitationPages({
-			brandId,
-			promptIds,
-			from: new Date(Date.now() - 30 * 86_400_000).toISOString(),
-			to: null,
-			timezone: "UTC",
-		}),
-	]);
-	const byUrl = new Map(pages.sort((a, b) => b.count - a.count).map(({ url, title }) => [url, { url, title }]));
-	return {
-		brand,
-		rivals: rivals.map((rival) => rival.name),
-		facts,
-		website: await websiteText(brand.website),
-		questions: questions.map(({ id, text }) => ({
-			text,
-			answers: answers.filter((a) => a.prompt_id === id).map((a) => a.text_content.slice(0, ANSWER_CHARS)),
-		})),
-		citedPages: [...byUrl.values()].slice(0, MAX_CITED_PAGES),
-	};
-}
-
-const MAX_ATTEMPTS = 2;
-
-async function complete(prompt: string): Promise<{ draft: GeneratedDraft; model: string | null }> {
-	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-		try {
-			const result = await runStructuredCompletionPrompt(prompt, generatedDraftSchema);
-			return { draft: generatedDraftSchema.parse(result.object), model: result.modelVersion ?? null };
-		} catch (error) {
-			console.warn(`[content] draft generation failed (attempt ${attempt}/${MAX_ATTEMPTS}):`, error);
-		}
-	}
-	throw new Error(m.couldnt_write_draft());
-}
-
 export async function generateDraft(brandId: string, input: DraftInput) {
 	const promptIds = (await ownedPromptIds(brandId, input.promptIds)).slice(0, MAX_DRAFT_QUESTIONS);
 	if (promptIds.length === 0) throw new Error(m.pick_a_question_first());
-	const grounding = await gatherGrounding(brandId, promptIds);
-	const { draft, model } = await complete(draftPrompt(input, grounding));
-	const { title, body, brief } = groundDraft(draft, grounding);
-	return insertDraft(brandId, input, { title, body, brief: { ...brief, note: input.note || undefined }, model });
+	const written = await writeDraft(brandId, promptIds, input).catch(() => {
+		throw new Error(m.couldnt_write_draft());
+	});
+	return insertDraft(brandId, input, written);
 }
 
 export type SaveResult = { saved: true; version: string } | { saved: false };

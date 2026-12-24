@@ -1,5 +1,6 @@
+import type { ContentFormat } from "@workspace/lib/content/formats";
 import type { ActionCategory, ActionPriority, ActionSource, ActionStatus } from "@/lib/action-board";
-import type { ContentFormat, ContentStatus } from "@/lib/content-formats";
+import type { ContentStatus } from "@/lib/content-formats";
 import { dateFormatter } from "@/lib/date-formatter";
 import type { OutreachStatus } from "@/lib/outreach-board";
 import { m } from "@/paraglide/messages";
@@ -30,6 +31,7 @@ export const SOURCE_LABELS: Record<ActionSource, () => string> = {
 	outreach: m.outreach,
 	change: m.what_changed,
 	search: m.stage_search,
+	signal: m.signals,
 };
 
 export const formatRate = (rate: number) =>

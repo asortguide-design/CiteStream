@@ -13,6 +13,7 @@ export interface PromptVariant {
 	value: string;
 	enabled: boolean;
 	market: Market;
+	city?: string | null;
 }
 
 export function PromptVariantsMenu({
@@ -26,7 +27,7 @@ export function PromptVariantsMenu({
 }) {
 	if (variants.length <= 1) return null;
 
-	const showLocales = new Set(variants.map((variant) => marketId(variant.market))).size > 1;
+	const showLocales = new Set(variants.map((variant) => `${marketId(variant.market)}/${variant.city ?? ""}`)).size > 1;
 	const allSelected = selected.length === variants.length;
 	const toggle = (id: string) => {
 		const next = variants.map((variant) => variant.id).filter((entry) => selected.includes(entry) !== (entry === id));
@@ -79,7 +80,7 @@ export function PromptVariantsMenu({
 								{showLocales && (
 									<span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
 										<CountryFlag country={variant.market.country} />
-										{languageName(variant.market.language)}
+										{variant.city ?? languageName(variant.market.language)}
 									</span>
 								)}
 							</button>

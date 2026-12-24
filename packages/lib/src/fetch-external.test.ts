@@ -49,3 +49,19 @@ it("hands back a redirect instead of following it when asked", async () => {
 	expect(response).toMatchObject({ status: 302, headers: { location: "https://elsewhere.example/" } });
 	expect(stream).toHaveBeenCalledWith("https://shop.example/", expect.objectContaining({ followRedirect: false }));
 });
+
+it("posts JSON when given some", async () => {
+	const stream = vi.spyOn(got, "stream").mockImplementation((() => {
+		const body = new PassThrough();
+		queueMicrotask(() => {
+			body.emit("response", { statusCode: 201, headers: {} });
+			body.end("{}");
+		});
+		return body;
+	}) as unknown as typeof got.stream);
+	await fetchExternal("https://shop.example/", { maxBytes: 1024, json: { title: "T" } });
+	expect(stream).toHaveBeenCalledWith(
+		"https://shop.example/",
+		expect.objectContaining({ method: "POST", json: { title: "T" } }),
+	);
+});

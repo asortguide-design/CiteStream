@@ -1,5 +1,6 @@
 import { IconChevronLeft, IconDots } from "@tabler/icons-react";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import { CONTENT_FORMATS } from "@workspace/lib/content/formats";
 import { Button } from "@workspace/ui/components/button";
 import {
 	Dialog,
@@ -25,6 +26,7 @@ import { CONTENT_STATUS_LABELS, FORMAT_LABELS } from "@/components/act/labels";
 import { usePromptNames } from "@/components/act/prompt-picker";
 import { PublishDialog } from "@/components/act/publish-dialog";
 import { Readiness } from "@/components/act/readiness";
+import { WordpressPanel } from "@/components/act/wordpress-panel";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { EmptyState, LoadFailed, Section } from "@/components/kit";
 import { ResponseMarkdown } from "@/components/response-markdown";
@@ -34,8 +36,15 @@ import { useBrand } from "@/hooks/use-brands";
 import { useDeleteDraft, useDraft, useSetDraftFormat, useSetDraftStatus } from "@/hooks/use-drafts";
 import { useBrandParams } from "@/hooks/use-route-params";
 import type { SaveState } from "@/lib/autosaver";
-import { copyHtml, downloadMarkdown, pageHtml, pageMarkdown } from "@/lib/content-export";
-import { CONTENT_FORMATS } from "@/lib/content-formats";
+import {
+	copyHtml,
+	downloadFile,
+	pageDocument,
+	pageHtml,
+	pageMarkdown,
+	pageSlug,
+	pageWithFrontMatter,
+} from "@/lib/content-export";
 import { checkReadiness, countWords, findGaps } from "@/lib/content-text";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
@@ -63,7 +72,17 @@ function BackToDrafts() {
 	);
 }
 
-function ExportMenu({ title, body, onDelete }: { title: string; body: string; onDelete: () => void }) {
+function ExportMenu({
+	title,
+	body,
+	language,
+	onDelete,
+}: {
+	title: string;
+	body: string;
+	language: string;
+	onDelete: () => void;
+}) {
 	const [message, setMessage] = useState("");
 	const copy = async (write: () => Promise<void>) => {
 		setMessage("");
@@ -81,14 +100,29 @@ function ExportMenu({ title, body, onDelete }: { title: string; body: string; on
 			</span>
 			<DropdownMenu>
 				<DropdownMenuTrigger render={<Button variant="outline">{m.copy_as()}</Button>} />
-				<DropdownMenuContent align="end" className="w-52">
+				<DropdownMenuContent align="end" className="w-64">
 					<DropdownMenuItem onClick={() => copy(() => navigator.clipboard.writeText(pageMarkdown(title, body)))}>
 						{m.copy_markdown()}
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => copy(async () => copyHtml(await pageHtml(title, body)))}>
 						{m.copy_html()}
 					</DropdownMenuItem>
-					<DropdownMenuItem onClick={() => downloadMarkdown(title, pageMarkdown(title, body))}>
+					<DropdownMenuItem
+						onClick={async () =>
+							downloadFile(`${pageSlug(title)}.html`, "text/html", await pageDocument(title, body, language))
+						}
+					>
+						{m.download_html()}
+					</DropdownMenuItem>
+					<DropdownMenuItem
+						onClick={() =>
+							downloadFile(
+								`${pageSlug(title)}.md`,
+								"text/markdown",
+								pageWithFrontMatter(title, body, new Date().toLocaleDateString("en-CA")),
+							)
+						}
+					>
 						{m.download_md()}
 					</DropdownMenuItem>
 				</DropdownMenuContent>
@@ -374,7 +408,7 @@ function Editor({ draft, onReload }: { draft: Draft; onReload: () => void }) {
 							{m.save_now()}
 						</Button>
 					)}
-					<ExportMenu title={title} body={body} onDelete={() => setDeleting(true)} />
+					<ExportMenu title={title} body={body} language={brand?.language ?? "en"} onDelete={() => setDeleting(true)} />
 				</div>
 			</div>
 			{state === "conflict" && <ConflictNotice onLoadOther={onReload} onKeepMine={() => saver.overwrite()} />}
@@ -438,6 +472,7 @@ function Editor({ draft, onReload }: { draft: Draft; onReload: () => void }) {
 				</div>
 				<div className="grid gap-4 md:max-xl:grid-cols-2">
 					<Readiness checks={checks} />
+					<WordpressPanel draft={draft} gaps={gaps.length} beforeSend={() => saver.flush()} />
 					<Settings draft={draft} />
 				</div>
 			</div>

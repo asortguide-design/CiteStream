@@ -96,7 +96,7 @@ export function LanguageSelect({
 	);
 }
 
-function formatMonthlyUsd(amount: number): string {
+export function formatMonthlyUsd(amount: number): string {
 	return amount < 100 ? `$${amount.toFixed(2)}` : `$${Math.round(amount).toLocaleString(getLocale())}`;
 }
 

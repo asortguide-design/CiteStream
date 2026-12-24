@@ -87,6 +87,12 @@ export function sentCountry(config: ModelConfig, country: string): string | null
 	return describeCountryHandling(config, country) === "localized" ? country : null;
 }
 
+/** The prompt's city where the provider can be told it, else null: a run never claims a city it wasn't asked from. */
+export function sentCity(config: ModelConfig, country: string, city: string | null): string | null {
+	const told = sentCountry(config, country) !== null && getProvider(config.provider).localizesCity?.(config);
+	return told ? city : null;
+}
+
 /**
  * How to configure a provider, what to call it, and whether it reaches models by
  * scraping or by API.

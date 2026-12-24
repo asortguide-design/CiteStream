@@ -14,6 +14,8 @@ export interface ProviderOptions {
 	webSearch?: boolean;
 	version?: string;
 	country?: string;
+	/** Free text, within `country`. Only sent to a provider that `localizesCity`. */
+	city?: string;
 }
 
 export interface StructuredResearchOptions<T> {
@@ -52,6 +54,8 @@ export interface Provider {
 	 * answers for when it is told nothing.
 	 */
 	localizes?(config: ModelConfig, country: string): boolean;
+	/** Whether it can also be told a city within that country. */
+	localizesCity?(config: ModelConfig): boolean;
 	/** An error message for a target this provider can't serve. Omitted by providers that accept any model. */
 	validateTarget?(config: ModelConfig): string | null;
 

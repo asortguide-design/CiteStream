@@ -1,5 +1,5 @@
+import { asData } from "@workspace/lib/content/prompt";
 import { z } from "zod";
-import { asData } from "@/lib/content-prompt";
 
 export const pitchSchema = z.object({
 	subject: z.string().min(1).describe("Under 60 characters. Says what the message is about, with no clickbait."),

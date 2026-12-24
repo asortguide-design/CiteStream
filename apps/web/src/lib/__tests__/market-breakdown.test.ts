@@ -26,6 +26,7 @@ const prompt = (id: string, extra: Partial<MarketPrompt> = {}): MarketPrompt => 
 	parentId: null,
 	country: null,
 	language: null,
+	city: null,
 	...extra,
 });
 const named = (prompt_id: string, competitor: string, runs: number) => ({
@@ -99,5 +100,23 @@ describe("buildMarkets", () => {
 			["same", 0, false],
 			["thin", null, false],
 		]);
+	});
+
+	it("keeps each city apart from its country, however the city was typed", () => {
+		const { markets, questions } = build({
+			prompts: [
+				prompt("a"),
+				prompt("b", { parentId: "a", city: "Jaipur" }),
+				prompt("c", { parentId: "a", city: "jaipur" }),
+				prompt("d", { parentId: "a", city: "Delhi" }),
+			],
+			stats: [],
+		});
+		expect(markets.map((market) => [market.city, market.prompts])).toEqual([
+			[null, 1],
+			["Delhi", 1],
+			["Jaipur", 2],
+		]);
+		expect(questions[0].cells).toHaveLength(3);
 	});
 });

@@ -37,7 +37,15 @@ async function runAnthropic(prompt: string, model: string, options?: ProviderOpt
 			type: "web_search_20250305",
 			name: "web_search",
 			max_uses: ANTHROPIC_WEB_SEARCH_MAX_USES,
-			...(options.country ? { user_location: { type: "approximate" as const, country: options.country } } : {}),
+			...(options.country
+				? {
+						user_location: {
+							type: "approximate" as const,
+							country: options.country,
+							...(options.city ? { city: options.city } : {}),
+						},
+					}
+				: {}),
 		});
 	}
 
@@ -102,6 +110,7 @@ export const anthropicApi: Provider = {
 	isConfigured: configuredWhen("ANTHROPIC_API_KEY"),
 
 	localizes: (config) => config.webSearch,
+	localizesCity: (config) => config.webSearch,
 
 	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;

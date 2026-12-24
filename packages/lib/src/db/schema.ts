@@ -79,6 +79,8 @@ export const prompts = pgTable(
 		value: text("value").notNull(),
 		parentId: uuid("parent_id").references((): AnyPgColumn => prompts.id, { onDelete: "set null" }),
 		country: text("country"),
+		/** Free text, within `country`; null asks from the whole country. */
+		city: text("city"),
 		language: text("language"),
 		enabled: boolean("enabled").default(true).notNull(),
 		/** Tracked grounded, one org premium slot per entry. */
@@ -141,6 +143,8 @@ export const promptRuns = pgTable(
 		 * so a run never claims a country it wasn't asked from.
 		 */
 		country: text("country"),
+		/** The same promise as `country`: null unless the provider was told it. */
+		city: text("city"),
 		rawOutput: json("raw_output").notNull(),
 		/**
 		 * The searches the provider reported running. Kept with the raw response
@@ -684,7 +688,7 @@ export const brandActions = pgTable(
 		detail: text("detail").notNull().default(""),
 		/** creation | existing-content | outreach | social | technical | accuracy */
 		category: text("category").notNull(),
-		/** manual | opportunity | site-health | fact-check | outreach | change */
+		/** manual | opportunity | site-health | fact-check | outreach | change | search | signal */
 		source: text("source").notNull().default("manual"),
 		/** Identifies the finding an action came from, so adding it twice is a no-op. */
 		sourceKey: text("source_key"),
@@ -725,11 +729,64 @@ export const contentDrafts = pgTable(
 		/** draft | review | published */
 		status: text("status").notNull().default("draft"),
 		publishedUrl: text("published_url"),
+		/** The copy in the brand's connected WordPress, and whether it's among its "posts" or "pages". */
+		wordpressId: integer("wordpress_id"),
+		wordpressType: text("wordpress_type"),
 		model: text("model"),
 		createdAt: createdAtColumn(),
 		updatedAt: updatedAtColumn(),
 	},
 	(table) => [index("content_drafts_brand_id_updated_at_idx").on(table.brandId, table.updatedAt)],
+).enableRLS();
+
+export const wordpressSites = pgTable("wordpress_sites", {
+	brandId: text("brand_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	siteUrl: text("site_url").notNull(),
+	/** Where its REST API answers: under /wp-json, or behind ?rest_route= on a site with plain permalinks. */
+	apiUrl: text("api_url").notNull(),
+	username: text("username").notNull(),
+	encryptedPassword: text("encrypted_password").notNull(),
+	/** posts | pages: what a new draft arrives as. */
+	postType: text("post_type").notNull().default("posts"),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
+export const autopilotSettings = pgTable("autopilot_settings", {
+	brandId: text("brand_id")
+		.primaryKey()
+		.references(() => brands.id, { onDelete: "cascade" }),
+	planOn: boolean("plan_on").notNull().default(true),
+	pagesPerDay: integer("pages_per_day").notNull().default(2),
+	signalsOn: boolean("signals_on").notNull().default(true),
+	/** Off until someone turns it on, because each draft costs a model call. */
+	signalDrafts: boolean("signal_drafts").notNull().default(false),
+	signalsCheckedAt: timestamp("signals_checked_at", { withTimezone: true }),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
+/** Pages waiting for the worker to write them, a few a day. */
+export const plannedPages = pgTable(
+	"planned_pages",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		brandId: brandKey(),
+		promptIds: uuid("prompt_ids").array().notNull(),
+		format: text("format").notNull(),
+		note: text("note").notNull().default(""),
+		actionId: uuid("action_id").references(() => brandActions.id, { onDelete: "set null" }),
+		/** queued | writing | done | failed */
+		status: text("status").notNull().default("queued"),
+		attempts: integer("attempts").notNull().default(0),
+		draftId: uuid("draft_id").references(() => contentDrafts.id, { onDelete: "set null" }),
+		startedAt: timestamp("started_at", { withTimezone: true }),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [index("planned_pages_brand_id_status_idx").on(table.brandId, table.status)],
 ).enableRLS();
 
 export const outreachTargets = pgTable(

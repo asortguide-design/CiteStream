@@ -6,6 +6,7 @@ import {
 	IconBriefcase,
 	IconBuilding,
 	IconBuildings,
+	IconCalendarBolt,
 	IconChartBar,
 	IconCode,
 	IconCoins,
@@ -155,6 +156,11 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 					icon: IconTarget,
 				},
 				{ title: m.content_studio(), link: { to: "/app/org/$org/brand/$brand/content", params }, icon: IconPencil },
+				{
+					title: m.autopilot(),
+					link: { to: "/app/org/$org/brand/$brand/autopilot", params },
+					icon: IconCalendarBolt,
+				},
 				{ title: m.outreach(), link: { to: "/app/org/$org/brand/$brand/outreach", params }, icon: IconMail },
 				{
 					title: m.site_health(),

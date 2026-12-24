@@ -1,5 +1,5 @@
 import { type Market, marketId, resolveMarket } from "@workspace/config/markets";
-import { MIN_ANSWERS } from "@/lib/period-changes";
+import { MIN_ANSWERS } from "@workspace/lib/compare-shares";
 import { groupBy, variantGroupOf } from "@/lib/prompt-variants";
 import type { PerPromptDailyCompetitorRow, PerPromptRunStats } from "@/lib/rollup-read";
 import { averagePosition, sentimentSummary, sumAssessments } from "@/lib/sentiment";
@@ -13,6 +13,12 @@ export interface MarketPrompt {
 	parentId: string | null;
 	country: string | null;
 	language: string | null;
+	city: string | null;
+}
+
+/** A country and language, narrowed to one city when the questions name one. */
+export interface Place extends Market {
+	city: string | null;
 }
 
 export interface CompanyRate {
@@ -27,7 +33,7 @@ interface Figures {
 	rivals: CompanyRate[];
 }
 
-export interface MarketRow extends Figures, Market {
+export interface MarketRow extends Figures, Place {
 	key: string;
 	prompts: number;
 	position: number | null;
@@ -64,6 +70,9 @@ export interface MarketInput {
 	competitors: PerPromptDailyCompetitorRow[];
 }
 
+/** Cities typed in another case are the same city. */
+const placeId = ({ city, ...market }: Place) => `${marketId(market)}${city ? `/${city.toLowerCase()}` : ""}`;
+
 type Counts = Map<string, number>;
 
 function figures(ids: string[], stats: Map<string, PerPromptRunStats>, named: Map<string, Counts>): Figures {
@@ -92,9 +101,9 @@ export function buildMarkets({ brand, prompts, stats, competitors }: MarketInput
 		named.set(row.prompt_id, counts);
 		counts.set(row.competitor, (counts.get(row.competitor) ?? 0) + row.runs);
 	}
-	const marketOf = (prompt: MarketPrompt) => resolveMarket(prompt, brand);
+	const marketOf = (prompt: MarketPrompt): Place => ({ ...resolveMarket(prompt, brand), city: prompt.city });
 
-	const markets = [...groupBy(prompts, (prompt) => marketId(marketOf(prompt)))].map(([key, members]): MarketRow => {
+	const markets = [...groupBy(prompts, (prompt) => placeId(marketOf(prompt)))].map(([key, members]): MarketRow => {
 		const sums = sumAssessments(members.flatMap((prompt) => byId.get(prompt.id) ?? []));
 		return {
 			...marketOf(members[0]),
@@ -116,7 +125,7 @@ export function buildMarkets({ brand, prompts, stats, competitors }: MarketInput
 
 	const order = new Map(markets.map((market, index) => [market.key, index]));
 	const questions = [...groupBy(prompts, variantGroupOf)].flatMap(([id, members]): MarketQuestion[] => {
-		const cells = [...groupBy(members, (prompt) => marketId(marketOf(prompt)))]
+		const cells = [...groupBy(members, (prompt) => placeId(marketOf(prompt)))]
 			.map(([market, asked]): QuestionCell => {
 				const lead = asked.find((prompt) => prompt.parentId === null) ?? asked[0];
 				return {

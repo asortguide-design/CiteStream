@@ -59,7 +59,13 @@ function rebuildRawOutput(result: { text: string; sources: readonly { sourceType
 async function runOpenAI(prompt: string, model: string, options?: ProviderOptions): Promise<ScrapeResult> {
 	const webSearch = options?.webSearch === true;
 	const userLocation = options?.country
-		? { userLocation: { type: "approximate" as const, country: options.country } }
+		? {
+				userLocation: {
+					type: "approximate" as const,
+					country: options.country,
+					...(options.city ? { city: options.city } : {}),
+				},
+			}
 		: {};
 
 	const result = await generateText({
@@ -109,6 +115,7 @@ export const openaiApi: Provider = {
 	isConfigured: configuredWhen("OPENAI_API_KEY"),
 
 	localizes: (config) => config.webSearch,
+	localizesCity: (config) => config.webSearch,
 
 	async run(_model: string, prompt: string, options?: ProviderOptions): Promise<ScrapeResult> {
 		const version = options?.version ?? DEFAULT_RESEARCH_MODEL;

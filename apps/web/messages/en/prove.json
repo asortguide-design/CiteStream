@@ -674,5 +674,9 @@
 	"pick_brand_or_organization": "Open a brand, or an organization to change its settings.",
 	"remove_member_named": "Remove {name}",
 	"remove_member_title": "Remove {name}?",
-	"remove_member_detail": "They lose access to every brand in this organization right away. You can invite them again later."
+	"remove_member_detail": "They lose access to every brand in this organization right away. You can invite them again later.",
+	"did_plan_content": "added pages to the daily plan:",
+	"did_send_content": "sent to WordPress:",
+	"did_connect_wordpress": "connected",
+	"did_disconnect_wordpress": "disconnected"
 }

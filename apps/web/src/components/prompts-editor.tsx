@@ -34,6 +34,7 @@ interface PromptRow {
 	systemTags?: string[] | null;
 	premiumModels?: string[] | null;
 	country: string | null;
+	city?: string | null;
 	language: string | null;
 }
 
@@ -64,6 +65,7 @@ function toEditablePrompts(rows: PromptRow[]): EditablePrompt[] {
 		systemTags: p.systemTags || [],
 		premiumModels: p.premiumModels ?? [],
 		country: p.country,
+		city: p.city ?? null,
 		language: p.language,
 	}));
 }

@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ContentFormat } from "@workspace/lib/content/formats";
 import { useBrandId } from "@/hooks/use-brand-id";
-import type { ContentFormat } from "@/lib/content-formats";
 import {
+	checkWordpressFn,
 	countFactsFn,
 	createDraftFn,
 	deleteDraftFn,
 	getDraftFn,
 	listDraftsFn,
 	publishDraftFn,
+	sendToWordpressFn,
 	setDraftFormatFn,
 	setDraftStatusFn,
 } from "@/server/content";
@@ -70,6 +72,12 @@ export const usePublishDraft = (draftId: string) =>
 	useDraftMutation((brandId, input: { url: string; finishAction: boolean }) =>
 		publishDraftFn({ data: { brandId, draftId, ...input } }),
 	);
+
+export const useSendToWordpress = (draftId: string) =>
+	useDraftMutation((brandId, _: void) => sendToWordpressFn({ data: { brandId, draftId } }));
+
+export const useCheckWordpress = (draftId: string) =>
+	useDraftMutation((brandId, _: void) => checkWordpressFn({ data: { brandId, draftId } }));
 
 export const useDeleteDraft = () =>
 	useDraftMutation((brandId, draftId: string) => deleteDraftFn({ data: { brandId, draftId } }));

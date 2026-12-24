@@ -274,6 +274,13 @@
       "when": 1798074400146,
       "tag": "0038_search_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798076297464,
+      "tag": "0039_autopilot",
+      "breakpoints": true
     }
   ]
 }

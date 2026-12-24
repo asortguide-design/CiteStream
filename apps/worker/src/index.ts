@@ -12,6 +12,7 @@ import type { PgBoss } from "pg-boss";
 import { startBackfills } from "./backfills";
 import { getBoss } from "./boss";
 import { registerHandlers } from "./handlers";
+import { AUTOPILOT_QUEUES } from "./jobs/autopilot";
 import { DERIVE_RUNS_QUEUE, DERIVE_RUNS_QUEUE_OPTIONS, reprocessDays, requestUnjudgedRuns } from "./jobs/derive-runs";
 import {
 	adoptCurrentStamps,
@@ -119,6 +120,10 @@ async function main() {
 		retryLimit: 0,
 		expireInSeconds: 60 * 2,
 	});
+	for (const { name } of Object.values(AUTOPILOT_QUEUES)) {
+		// At most one waiting, so ticks missed while a long one runs don't pile up.
+		await boss.createQueue(name, { policy: "stately", retryLimit: 0, expireInSeconds: 60 * 30 });
+	}
 	console.log("Queues created");
 
 	await boss.schedule("schedule-maintenance", MAINTENANCE_CRON, { source: "scheduled" }, { tz: "UTC" });
@@ -149,6 +154,11 @@ async function main() {
 		{ tz: "UTC", singletonKey: REFRESH_ROLLUPS_QUEUE },
 	);
 	console.log("Scheduled refresh-rollups job (every minute)");
+
+	for (const { name, cron } of Object.values(AUTOPILOT_QUEUES)) {
+		await boss.schedule(name, cron, {}, { tz: "UTC", singletonKey: name });
+		console.log(`Scheduled ${name} job (${cron})`);
+	}
 
 	await initializePipeline(boss);
 

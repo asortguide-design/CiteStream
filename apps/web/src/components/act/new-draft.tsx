@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { CONTENT_FORMATS, type ContentFormat, MAX_DRAFT_QUESTIONS } from "@workspace/lib/content/formats";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Spinner } from "@workspace/ui/components/spinner";
@@ -12,7 +13,7 @@ import { PromptPicker } from "@/components/act/prompt-picker";
 import { Section } from "@/components/kit";
 import { useCreateDraft, useFactCount } from "@/hooks/use-drafts";
 import { useBrandParams } from "@/hooks/use-route-params";
-import { CONTENT_FORMATS, type ContentFormat, MAX_DRAFT_QUESTIONS, type NewDraftSearch } from "@/lib/content-formats";
+import type { NewDraftSearch } from "@/lib/content-formats";
 import { useWriteErrorMessage } from "@/lib/write-errors";
 import { m } from "@/paraglide/messages";
 

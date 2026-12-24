@@ -1,10 +1,9 @@
 import { extractDomain } from "@workspace/lib/citations/domain-categories";
-import type { ContentFormat } from "@/lib/content-formats";
+import { type ContentFormat, LINK } from "@workspace/lib/content/formats";
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’.-][\p{L}\p{M}\p{N}]+)*/gu;
 // Bounded, so a long run of unclosed brackets can't make these slow.
-const GAP = /\[ADD:[^\]]{0,500}\]/gi;
-export const LINK = /(!?)\[([^\]]{0,500})\]\(\s?<?([^\s)>]{1,2000})>?(?:\s"[^"]{0,300}")?\s?\)/g;
+export const GAP = /\[ADD:[^\]]{0,500}\]/gi;
 
 const withoutCode = (markdown: string) => markdown.replace(/^(```|~~~)[\s\S]*?(^\1|$(?![\s\S]))/gm, "");
 

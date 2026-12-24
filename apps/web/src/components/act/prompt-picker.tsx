@@ -7,9 +7,13 @@ import { useBrandId } from "@/hooks/use-brand-id";
 import { promptNamesQuery } from "@/hooks/use-prompts-summary";
 import { m } from "@/paraglide/messages";
 
-export function usePromptNames() {
+export function usePromptNames(withCities = true) {
 	const { data } = useQuery(promptNamesQuery(useBrandId()));
-	return useMemo(() => data && new Map(data.map((prompt) => [prompt.id, prompt.value])), [data]);
+	return useMemo(
+		() =>
+			data && new Map(data.filter((prompt) => withCities || !prompt.city).map((prompt) => [prompt.id, prompt.value])),
+		[data, withCities],
+	);
 }
 
 /** Tracked questions as a searchable checklist; the ones already picked come first. */
@@ -19,14 +23,17 @@ export function PromptPicker({
 	selected,
 	onChange,
 	max,
+	withCities,
 }: {
 	label: string;
 	help?: string;
 	selected: string[];
 	onChange: (ids: string[]) => void;
 	max?: number;
+	/** False leaves out questions that are already one city's version of another. */
+	withCities?: boolean;
 }) {
-	const names = usePromptNames();
+	const names = usePromptNames(withCities);
 	const [search, setSearch] = useState("");
 	const [pinned] = useState(() => new Set(selected));
 

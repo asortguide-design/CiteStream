@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { Market } from "@workspace/config/markets";
+import { MIN_ANSWERS } from "@workspace/lib/compare-shares";
 import { CountryFlag } from "@workspace/ui/brand/country-flag";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
+import { AskInCities } from "@/components/ask-in-cities";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { ALL_MODELS_VALUE, FilterBar } from "@/components/filter-bar";
 import { EmptyState, LoadFailed, Marked, Meter, Pill, Section } from "@/components/kit";
@@ -18,10 +19,9 @@ import { useMarkets } from "@/hooks/use-markets";
 import { usePromptsSummary } from "@/hooks/use-prompts-summary";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { useSiteIcons } from "@/hooks/use-site-icons";
-import type { CompanyRate, MarketQuestion, MarketRow, QuestionCell } from "@/lib/market-breakdown";
+import type { CompanyRate, MarketQuestion, MarketRow, Place, QuestionCell } from "@/lib/market-breakdown";
 import { countryName, languageName } from "@/lib/market-names";
 import { METRIC_META } from "@/lib/overview-metrics";
-import { MIN_ANSWERS } from "@/lib/period-changes";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -36,18 +36,27 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/markets
 	component: MarketsPage,
 });
 
-const marketLabel = (market: Market) =>
-	m.country_in_language({ country: countryName(market.country), language: languageName(market.language) });
+const placeName = ({ city, country }: Place) =>
+	city ? m.city_in_country({ city, country: countryName(country) }) : countryName(country);
+const marketLabel = (market: Place) =>
+	m.country_in_language({ country: placeName(market), language: languageName(market.language) });
 const percent = METRIC_META.visibility.format;
 const NONE = <span className="text-muted-foreground">—</span>;
 
-function MarketName({ market, className }: { market: Market; className?: string }) {
+function MarketName({ market, className }: { market: Place; className?: string }) {
 	return (
 		<span className={cn("inline-flex items-center gap-2 text-left", className)}>
 			<CountryFlag country={market.country} />
 			<span>
-				{countryName(market.country)}
-				<span className="block text-xs font-normal text-muted-foreground">{languageName(market.language)}</span>
+				{market.city ?? countryName(market.country)}
+				<span className="block text-xs font-normal text-muted-foreground">
+					{market.city
+						? m.country_in_language({
+								country: countryName(market.country),
+								language: languageName(market.language),
+							})
+						: languageName(market.language)}
+				</span>
 			</span>
 		</span>
 	);
@@ -103,7 +112,9 @@ function MarketsTable({
 								>
 									<span className="flex items-center gap-2">
 										<MarketName market={row} />
-										{row.country === country && row.language === language && <Pill>{m.your_home_market()}</Pill>}
+										{!row.city && row.country === country && row.language === language && (
+											<Pill>{m.your_home_market()}</Pill>
+										)}
 									</span>
 								</button>
 							</TableCell>
@@ -284,13 +295,13 @@ function OneMarket({ data }: { data: MarketsResponse }) {
 				<Link
 					to="/app/org/$org/brand/$brand/settings/prompts"
 					params={params}
-					className={buttonVariants({ variant: "default" })}
+					className={buttonVariants({ variant: "outline" })}
 				>
 					{m.add_a_market()}
 				</Link>
 			}
 		>
-			{m.one_market_detail({ market: marketLabel(data.markets[0] ?? data.brandMarket) })}
+			{m.one_market_detail({ market: marketLabel(data.markets[0] ?? { ...data.brandMarket, city: null }) })}
 		</EmptyState>
 	);
 }
@@ -345,7 +356,12 @@ function MarketsPage() {
 	}
 
 	return (
-		<PageHeader title={m.markets()} subtitle={m.markets_subtitle()} infoContent={<p>{m.markets_info()}</p>}>
+		<PageHeader
+			title={m.markets()}
+			subtitle={m.markets_subtitle()}
+			infoContent={<p>{m.markets_info()}</p>}
+			actions={<AskInCities />}
+		>
 			<FilterSection>
 				<FilterBar
 					availableTags={promptsSummary?.availableTags ?? []}

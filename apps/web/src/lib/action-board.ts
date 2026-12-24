@@ -8,7 +8,15 @@ export const ACTION_CATEGORIES = [
 ] as const;
 export type ActionCategory = (typeof ACTION_CATEGORIES)[number];
 
-export const ACTION_SOURCES = ["opportunity", "site-health", "fact-check", "outreach", "change", "search"] as const;
+export const ACTION_SOURCES = [
+	"opportunity",
+	"site-health",
+	"fact-check",
+	"outreach",
+	"change",
+	"search",
+	"signal",
+] as const;
 export type ActionSource = (typeof ACTION_SOURCES)[number];
 
 export const ACTION_STATUSES = ["todo", "doing", "done", "dismissed"] as const;

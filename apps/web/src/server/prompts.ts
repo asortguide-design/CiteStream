@@ -91,6 +91,7 @@ export const getPromptMetadataFn = createServerFn({ method: "GET" })
 				enabled: prompts.enabled,
 				country: prompts.country,
 				language: prompts.language,
+				city: prompts.city,
 			})
 			.from(prompts)
 			.where(
@@ -123,12 +124,18 @@ export const listPromptNamesFn = createServerFn({ method: "GET" })
 		await requireBrandSession(data.brandId);
 
 		const rows = await db
-			.select({ id: prompts.id, value: prompts.value, tags: prompts.tags, systemTags: prompts.systemTags })
+			.select({
+				id: prompts.id,
+				value: prompts.value,
+				city: prompts.city,
+				tags: prompts.tags,
+				systemTags: prompts.systemTags,
+			})
 			.from(prompts)
 			.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true)))
 			.orderBy(prompts.value);
 
-		return rows.map((row) => ({ id: row.id, value: row.value, tags: effectiveTags(row) }));
+		return rows.map((row) => ({ id: row.id, value: row.value, city: row.city, tags: effectiveTags(row) }));
 	});
 
 function summarizePrompt(
@@ -522,6 +529,7 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 				value: prompts.value,
 				enabled: prompts.enabled,
 				premiumModels: prompts.premiumModels,
+				country: prompts.country,
 				language: prompts.language,
 			})
 			.from(prompts)
@@ -550,6 +558,8 @@ export const updatePromptsFn = createServerFn({ method: "POST" })
 						systemTags: computeSystemTags(prompt.value, brand.name, brand.website),
 						premiumModels: after.premiumModels,
 						...(prompt.country !== undefined ? { country: prompt.country } : {}),
+						// A city belongs to the country it was picked in.
+						...(prompt.country !== undefined && prompt.country !== existingById.get(id)?.country ? { city: null } : {}),
 						...(prompt.language !== undefined ? { language: prompt.language } : {}),
 					})
 					.where(and(eq(prompts.id, id), eq(prompts.brandId, data.brandId)));

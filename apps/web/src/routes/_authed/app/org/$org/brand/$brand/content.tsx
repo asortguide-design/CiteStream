@@ -1,12 +1,13 @@
 import { IconPlus } from "@tabler/icons-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CONTENT_FORMATS } from "@workspace/lib/content/formats";
 import { buttonVariants } from "@workspace/ui/components/button";
 import { DraftEditor } from "@/components/act/draft-editor";
 import { DraftList } from "@/components/act/draft-list";
 import { NewDraft } from "@/components/act/new-draft";
 import { PageHeader } from "@/components/page-header";
 import { useBrandParams } from "@/hooks/use-route-params";
-import { CONTENT_FORMATS, type NewDraftSearch } from "@/lib/content-formats";
+import type { NewDraftSearch } from "@/lib/content-formats";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 

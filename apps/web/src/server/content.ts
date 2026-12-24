@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { CONTENT_FORMATS, MAX_DRAFT_QUESTIONS } from "@workspace/lib/content/formats";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
-import { CONTENT_FORMATS, MAX_DRAFT_QUESTIONS } from "@/lib/content-formats";
 import { moveAction } from "@/server/actions-core";
 import { recordActivity } from "@/server/activity";
 import {
@@ -16,6 +16,7 @@ import {
 	setDraftFormat,
 	setDraftStatus,
 } from "@/server/content-core";
+import { checkWordpress, type SentDraft, sendToWordpress } from "@/server/wordpress";
 
 const brandInput = z.object({ brandId: z.string() });
 const draftInput = brandInput.extend({ draftId: z.uuid() });
@@ -95,6 +96,33 @@ export const publishDraftFn = createServerFn({ method: "POST" })
 		if (!finishAction || !actionId) return;
 		const moved = await moveAction(brandId, actionId, "done");
 		if (moved.changed) await recordActivity(session, { brandId, kind: "action.completed", subject: moved.title });
+	});
+
+type Session = Awaited<ReturnType<typeof requireBrandSession>>;
+
+/** A copy that turns out to be live in WordPress is marked published here too. */
+async function adoptLive(session: Session, brandId: string, draftId: string, { title, liveUrl }: SentDraft) {
+	if (liveUrl) {
+		await setDraftStatus(brandId, draftId, "published", liveUrl);
+		await recordActivity(session, { brandId, kind: "content.published", subject: title });
+	}
+	return { live: liveUrl !== null };
+}
+
+export const sendToWordpressFn = createServerFn({ method: "POST" })
+	.validator(draftInput)
+	.handler(async ({ data: { brandId, draftId } }) => {
+		const session = await requireBrandSession(brandId);
+		const sent = await sendToWordpress(brandId, draftId);
+		await recordActivity(session, { brandId, kind: "content.sent", subject: sent.title });
+		return adoptLive(session, brandId, draftId, sent);
+	});
+
+export const checkWordpressFn = createServerFn({ method: "POST" })
+	.validator(draftInput)
+	.handler(async ({ data: { brandId, draftId } }) => {
+		const session = await requireBrandSession(brandId);
+		return adoptLive(session, brandId, draftId, await checkWordpress(brandId, draftId));
 	});
 
 export const deleteDraftFn = createServerFn({ method: "POST" })

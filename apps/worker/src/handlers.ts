@@ -6,6 +6,7 @@ import { GENERATE_REPORT_QUEUE } from "@workspace/lib/queues/report-jobs";
 import { REFRESH_ROLLUPS_QUEUE, ROLLUP_CATCH_UP_QUEUE } from "@workspace/lib/rollups/constants";
 import type { Job, PgBoss } from "pg-boss";
 import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
+import { AUTOPILOT_QUEUES, checkSignalsJob, writePagesJob } from "./jobs/autopilot";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
 import { type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
@@ -152,6 +153,19 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		);
 		console.log("Registered handler: sync-auth0-memberships");
 	}
+
+	await boss.work(
+		AUTOPILOT_QUEUES.pages.name,
+		{ localConcurrency: 1 },
+		withSentry(AUTOPILOT_QUEUES.pages.name, writePagesJob, { sampleRate: JOB_TRACE_RATE.cron }),
+	);
+	console.log(`Registered handler: ${AUTOPILOT_QUEUES.pages.name}`);
+	await boss.work(
+		AUTOPILOT_QUEUES.signals.name,
+		{ localConcurrency: 1 },
+		withSentry(AUTOPILOT_QUEUES.signals.name, checkSignalsJob, { sampleRate: JOB_TRACE_RATE.cron }),
+	);
+	console.log(`Registered handler: ${AUTOPILOT_QUEUES.signals.name}`);
 
 	await boss.work<RefreshRollupsData>(
 		REFRESH_ROLLUPS_QUEUE,

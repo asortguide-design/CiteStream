@@ -52,6 +52,8 @@ export interface EditablePrompt {
 	systemTags: string[];
 	premiumModels: string[];
 	country: string | null;
+	/** Set from the Markets page; changing the country drops it. */
+	city?: string | null;
 	language: string | null;
 	languageChosen?: boolean;
 	suggested?: boolean;
@@ -78,6 +80,7 @@ export function newPromptEntry(partial?: Partial<EditablePrompt>): EditablePromp
 		systemTags: partial?.systemTags ?? [],
 		premiumModels: partial?.premiumModels ?? [],
 		country: partial?.country ?? null,
+		city: partial?.city ?? null,
 		language: partial?.language ?? null,
 		...(partial?.id ? { id: partial.id } : {}),
 		...(partial?.languageChosen ? { languageChosen: true } : {}),
@@ -492,13 +495,13 @@ function PromptLocaleFields({
 }: {
 	prompt: EditablePrompt;
 	support: MarketSupport;
-	onChange: (patch: Partial<Pick<EditablePrompt, "country" | "language" | "languageChosen">>) => void;
+	onChange: (patch: Partial<Pick<EditablePrompt, "country" | "city" | "language" | "languageChosen">>) => void;
 }) {
 	return (
 		<>
 			<CountrySelect
 				value={prompt.country}
-				onChange={(country) => onChange({ country })}
+				onChange={(country) => onChange({ country, city: null })}
 				defaultCountry={support.brandMarket.country}
 				disabled={!prompt.enabled}
 				abbreviated

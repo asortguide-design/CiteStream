@@ -6,7 +6,14 @@ import { getDefaultDelayHours } from "@workspace/lib/constants";
 import { db } from "@workspace/lib/db/db";
 import { type Brand, brands, promptRuns, prompts, usageEvents } from "@workspace/lib/db/schema";
 import { getOrgEntitlements } from "@workspace/lib/entitlements";
-import { countryToSend, getProvider, type ModelConfig, type Provider, sentCountry } from "@workspace/lib/providers";
+import {
+	countryToSend,
+	getProvider,
+	type ModelConfig,
+	type Provider,
+	sentCity,
+	sentCountry,
+} from "@workspace/lib/providers";
 import { PROCESS_PROMPT_QUEUE, PROMPT_JOB_OPTIONS, promptSingletonKey } from "@workspace/lib/queues/prompt-jobs";
 import {
 	afterPromptCycle,
@@ -182,6 +189,7 @@ async function runModelIteration({
 	promptId,
 	promptValue,
 	country,
+	city,
 	brand,
 	config,
 	providerImpl,
@@ -190,18 +198,21 @@ async function runModelIteration({
 	promptId: string;
 	promptValue: string;
 	country: string;
+	city: string | null;
 	brand: Brand;
 	config: ModelConfig;
 	providerImpl: Provider;
 	runIndex: number;
 }): Promise<void> {
 	const logPrefix = `[${config.model}_${runIndex}]`;
+	const toldCity = sentCity(config, country, city);
 
 	try {
 		const result = await providerImpl.run(config.model, promptValue, {
 			webSearch: config.webSearch,
 			version: config.version,
 			country: countryToSend(config, country),
+			city: toldCity ?? undefined,
 		});
 
 		// `webQueries` is stored exactly as the provider reported it — engines do
@@ -224,6 +235,7 @@ async function runModelIteration({
 				version: recordedVersion,
 				webSearchEnabled: config.webSearch,
 				country: sentCountry(config, country),
+				city: toldCity,
 				rawOutput,
 				webQueries,
 			})
@@ -336,6 +348,7 @@ async function runCycle(
 				promptId: prompt.id,
 				promptValue: prompt.value,
 				country,
+				city: prompt.city,
 				brand,
 				config: target.config,
 				providerImpl,

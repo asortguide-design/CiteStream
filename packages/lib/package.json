@@ -63,6 +63,13 @@
 		"./rollups/citation-pages": "./src/rollups/citation-pages.ts",
 		"./rollups/fanout": "./src/rollups/fanout.ts",
 		"./mention-judge": "./src/mention-judge/index.ts",
+		"./content/formats": "./src/content/formats.ts",
+		"./content/prompt": "./src/content/prompt.ts",
+		"./content/write": "./src/content/write.ts",
+		"./content/plan": "./src/content/plan.ts",
+		"./fetch-external": "./src/fetch-external.ts",
+		"./signals": "./src/signals.ts",
+		"./compare-shares": "./src/compare-shares.ts",
 		"./markets/translate": "./src/markets/translate.ts",
 		"./markets/detect-language": "./src/markets/detect-language.ts"
 	},

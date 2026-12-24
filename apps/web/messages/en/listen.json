@@ -162,8 +162,8 @@
 	"fix_own_source_detail": "AI answers cited {domain} {before} times in the earlier period and not at all now. Check that the pages still load, are up to date, and answer the question directly.",
 	"fix_rival_source_title": "Compete with {domain}",
 	"fix_rival_source_detail": "AI answers now cite {domain}, {after} times in this period. See which pages they cite and publish a better one.",
-	"markets_subtitle": "How AI answers about you differ by country and language.",
-	"markets_info": "Each question is asked in one country and language. A question without its own uses your brand's. Figures cover the whole period.",
+	"markets_subtitle": "How AI answers about you differ by country, city and language.",
+	"markets_info": "Each question is asked in one country and language, and from one city if you gave it one. A question without its own uses your brand's. Figures cover the whole period.",
 	"market": "Market",
 	"leading_rival": "Leading Rival",
 	"answers": "Answers",
@@ -174,7 +174,7 @@
 	"no_answers_in_period": "No answers yet",
 	"few_answers": "Few answers",
 	"one_market_title": "You're Tracking One Market",
-	"one_market_detail": "Every question is asked in {market}. To compare markets, open Prompts, choose a question, and add a variant for another country or language. It appears here after its first answers.",
+	"one_market_detail": "Every question is asked in {market}. To compare markets, open Prompts, choose a question, and add a variant for another country or language. To compare cities, use Ask in Cities above. It appears here after its first answers.",
 	"add_a_market": "Add a Market",
 	"rivals_in_market": "Who Is Named in {market}",
 	"rivals_in_market_detail": "Share of the answers in this market that name each company.",
@@ -221,5 +221,37 @@
 	"who_gets_mentions": "Who Gets the Mentions",
 	"who_gets_mentions_detail": "Every company mention in these answers, split between you and your rivals.",
 	"praise": "Praise",
-	"criticism": "Criticism"
+	"criticism": "Criticism",
+	"ask_in_cities": "Ask in Cities",
+	"ask_in_cities_detail": "Each question you pick is asked again from every city, so you can see where you're named and where you aren't.",
+	"cities": "Cities",
+	"cities_help": "One on each line, in {country}. Up to {max}.",
+	"cities_placeholder": "Jaipur\nDelhi\nMumbai",
+	"city_in_wording": "Add the city's name to the question",
+	"city_in_wording_help": "\"{before}\" becomes \"{after}\". Keep this on unless your questions already name a place. Only ChatGPT and Claude over their own APIs can also be told the city itself.",
+	"count_new_questions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} new question.",
+				"countPlural=other": "{count} new questions."
+			}
+		}
+	],
+	"cities_cost": "About {amount} more a month.",
+	"add_count_questions": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Add {count} Question",
+				"countPlural=other": "Add {count} Questions"
+			}
+		}
+	],
+	"cities_already_asked": "Those questions are already asked in those cities.",
+	"city_in_country": "{city}, {country}",
+	"too_many_cities": "That's more than {max} cities. Remove some to go on.",
+	"example_local_question": "best dentist near me"
 }

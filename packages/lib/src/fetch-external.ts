@@ -9,11 +9,19 @@ export interface ExternalResponse {
 
 export async function fetchExternal(
 	url: string,
-	options: { headers?: Record<string, string>; signal?: AbortSignal; maxBytes: number; followRedirect?: boolean },
+	options: {
+		headers?: Record<string, string>;
+		signal?: AbortSignal;
+		maxBytes: number;
+		followRedirect?: boolean;
+		/** Sent as JSON, which makes the request a POST. */
+		json?: unknown;
+	},
 ): Promise<ExternalResponse> {
 	const stream = got.stream(url, {
 		agent: { http: globalHttpAgent, https: globalHttpsAgent },
 		headers: options.headers,
+		...(options.json === undefined ? {} : { method: "POST" as const, json: options.json }),
 		signal: options.signal,
 		retry: { limit: 0 },
 		throwHttpErrors: false,

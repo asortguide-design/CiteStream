@@ -42,6 +42,7 @@ export const getMarketsFn = createServerFn({ method: "GET" })
 					parentId: prompts.parentId,
 					country: prompts.country,
 					language: prompts.language,
+					city: prompts.city,
 				})
 				.from(prompts)
 				.where(and(eq(prompts.brandId, data.brandId), eq(prompts.enabled, true))),
