@@ -481,6 +481,13 @@ export const ENV_REGISTRY: EnvVarSpec[] = [
 			"Sender address for transactional email, in the form: Elmo <notifications@updates.example.com>. The domain must be verified in Resend.",
 	},
 	{
+		name: "BRAND_CHECK_DAILY_LIMIT",
+		scope: "server",
+		requiredBy: "optional",
+		description:
+			"How many new free AI Checks the public /check page may run in 24 hours, across all visitors. 0 switches the page off. Defaults to 50 on the hosted service and 0 elsewhere.",
+	},
+	{
 		name: "TURNSTILE_SECRET_KEY",
 		scope: "server",
 		requiredBy: "optional",

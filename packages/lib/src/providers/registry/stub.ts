@@ -14,6 +14,14 @@ const CANNED_RESEARCH = {
 		{ prompt: "best stub widgets", tags: ["stub"] },
 		{ prompt: "stub brand alternative", tags: ["stub"] },
 	],
+	// For the free AI Check. The stub answers with the question itself, so these name companies.
+	category: "widget maker",
+	rivalName: "Stub Competitor",
+	questions: ["best widget maker: Acme Widgets", "cheap widgets: Acme Widgets or Bolt Works", "trusted widget shop"],
+	answers: [
+		{ index: 0, companies: ["Acme Widgets"] },
+		{ index: 1, companies: ["Acme Widgets", "Bolt Works"] },
+	],
 };
 
 export const stub: Provider = {

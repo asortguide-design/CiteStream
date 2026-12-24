@@ -1002,6 +1002,32 @@ export const sharedReports = pgTable(
 	(table) => [index("shared_reports_brand_id_created_at_idx").on(table.brandId, table.createdAt)],
 ).enableRLS();
 
+/** One free AI Check, run from the public /check page by someone who may have no account. */
+export const brandChecks = pgTable(
+	"brand_checks",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		/** The part of the share link that finds this check. */
+		token: text("token").notNull().unique(),
+		/** Website, city and rival joined, so the same request isn't paid for twice in a day. */
+		requestKey: text("request_key").notNull(),
+		website: text("website").notNull(),
+		city: text("city"),
+		rival: text("rival"),
+		/** A keyed hash of the visitor's address and the date: enough to count, not to identify. */
+		visitor: text("visitor").notNull(),
+		/** waiting | running | done | failed */
+		status: text("status").notNull().default("waiting"),
+		result: jsonb("result"),
+		createdAt: createdAtColumn(),
+		finishedAt: timestamp("finished_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("brand_checks_request_key_idx").on(table.requestKey, table.createdAt),
+		index("brand_checks_created_at_idx").on(table.createdAt),
+	],
+).enableRLS();
+
 export const trafficConnections = pgTable("traffic_connections", {
 	brandId: text("brand_id")
 		.primaryKey()

@@ -64,6 +64,8 @@ export interface ClientConfig {
 	canRegister: boolean;
 	hasUsers: boolean;
 	turnstileSiteKey?: string;
+	/** The free AI Check at /check is open to visitors. */
+	brandCheck: boolean;
 }
 
 export interface WebQueryResult {
