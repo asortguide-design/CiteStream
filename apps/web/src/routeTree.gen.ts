@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DotwellKnownChangePasswordRouteImport } from './routes/[.]well-known/change-password'
 import { Route as AuthedAdminRouteImport } from './routes/_authed/admin'
 import { Route as AuthedAppRouteImport } from './routes/_authed/app'
 import { Route as AuthedChangePasswordRouteImport } from './routes/_authed/change-password'
 import { Route as AuthedChoosePlanRouteImport } from './routes/_authed/choose-plan'
+import { Route as AuthedEmailUpdatesRouteImport } from './routes/_authed/email-updates'
 import { Route as AuthedReportsRouteImport } from './routes/_authed/reports'
 import { Route as AuthAuthorizeRouteImport } from './routes/auth/authorize'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
@@ -23,15 +25,22 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
+import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CheckIndexRouteImport } from './routes/check/index'
 import { Route as CheckTokenRouteImport } from './routes/check/$token'
+import { Route as EmailsTokenRouteImport } from './routes/emails/$token'
+import { Route as PTokenRouteImport } from './routes/p/$token'
 import { Route as RTokenRouteImport } from './routes/r/$token'
+import { Route as TopIndexRouteImport } from './routes/top/index'
+import { Route as TopSlugRouteImport } from './routes/top/$slug'
 import { Route as DotwellKnownOauthAuthorizationServerIndexRouteImport } from './routes/[.]well-known/oauth-authorization-server/index'
 import { Route as DotwellKnownOauthAuthorizationServerSplatRouteImport } from './routes/[.]well-known/oauth-authorization-server/$'
 import { Route as DotwellKnownOauthProtectedResourceIndexRouteImport } from './routes/[.]well-known/oauth-protected-resource/index'
 import { Route as DotwellKnownOauthProtectedResourceSplatRouteImport } from './routes/[.]well-known/oauth-protected-resource/$'
 import { Route as AuthedAcceptInvitationInvitationIdRouteImport } from './routes/_authed/accept-invitation/$invitationId'
 import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin/index'
+import { Route as AuthedAdminLeaderboardsRouteImport } from './routes/_authed/admin/leaderboards'
 import { Route as AuthedAdminLibraryRouteImport } from './routes/_authed/admin/library'
 import { Route as AuthedAdminToolsRouteImport } from './routes/_authed/admin/tools'
 import { Route as AuthedAdminUsersRouteImport } from './routes/_authed/admin/users'
@@ -40,6 +49,7 @@ import { Route as AuthedAppIndexRouteImport } from './routes/_authed/app/index'
 import { Route as AuthedAppNewRouteImport } from './routes/_authed/app/new'
 import { Route as AuthedReportsIndexRouteImport } from './routes/_authed/reports/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiEmailsTokenRouteImport } from './routes/api/emails/$token'
 import { Route as ApiHealthIndexRouteImport } from './routes/api/health/index'
 import { Route as ApiManifestIndexRouteImport } from './routes/api/manifest/index'
 import { Route as ApiMcpSplatRouteImport } from './routes/api/mcp/$'
@@ -51,6 +61,8 @@ import { Route as ApiV1ModelsRouteImport } from './routes/api/v1/models'
 import { Route as AuthedAppOrgOrgRouteImport } from './routes/_authed/app/org/$org'
 import { Route as AuthedReportsRenderReportIdRouteImport } from './routes/_authed/reports/render/$reportId'
 import { Route as ApiOgCheckTokenRouteImport } from './routes/api/og/check.$token'
+import { Route as ApiOgPitchTokenRouteImport } from './routes/api/og/pitch.$token'
+import { Route as ApiOgTopSlugRouteImport } from './routes/api/og/top.$slug'
 import { Route as ApiV1BrandsIndexRouteImport } from './routes/api/v1/brands/index'
 import { Route as ApiV1BrandsBrandIdRouteImport } from './routes/api/v1/brands/$brandId'
 import { Route as ApiV1CompetitorsIndexRouteImport } from './routes/api/v1/competitors/index'
@@ -80,6 +92,8 @@ import { Route as AuthedAppOrgOrgSettingsBillingRouteImport } from './routes/_au
 import { Route as AuthedAppOrgOrgSettingsBrandsRouteImport } from './routes/_authed/app/org/$org/settings/brands'
 import { Route as AuthedAppOrgOrgSettingsMcpRouteImport } from './routes/_authed/app/org/$org/settings/mcp'
 import { Route as AuthedAppOrgOrgSettingsMembersRouteImport } from './routes/_authed/app/org/$org/settings/members'
+import { Route as AuthedAppOrgOrgSettingsPitchesRouteImport } from './routes/_authed/app/org/$org/settings/pitches'
+import { Route as AuthedAppOrgOrgSettingsReportBrandingRouteImport } from './routes/_authed/app/org/$org/settings/report-branding'
 import { Route as AuthedAppOrgOrgSettingsSkillRouteImport } from './routes/_authed/app/org/$org/settings/skill'
 import { Route as ApiV1BrandsBrandIdCitationsDomainsRouteImport } from './routes/api/v1/brands/$brandId/citations/domains'
 import { Route as ApiV1BrandsBrandIdCitationsUrlsRouteImport } from './routes/api/v1/brands/$brandId/citations/urls'
@@ -130,6 +144,11 @@ const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotwellKnownChangePasswordRoute =
   DotwellKnownChangePasswordRouteImport.update({
     id: '/.well-known/change-password',
@@ -154,6 +173,11 @@ const AuthedChangePasswordRoute = AuthedChangePasswordRouteImport.update({
 const AuthedChoosePlanRoute = AuthedChoosePlanRouteImport.update({
   id: '/choose-plan',
   path: '/choose-plan',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedEmailUpdatesRoute = AuthedEmailUpdatesRouteImport.update({
+  id: '/email-updates',
+  path: '/email-updates',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedReportsRoute = AuthedReportsRouteImport.update({
@@ -191,6 +215,16 @@ const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   path: '/auth/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckIndexRoute = CheckIndexRouteImport.update({
   id: '/check/',
   path: '/check/',
@@ -201,9 +235,29 @@ const CheckTokenRoute = CheckTokenRouteImport.update({
   path: '/check/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmailsTokenRoute = EmailsTokenRouteImport.update({
+  id: '/emails/$token',
+  path: '/emails/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PTokenRoute = PTokenRouteImport.update({
+  id: '/p/$token',
+  path: '/p/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RTokenRoute = RTokenRouteImport.update({
   id: '/r/$token',
   path: '/r/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopIndexRoute = TopIndexRouteImport.update({
+  id: '/top/',
+  path: '/top/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopSlugRoute = TopSlugRouteImport.update({
+  id: '/top/$slug',
+  path: '/top/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownOauthAuthorizationServerIndexRoute =
@@ -239,6 +293,11 @@ const AuthedAcceptInvitationInvitationIdRoute =
 const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminLeaderboardsRoute = AuthedAdminLeaderboardsRouteImport.update({
+  id: '/leaderboards',
+  path: '/leaderboards',
   getParentRoute: () => AuthedAdminRoute,
 } as any)
 const AuthedAdminLibraryRoute = AuthedAdminLibraryRouteImport.update({
@@ -279,6 +338,11 @@ const AuthedReportsIndexRoute = AuthedReportsIndexRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEmailsTokenRoute = ApiEmailsTokenRouteImport.update({
+  id: '/api/emails/$token',
+  path: '/api/emails/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthIndexRoute = ApiHealthIndexRouteImport.update({
@@ -335,6 +399,16 @@ const AuthedReportsRenderReportIdRoute =
 const ApiOgCheckTokenRoute = ApiOgCheckTokenRouteImport.update({
   id: '/api/og/check/$token',
   path: '/api/og/check/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOgPitchTokenRoute = ApiOgPitchTokenRouteImport.update({
+  id: '/api/og/pitch/$token',
+  path: '/api/og/pitch/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOgTopSlugRoute = ApiOgTopSlugRouteImport.update({
+  id: '/api/og/top/$slug',
+  path: '/api/og/top/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1BrandsIndexRoute = ApiV1BrandsIndexRouteImport.update({
@@ -496,6 +570,18 @@ const AuthedAppOrgOrgSettingsMembersRoute =
   AuthedAppOrgOrgSettingsMembersRouteImport.update({
     id: '/members',
     path: '/members',
+    getParentRoute: () => AuthedAppOrgOrgSettingsRoute,
+  } as any)
+const AuthedAppOrgOrgSettingsPitchesRoute =
+  AuthedAppOrgOrgSettingsPitchesRouteImport.update({
+    id: '/pitches',
+    path: '/pitches',
+    getParentRoute: () => AuthedAppOrgOrgSettingsRoute,
+  } as any)
+const AuthedAppOrgOrgSettingsReportBrandingRoute =
+  AuthedAppOrgOrgSettingsReportBrandingRouteImport.update({
+    id: '/report-branding',
+    path: '/report-branding',
     getParentRoute: () => AuthedAppOrgOrgSettingsRoute,
   } as any)
 const AuthedAppOrgOrgSettingsSkillRoute =
@@ -741,11 +827,13 @@ const AuthedAppOrgOrgBrandBrandSettingsPromptsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/change-password': typeof DotwellKnownChangePasswordRoute
   '/admin': typeof AuthedAdminRouteWithChildren
   '/app': typeof AuthedAppRouteWithChildren
   '/change-password': typeof AuthedChangePasswordRoute
   '/choose-plan': typeof AuthedChoosePlanRoute
+  '/email-updates': typeof AuthedEmailUpdatesRoute
   '/reports': typeof AuthedReportsRouteWithChildren
   '/auth/authorize': typeof AuthAuthorizeRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -753,18 +841,26 @@ export interface FileRoutesByFullPath {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/check/$token': typeof CheckTokenRoute
+  '/emails/$token': typeof EmailsTokenRoute
+  '/p/$token': typeof PTokenRoute
   '/r/$token': typeof RTokenRoute
+  '/top/$slug': typeof TopSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/check/': typeof CheckIndexRoute
+  '/top/': typeof TopIndexRoute
   '/.well-known/oauth-authorization-server/$': typeof DotwellKnownOauthAuthorizationServerSplatRoute
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
+  '/admin/leaderboards': typeof AuthedAdminLeaderboardsRoute
   '/admin/library': typeof AuthedAdminLibraryRoute
   '/admin/tools': typeof AuthedAdminToolsRoute
   '/admin/users': typeof AuthedAdminUsersRoute
   '/admin/workflows': typeof AuthedAdminWorkflowsRoute
   '/app/new': typeof AuthedAppNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/emails/$token': typeof ApiEmailsTokenRoute
   '/api/mcp/$': typeof ApiMcpSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/api/v1/me': typeof ApiV1MeRoute
@@ -781,6 +877,8 @@ export interface FileRoutesByFullPath {
   '/app/org/$org': typeof AuthedAppOrgOrgRouteWithChildren
   '/reports/render/$reportId': typeof AuthedReportsRenderReportIdRoute
   '/api/og/check/$token': typeof ApiOgCheckTokenRoute
+  '/api/og/pitch/$token': typeof ApiOgPitchTokenRoute
+  '/api/og/top/$slug': typeof ApiOgTopSlugRoute
   '/api/v1/brands/$brandId': typeof ApiV1BrandsBrandIdRouteWithChildren
   '/api/v1/competitors/$competitorId': typeof ApiV1CompetitorsCompetitorIdRoute
   '/api/v1/organizations/$organizationId': typeof ApiV1OrganizationsOrganizationIdRouteWithChildren
@@ -809,6 +907,8 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/settings/brands': typeof AuthedAppOrgOrgSettingsBrandsRoute
   '/app/org/$org/settings/mcp': typeof AuthedAppOrgOrgSettingsMcpRoute
   '/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
+  '/app/org/$org/settings/pitches': typeof AuthedAppOrgOrgSettingsPitchesRoute
+  '/app/org/$org/settings/report-branding': typeof AuthedAppOrgOrgSettingsReportBrandingRoute
   '/app/org/$org/settings/skill': typeof AuthedAppOrgOrgSettingsSkillRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
@@ -853,27 +953,37 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/change-password': typeof DotwellKnownChangePasswordRoute
   '/change-password': typeof AuthedChangePasswordRoute
   '/choose-plan': typeof AuthedChoosePlanRoute
+  '/email-updates': typeof AuthedEmailUpdatesRoute
   '/auth/authorize': typeof AuthAuthorizeRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/check/$token': typeof CheckTokenRoute
+  '/emails/$token': typeof EmailsTokenRoute
+  '/p/$token': typeof PTokenRoute
   '/r/$token': typeof RTokenRoute
+  '/top/$slug': typeof TopSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/check': typeof CheckIndexRoute
+  '/top': typeof TopIndexRoute
   '/.well-known/oauth-authorization-server/$': typeof DotwellKnownOauthAuthorizationServerSplatRoute
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
+  '/admin/leaderboards': typeof AuthedAdminLeaderboardsRoute
   '/admin/library': typeof AuthedAdminLibraryRoute
   '/admin/tools': typeof AuthedAdminToolsRoute
   '/admin/users': typeof AuthedAdminUsersRoute
   '/admin/workflows': typeof AuthedAdminWorkflowsRoute
   '/app/new': typeof AuthedAppNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/emails/$token': typeof ApiEmailsTokenRoute
   '/api/mcp/$': typeof ApiMcpSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/api/v1/me': typeof ApiV1MeRoute
@@ -889,6 +999,8 @@ export interface FileRoutesByTo {
   '/api/setup-status': typeof ApiSetupStatusIndexRoute
   '/reports/render/$reportId': typeof AuthedReportsRenderReportIdRoute
   '/api/og/check/$token': typeof ApiOgCheckTokenRoute
+  '/api/og/pitch/$token': typeof ApiOgPitchTokenRoute
+  '/api/og/top/$slug': typeof ApiOgTopSlugRoute
   '/api/v1/brands/$brandId': typeof ApiV1BrandsBrandIdRouteWithChildren
   '/api/v1/competitors/$competitorId': typeof ApiV1CompetitorsCompetitorIdRoute
   '/api/v1/organizations/$organizationId': typeof ApiV1OrganizationsOrganizationIdRouteWithChildren
@@ -915,6 +1027,8 @@ export interface FileRoutesByTo {
   '/app/org/$org/settings/brands': typeof AuthedAppOrgOrgSettingsBrandsRoute
   '/app/org/$org/settings/mcp': typeof AuthedAppOrgOrgSettingsMcpRoute
   '/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
+  '/app/org/$org/settings/pitches': typeof AuthedAppOrgOrgSettingsPitchesRoute
+  '/app/org/$org/settings/report-branding': typeof AuthedAppOrgOrgSettingsReportBrandingRoute
   '/app/org/$org/settings/skill': typeof AuthedAppOrgOrgSettingsSkillRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
@@ -961,11 +1075,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/change-password': typeof DotwellKnownChangePasswordRoute
   '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/app': typeof AuthedAppRouteWithChildren
   '/_authed/change-password': typeof AuthedChangePasswordRoute
   '/_authed/choose-plan': typeof AuthedChoosePlanRoute
+  '/_authed/email-updates': typeof AuthedEmailUpdatesRoute
   '/_authed/reports': typeof AuthedReportsRouteWithChildren
   '/auth/authorize': typeof AuthAuthorizeRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -973,18 +1089,26 @@ export interface FileRoutesById {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/check/$token': typeof CheckTokenRoute
+  '/emails/$token': typeof EmailsTokenRoute
+  '/p/$token': typeof PTokenRoute
   '/r/$token': typeof RTokenRoute
+  '/top/$slug': typeof TopSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/check/': typeof CheckIndexRoute
+  '/top/': typeof TopIndexRoute
   '/.well-known/oauth-authorization-server/$': typeof DotwellKnownOauthAuthorizationServerSplatRoute
   '/.well-known/oauth-protected-resource/$': typeof DotwellKnownOauthProtectedResourceSplatRoute
   '/_authed/accept-invitation/$invitationId': typeof AuthedAcceptInvitationInvitationIdRoute
+  '/_authed/admin/leaderboards': typeof AuthedAdminLeaderboardsRoute
   '/_authed/admin/library': typeof AuthedAdminLibraryRoute
   '/_authed/admin/tools': typeof AuthedAdminToolsRoute
   '/_authed/admin/users': typeof AuthedAdminUsersRoute
   '/_authed/admin/workflows': typeof AuthedAdminWorkflowsRoute
   '/_authed/app/new': typeof AuthedAppNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/emails/$token': typeof ApiEmailsTokenRoute
   '/api/mcp/$': typeof ApiMcpSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/api/v1/me': typeof ApiV1MeRoute
@@ -1001,6 +1125,8 @@ export interface FileRoutesById {
   '/_authed/app/org/$org': typeof AuthedAppOrgOrgRouteWithChildren
   '/_authed/reports/render/$reportId': typeof AuthedReportsRenderReportIdRoute
   '/api/og/check/$token': typeof ApiOgCheckTokenRoute
+  '/api/og/pitch/$token': typeof ApiOgPitchTokenRoute
+  '/api/og/top/$slug': typeof ApiOgTopSlugRoute
   '/api/v1/brands/$brandId': typeof ApiV1BrandsBrandIdRouteWithChildren
   '/api/v1/competitors/$competitorId': typeof ApiV1CompetitorsCompetitorIdRoute
   '/api/v1/organizations/$organizationId': typeof ApiV1OrganizationsOrganizationIdRouteWithChildren
@@ -1029,6 +1155,8 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/settings/brands': typeof AuthedAppOrgOrgSettingsBrandsRoute
   '/_authed/app/org/$org/settings/mcp': typeof AuthedAppOrgOrgSettingsMcpRoute
   '/_authed/app/org/$org/settings/members': typeof AuthedAppOrgOrgSettingsMembersRoute
+  '/_authed/app/org/$org/settings/pitches': typeof AuthedAppOrgOrgSettingsPitchesRoute
+  '/_authed/app/org/$org/settings/report-branding': typeof AuthedAppOrgOrgSettingsReportBrandingRoute
   '/_authed/app/org/$org/settings/skill': typeof AuthedAppOrgOrgSettingsSkillRoute
   '/api/v1/brands/$brandId/citations/domains': typeof ApiV1BrandsBrandIdCitationsDomainsRoute
   '/api/v1/brands/$brandId/citations/urls': typeof ApiV1BrandsBrandIdCitationsUrlsRoute
@@ -1075,11 +1203,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/sitemap.xml'
     | '/.well-known/change-password'
     | '/admin'
     | '/app'
     | '/change-password'
     | '/choose-plan'
+    | '/email-updates'
     | '/reports'
     | '/auth/authorize'
     | '/auth/forgot-password'
@@ -1087,18 +1217,26 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/blog/$slug'
     | '/check/$token'
+    | '/emails/$token'
+    | '/p/$token'
     | '/r/$token'
+    | '/top/$slug'
+    | '/blog/'
     | '/check/'
+    | '/top/'
     | '/.well-known/oauth-authorization-server/$'
     | '/.well-known/oauth-protected-resource/$'
     | '/accept-invitation/$invitationId'
+    | '/admin/leaderboards'
     | '/admin/library'
     | '/admin/tools'
     | '/admin/users'
     | '/admin/workflows'
     | '/app/new'
     | '/api/auth/$'
+    | '/api/emails/$token'
     | '/api/mcp/$'
     | '/api/v1/$'
     | '/api/v1/me'
@@ -1115,6 +1253,8 @@ export interface FileRouteTypes {
     | '/app/org/$org'
     | '/reports/render/$reportId'
     | '/api/og/check/$token'
+    | '/api/og/pitch/$token'
+    | '/api/og/top/$slug'
     | '/api/v1/brands/$brandId'
     | '/api/v1/competitors/$competitorId'
     | '/api/v1/organizations/$organizationId'
@@ -1143,6 +1283,8 @@ export interface FileRouteTypes {
     | '/app/org/$org/settings/brands'
     | '/app/org/$org/settings/mcp'
     | '/app/org/$org/settings/members'
+    | '/app/org/$org/settings/pitches'
+    | '/app/org/$org/settings/report-branding'
     | '/app/org/$org/settings/skill'
     | '/api/v1/brands/$brandId/citations/domains'
     | '/api/v1/brands/$brandId/citations/urls'
@@ -1187,27 +1329,37 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sitemap.xml'
     | '/.well-known/change-password'
     | '/change-password'
     | '/choose-plan'
+    | '/email-updates'
     | '/auth/authorize'
     | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/logout'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/blog/$slug'
     | '/check/$token'
+    | '/emails/$token'
+    | '/p/$token'
     | '/r/$token'
+    | '/top/$slug'
+    | '/blog'
     | '/check'
+    | '/top'
     | '/.well-known/oauth-authorization-server/$'
     | '/.well-known/oauth-protected-resource/$'
     | '/accept-invitation/$invitationId'
+    | '/admin/leaderboards'
     | '/admin/library'
     | '/admin/tools'
     | '/admin/users'
     | '/admin/workflows'
     | '/app/new'
     | '/api/auth/$'
+    | '/api/emails/$token'
     | '/api/mcp/$'
     | '/api/v1/$'
     | '/api/v1/me'
@@ -1223,6 +1375,8 @@ export interface FileRouteTypes {
     | '/api/setup-status'
     | '/reports/render/$reportId'
     | '/api/og/check/$token'
+    | '/api/og/pitch/$token'
+    | '/api/og/top/$slug'
     | '/api/v1/brands/$brandId'
     | '/api/v1/competitors/$competitorId'
     | '/api/v1/organizations/$organizationId'
@@ -1249,6 +1403,8 @@ export interface FileRouteTypes {
     | '/app/org/$org/settings/brands'
     | '/app/org/$org/settings/mcp'
     | '/app/org/$org/settings/members'
+    | '/app/org/$org/settings/pitches'
+    | '/app/org/$org/settings/report-branding'
     | '/app/org/$org/settings/skill'
     | '/api/v1/brands/$brandId/citations/domains'
     | '/api/v1/brands/$brandId/citations/urls'
@@ -1294,11 +1450,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authed'
+    | '/sitemap.xml'
     | '/.well-known/change-password'
     | '/_authed/admin'
     | '/_authed/app'
     | '/_authed/change-password'
     | '/_authed/choose-plan'
+    | '/_authed/email-updates'
     | '/_authed/reports'
     | '/auth/authorize'
     | '/auth/forgot-password'
@@ -1306,18 +1464,26 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/blog/$slug'
     | '/check/$token'
+    | '/emails/$token'
+    | '/p/$token'
     | '/r/$token'
+    | '/top/$slug'
+    | '/blog/'
     | '/check/'
+    | '/top/'
     | '/.well-known/oauth-authorization-server/$'
     | '/.well-known/oauth-protected-resource/$'
     | '/_authed/accept-invitation/$invitationId'
+    | '/_authed/admin/leaderboards'
     | '/_authed/admin/library'
     | '/_authed/admin/tools'
     | '/_authed/admin/users'
     | '/_authed/admin/workflows'
     | '/_authed/app/new'
     | '/api/auth/$'
+    | '/api/emails/$token'
     | '/api/mcp/$'
     | '/api/v1/$'
     | '/api/v1/me'
@@ -1334,6 +1500,8 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org'
     | '/_authed/reports/render/$reportId'
     | '/api/og/check/$token'
+    | '/api/og/pitch/$token'
+    | '/api/og/top/$slug'
     | '/api/v1/brands/$brandId'
     | '/api/v1/competitors/$competitorId'
     | '/api/v1/organizations/$organizationId'
@@ -1362,6 +1530,8 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/settings/brands'
     | '/_authed/app/org/$org/settings/mcp'
     | '/_authed/app/org/$org/settings/members'
+    | '/_authed/app/org/$org/settings/pitches'
+    | '/_authed/app/org/$org/settings/report-branding'
     | '/_authed/app/org/$org/settings/skill'
     | '/api/v1/brands/$brandId/citations/domains'
     | '/api/v1/brands/$brandId/citations/urls'
@@ -1408,6 +1578,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DotwellKnownChangePasswordRoute: typeof DotwellKnownChangePasswordRoute
   AuthAuthorizeRoute: typeof AuthAuthorizeRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
@@ -1415,12 +1586,19 @@ export interface RootRouteChildren {
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   CheckTokenRoute: typeof CheckTokenRoute
+  EmailsTokenRoute: typeof EmailsTokenRoute
+  PTokenRoute: typeof PTokenRoute
   RTokenRoute: typeof RTokenRoute
+  TopSlugRoute: typeof TopSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   CheckIndexRoute: typeof CheckIndexRoute
+  TopIndexRoute: typeof TopIndexRoute
   DotwellKnownOauthAuthorizationServerSplatRoute: typeof DotwellKnownOauthAuthorizationServerSplatRoute
   DotwellKnownOauthProtectedResourceSplatRoute: typeof DotwellKnownOauthProtectedResourceSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiEmailsTokenRoute: typeof ApiEmailsTokenRoute
   ApiMcpSplatRoute: typeof ApiMcpSplatRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
   ApiV1MeRoute: typeof ApiV1MeRoute
@@ -1432,6 +1610,8 @@ export interface RootRouteChildren {
   ApiOgIndexRoute: typeof ApiOgIndexRoute
   ApiSetupStatusIndexRoute: typeof ApiSetupStatusIndexRoute
   ApiOgCheckTokenRoute: typeof ApiOgCheckTokenRoute
+  ApiOgPitchTokenRoute: typeof ApiOgPitchTokenRoute
+  ApiOgTopSlugRoute: typeof ApiOgTopSlugRoute
   ApiV1BrandsBrandIdRoute: typeof ApiV1BrandsBrandIdRouteWithChildren
   ApiV1CompetitorsCompetitorIdRoute: typeof ApiV1CompetitorsCompetitorIdRoute
   ApiV1OrganizationsOrganizationIdRoute: typeof ApiV1OrganizationsOrganizationIdRouteWithChildren
@@ -1460,6 +1640,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/change-password': {
@@ -1495,6 +1682,13 @@ declare module '@tanstack/react-router' {
       path: '/choose-plan'
       fullPath: '/choose-plan'
       preLoaderRoute: typeof AuthedChoosePlanRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/email-updates': {
+      id: '/_authed/email-updates'
+      path: '/email-updates'
+      fullPath: '/email-updates'
+      preLoaderRoute: typeof AuthedEmailUpdatesRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/reports': {
@@ -1546,6 +1740,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/check/': {
       id: '/check/'
       path: '/check'
@@ -1560,11 +1768,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/emails/$token': {
+      id: '/emails/$token'
+      path: '/emails/$token'
+      fullPath: '/emails/$token'
+      preLoaderRoute: typeof EmailsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$token': {
+      id: '/p/$token'
+      path: '/p/$token'
+      fullPath: '/p/$token'
+      preLoaderRoute: typeof PTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/r/$token': {
       id: '/r/$token'
       path: '/r/$token'
       fullPath: '/r/$token'
       preLoaderRoute: typeof RTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/top/': {
+      id: '/top/'
+      path: '/top'
+      fullPath: '/top/'
+      preLoaderRoute: typeof TopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/top/$slug': {
+      id: '/top/$slug'
+      path: '/top/$slug'
+      fullPath: '/top/$slug'
+      preLoaderRoute: typeof TopSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-authorization-server/': {
@@ -1607,6 +1843,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthedAdminIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/leaderboards': {
+      id: '/_authed/admin/leaderboards'
+      path: '/leaderboards'
+      fullPath: '/admin/leaderboards'
+      preLoaderRoute: typeof AuthedAdminLeaderboardsRouteImport
       parentRoute: typeof AuthedAdminRoute
     }
     '/_authed/admin/library': {
@@ -1663,6 +1906,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/emails/$token': {
+      id: '/api/emails/$token'
+      path: '/api/emails/$token'
+      fullPath: '/api/emails/$token'
+      preLoaderRoute: typeof ApiEmailsTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health/': {
@@ -1740,6 +1990,20 @@ declare module '@tanstack/react-router' {
       path: '/api/og/check/$token'
       fullPath: '/api/og/check/$token'
       preLoaderRoute: typeof ApiOgCheckTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/og/pitch/$token': {
+      id: '/api/og/pitch/$token'
+      path: '/api/og/pitch/$token'
+      fullPath: '/api/og/pitch/$token'
+      preLoaderRoute: typeof ApiOgPitchTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/og/top/$slug': {
+      id: '/api/og/top/$slug'
+      path: '/api/og/top/$slug'
+      fullPath: '/api/og/top/$slug'
+      preLoaderRoute: typeof ApiOgTopSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/brands/': {
@@ -1943,6 +2207,20 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/app/org/$org/settings/members'
       preLoaderRoute: typeof AuthedAppOrgOrgSettingsMembersRouteImport
+      parentRoute: typeof AuthedAppOrgOrgSettingsRoute
+    }
+    '/_authed/app/org/$org/settings/pitches': {
+      id: '/_authed/app/org/$org/settings/pitches'
+      path: '/pitches'
+      fullPath: '/app/org/$org/settings/pitches'
+      preLoaderRoute: typeof AuthedAppOrgOrgSettingsPitchesRouteImport
+      parentRoute: typeof AuthedAppOrgOrgSettingsRoute
+    }
+    '/_authed/app/org/$org/settings/report-branding': {
+      id: '/_authed/app/org/$org/settings/report-branding'
+      path: '/report-branding'
+      fullPath: '/app/org/$org/settings/report-branding'
+      preLoaderRoute: typeof AuthedAppOrgOrgSettingsReportBrandingRouteImport
       parentRoute: typeof AuthedAppOrgOrgSettingsRoute
     }
     '/_authed/app/org/$org/settings/skill': {
@@ -2229,6 +2507,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedAdminRouteChildren {
+  AuthedAdminLeaderboardsRoute: typeof AuthedAdminLeaderboardsRoute
   AuthedAdminLibraryRoute: typeof AuthedAdminLibraryRoute
   AuthedAdminToolsRoute: typeof AuthedAdminToolsRoute
   AuthedAdminUsersRoute: typeof AuthedAdminUsersRoute
@@ -2237,6 +2516,7 @@ interface AuthedAdminRouteChildren {
 }
 
 const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminLeaderboardsRoute: AuthedAdminLeaderboardsRoute,
   AuthedAdminLibraryRoute: AuthedAdminLibraryRoute,
   AuthedAdminToolsRoute: AuthedAdminToolsRoute,
   AuthedAdminUsersRoute: AuthedAdminUsersRoute,
@@ -2255,6 +2535,8 @@ interface AuthedAppOrgOrgSettingsRouteChildren {
   AuthedAppOrgOrgSettingsBrandsRoute: typeof AuthedAppOrgOrgSettingsBrandsRoute
   AuthedAppOrgOrgSettingsMcpRoute: typeof AuthedAppOrgOrgSettingsMcpRoute
   AuthedAppOrgOrgSettingsMembersRoute: typeof AuthedAppOrgOrgSettingsMembersRoute
+  AuthedAppOrgOrgSettingsPitchesRoute: typeof AuthedAppOrgOrgSettingsPitchesRoute
+  AuthedAppOrgOrgSettingsReportBrandingRoute: typeof AuthedAppOrgOrgSettingsReportBrandingRoute
   AuthedAppOrgOrgSettingsSkillRoute: typeof AuthedAppOrgOrgSettingsSkillRoute
   AuthedAppOrgOrgSettingsIndexRoute: typeof AuthedAppOrgOrgSettingsIndexRoute
 }
@@ -2267,6 +2549,9 @@ const AuthedAppOrgOrgSettingsRouteChildren: AuthedAppOrgOrgSettingsRouteChildren
     AuthedAppOrgOrgSettingsBrandsRoute: AuthedAppOrgOrgSettingsBrandsRoute,
     AuthedAppOrgOrgSettingsMcpRoute: AuthedAppOrgOrgSettingsMcpRoute,
     AuthedAppOrgOrgSettingsMembersRoute: AuthedAppOrgOrgSettingsMembersRoute,
+    AuthedAppOrgOrgSettingsPitchesRoute: AuthedAppOrgOrgSettingsPitchesRoute,
+    AuthedAppOrgOrgSettingsReportBrandingRoute:
+      AuthedAppOrgOrgSettingsReportBrandingRoute,
     AuthedAppOrgOrgSettingsSkillRoute: AuthedAppOrgOrgSettingsSkillRoute,
     AuthedAppOrgOrgSettingsIndexRoute: AuthedAppOrgOrgSettingsIndexRoute,
   }
@@ -2440,6 +2725,7 @@ interface AuthedRouteChildren {
   AuthedAppRoute: typeof AuthedAppRouteWithChildren
   AuthedChangePasswordRoute: typeof AuthedChangePasswordRoute
   AuthedChoosePlanRoute: typeof AuthedChoosePlanRoute
+  AuthedEmailUpdatesRoute: typeof AuthedEmailUpdatesRoute
   AuthedReportsRoute: typeof AuthedReportsRouteWithChildren
   AuthedAcceptInvitationInvitationIdRoute: typeof AuthedAcceptInvitationInvitationIdRoute
 }
@@ -2449,6 +2735,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAppRoute: AuthedAppRouteWithChildren,
   AuthedChangePasswordRoute: AuthedChangePasswordRoute,
   AuthedChoosePlanRoute: AuthedChoosePlanRoute,
+  AuthedEmailUpdatesRoute: AuthedEmailUpdatesRoute,
   AuthedReportsRoute: AuthedReportsRouteWithChildren,
   AuthedAcceptInvitationInvitationIdRoute:
     AuthedAcceptInvitationInvitationIdRoute,
@@ -2515,6 +2802,7 @@ const ApiV1PromptsPromptIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   DotwellKnownChangePasswordRoute: DotwellKnownChangePasswordRoute,
   AuthAuthorizeRoute: AuthAuthorizeRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
@@ -2522,14 +2810,21 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLogoutRoute: AuthLogoutRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  BlogSlugRoute: BlogSlugRoute,
   CheckTokenRoute: CheckTokenRoute,
+  EmailsTokenRoute: EmailsTokenRoute,
+  PTokenRoute: PTokenRoute,
   RTokenRoute: RTokenRoute,
+  TopSlugRoute: TopSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   CheckIndexRoute: CheckIndexRoute,
+  TopIndexRoute: TopIndexRoute,
   DotwellKnownOauthAuthorizationServerSplatRoute:
     DotwellKnownOauthAuthorizationServerSplatRoute,
   DotwellKnownOauthProtectedResourceSplatRoute:
     DotwellKnownOauthProtectedResourceSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiEmailsTokenRoute: ApiEmailsTokenRoute,
   ApiMcpSplatRoute: ApiMcpSplatRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
   ApiV1MeRoute: ApiV1MeRoute,
@@ -2543,6 +2838,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOgIndexRoute: ApiOgIndexRoute,
   ApiSetupStatusIndexRoute: ApiSetupStatusIndexRoute,
   ApiOgCheckTokenRoute: ApiOgCheckTokenRoute,
+  ApiOgPitchTokenRoute: ApiOgPitchTokenRoute,
+  ApiOgTopSlugRoute: ApiOgTopSlugRoute,
   ApiV1BrandsBrandIdRoute: ApiV1BrandsBrandIdRouteWithChildren,
   ApiV1CompetitorsCompetitorIdRoute: ApiV1CompetitorsCompetitorIdRoute,
   ApiV1OrganizationsOrganizationIdRoute:
