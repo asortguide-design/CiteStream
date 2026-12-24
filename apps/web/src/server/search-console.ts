@@ -1,6 +1,7 @@
 /** Google Search Console over plain HTTP: how Google ranked a site its owner has given us access to. */
 import type { KeywordData, KeywordMonth, RankedKeyword } from "@workspace/lib/search-data/types";
 import { z } from "zod";
+import type { AiVisitsWindow, VisitRow } from "@/lib/ai-overviews";
 import { keywordData } from "@/lib/search-csv";
 import { accessToken, GOOGLE_TOKEN_URL, GoogleApiError, googleRequest, type ServiceAccount } from "@/server/google-api";
 
@@ -159,4 +160,57 @@ export async function fetchConsoleKeywords(
 		...keywordData(queries.map((row) => toKeyword(row, pageOf.get(row.keys[0]) ?? null))),
 		history: history.filter((month) => month.total > 0),
 	};
+}
+
+const visitsSchema = z.object({
+	rows: z
+		.array(
+			z.object({
+				keys: z.array(z.string()).min(1),
+				clicks: z.number().nonnegative(),
+				impressions: z.number().nonnegative(),
+			}),
+		)
+		.default([]),
+});
+
+/**
+ * How Google's AI answers (AI Overviews and AI Mode, which it counts together) showed the site.
+ * `scope: "generativeAi"` is what limits a report to them. Google gives no search terms and no position for these.
+ */
+export async function fetchAiVisits(
+	account: ServiceAccount,
+	propertyUrl: string,
+	window: AiVisitsWindow,
+	endpoints: ConsoleEndpoints = GOOGLE,
+) {
+	const token = await accessToken(account, SCOPE, endpoints.tokenUrl);
+	const url = `${endpoints.dataUrl}/webmasters/v3/sites/${encodeURIComponent(propertyUrl)}/searchAnalytics/query`;
+	const report = async (
+		startDate: string,
+		dimension: string,
+		scope: "generativeAi" | "overall",
+	): Promise<VisitRow[]> => {
+		const body = {
+			startDate,
+			endDate: window.to,
+			dimensions: [dimension],
+			type: "web",
+			scope,
+			rowLimit: ROW_LIMIT,
+		};
+		const parsed = visitsSchema.safeParse(await googleRequest(url, token, body));
+		if (!parsed.success) throw new GoogleApiError("unknown");
+		return parsed.data.rows.map(({ keys, clicks, impressions }) => ({ key: keys[0], clicks, impressions }));
+	};
+
+	const dailyFrom = window.previousFrom ?? window.from;
+	const [ai, all, pages, countries, devices] = await Promise.all([
+		report(dailyFrom, "date", "generativeAi"),
+		report(dailyFrom, "date", "overall"),
+		report(window.from, "page", "generativeAi"),
+		report(window.from, "country", "generativeAi"),
+		report(window.from, "device", "generativeAi"),
+	]);
+	return { ai, all, pages, countries, devices };
 }

@@ -123,7 +123,12 @@ function Sources({ sources }: { sources: SearchSources }) {
 				<Source
 					name={m.google_search_console()}
 					blurb={m.console_blurb()}
-					gives={[m.console_gives_keywords(), m.console_gives_backlinks(), m.console_gives_rivals()]}
+					gives={[
+						m.console_gives_ai_overviews(),
+						m.console_gives_keywords(),
+						m.console_gives_backlinks(),
+						m.console_gives_rivals(),
+					]}
 					on={consoleOn}
 					onTurn={(on) => turn.mutate({ provider: "search_console", on })}
 				>
@@ -133,6 +138,7 @@ function Sources({ sources }: { sources: SearchSources }) {
 					name={m.source_dataforseo()}
 					blurb={m.dataforseo_blurb()}
 					gives={[
+						m.dataforseo_gives_ai_overviews(),
 						m.dataforseo_gives_keywords(),
 						m.dataforseo_gives_backlinks(),
 						m.dataforseo_costs({

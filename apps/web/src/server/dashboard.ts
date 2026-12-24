@@ -1,44 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireBrandSession } from "@/lib/auth/helpers";
-import { brandOf, LANDSCAPE_METRICS, type Landscape, type LandscapeMetric } from "@/lib/landscape";
 import { lookbackSchema } from "@/lib/lookback";
-import { type RivalAhead, rivalAhead } from "@/lib/overview-headline";
 import { promptScopeFields, promptScopeOf } from "@/lib/prompt-scope";
-import { getMentionTotals, getPerPromptDailyCompetitors, getPerPromptRunStats } from "@/lib/rollup-read";
-import { getCompetitiveLandscape } from "@/server/analytics-core";
-import { resolveBrandWindow } from "@/server/brand-window";
-import { resolveFilteredPrompts } from "@/server/prompt-resolution";
+import { type DashboardSummaryResponse, getDashboardSummary } from "@/server/dashboard-core";
 
-export interface OverviewCard {
-	/** The latest plotted point, so the number matches the right end of the card's line. */
-	value: number | null;
-	/** From the first plotted point of the period to the last; null with fewer than two. */
-	change: number | null;
-	series: { date: string; value: number | null }[];
-}
-
-export interface DashboardSummaryResponse {
-	totalPrompts: number;
-	totalRuns: number;
-	lastUpdatedAt: string | null;
-	/** Shares are fractions of 1; position is an average place, 1 being named first. */
-	cards: Record<LandscapeMetric, OverviewCard>;
-	landscape: Landscape;
-	/** Over every answer in the period; null when no rival leads the brand on any question. */
-	rivalAhead: RivalAhead | null;
-}
-
-function card(series: OverviewCard["series"]): OverviewCard {
-	const plotted = series.filter((point) => point.value !== null);
-	const first = plotted[0]?.value ?? null;
-	const last = plotted.at(-1)?.value ?? null;
-	return {
-		value: last,
-		change: plotted.length > 1 && first !== null && last !== null ? last - first : null,
-		series,
-	};
-}
+export type { DashboardSummaryResponse, OverviewCard } from "@/server/dashboard-core";
 
 export const getDashboardSummaryFn = createServerFn({ method: "GET" })
 	.validator(
@@ -53,34 +20,9 @@ export const getDashboardSummaryFn = createServerFn({ method: "GET" })
 	.handler(async ({ data }): Promise<DashboardSummaryResponse> => {
 		await requireBrandSession(data.brandId);
 
-		const { timezone, fromDateStr, toDateStr } = await resolveBrandWindow(data.brandId, data.lookback, data.timezone);
-		const window = { from: fromDateStr, to: toDateStr, timezone };
-		const filters = { model: data.model, ...promptScopeOf(data) };
-		const [landscape, prompts] = await Promise.all([
-			getCompetitiveLandscape(data.brandId, window, filters),
-			resolveFilteredPrompts(data.brandId, promptScopeOf(data)),
-		]);
-		const scope = { ...window, brandId: data.brandId, promptIds: prompts.map((x) => x.id), model: data.model };
-		const [totals, perPrompt, perPromptRivals] = await Promise.all([
-			getMentionTotals(scope),
-			getPerPromptRunStats(scope),
-			getPerPromptDailyCompetitors(scope),
-		]);
-		// Every card is the brand's own line in the landscape, so each matches its row and its page.
-		const brand = brandOf(landscape);
-		const cards = Object.fromEntries(
-			LANDSCAPE_METRICS.map((metric) => [
-				metric,
-				card(landscape.dates.map((date, i) => ({ date, value: brand.series[metric][i] }))),
-			]),
-		) as DashboardSummaryResponse["cards"];
-
-		return {
-			totalPrompts: prompts.length,
-			totalRuns: totals.runs,
-			lastUpdatedAt: totals.last_run_at,
-			cards,
-			landscape,
-			rivalAhead: rivalAhead(perPrompt, perPromptRivals),
-		};
+		return getDashboardSummary(data.brandId, {
+			lookback: data.lookback,
+			timezone: data.timezone,
+			filters: { model: data.model, ...promptScopeOf(data) },
+		});
 	});

@@ -36,6 +36,7 @@ import {
 	IconSchool,
 	IconSearch,
 	IconSitemap,
+	IconSparkles,
 	IconSpeakerphone,
 	IconStethoscope,
 	IconTarget,
@@ -142,6 +143,11 @@ export function brandNavGroups(organization: OrganizationSummary, brand: Brand):
 			hint: m.stage_search_hint(),
 			icon: IconSearch,
 			items: [
+				{
+					title: m.google_ai_overviews(),
+					link: { to: "/app/org/$org/brand/$brand/ai-overviews", params },
+					icon: IconSparkles,
+				},
 				{ title: m.keywords(), link: { to: "/app/org/$org/brand/$brand/keywords", params }, icon: IconListSearch },
 				{ title: m.backlinks(), link: { to: "/app/org/$org/brand/$brand/backlinks", params }, icon: IconLinkPlus },
 				{

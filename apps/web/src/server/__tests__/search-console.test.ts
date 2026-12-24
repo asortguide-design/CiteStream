@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { fetchConsoleKeywords, findProperty } from "@/server/search-console";
+import { fetchAiVisits, fetchConsoleKeywords, findProperty } from "@/server/search-console";
 
 const { privateKey } = generateKeyPairSync("rsa", {
 	modulusLength: 2048,
@@ -15,6 +15,7 @@ interface Asked {
 	startDate: string;
 	endDate: string;
 	dimensions: string[];
+	scope?: string;
 }
 
 let server: Server;
@@ -121,5 +122,31 @@ describe("fetchConsoleKeywords", () => {
 		const months = asked.filter(({ body }) => body.startDate.endsWith("-01")).map(({ body }) => body.startDate);
 		expect(months).toContain("2026-10-01");
 		expect(months).not.toContain("2026-11-01");
+	});
+});
+
+describe("fetchAiVisits", () => {
+	it("limits every report to AI answers, except the one for all Google clicks", async () => {
+		// Google sends no position with these rows.
+		report = ({ dimensions, scope: limit }) => [
+			{ keys: [`${limit} ${dimensions[0]}`], clicks: 1, impressions: 9, ctr: 0.1 },
+		];
+		const window = { from: "2026-12-15", to: "2026-12-21", days: 7, previousFrom: "2026-12-08" };
+		const visits = await fetchAiVisits(account, "sc-domain:acme.example", window, endpoints);
+		const row = (key: string) => [{ key, clicks: 1, impressions: 9 }];
+		expect(visits).toEqual({
+			ai: row("generativeAi date"),
+			all: row("overall date"),
+			pages: row("generativeAi page"),
+			countries: row("generativeAi country"),
+			devices: row("generativeAi device"),
+		});
+		expect(asked.map(({ body }) => `${body.dimensions[0]} ${body.startDate} ${body.endDate}`).sort()).toEqual([
+			"country 2026-12-15 2026-12-21",
+			"date 2026-12-08 2026-12-21",
+			"date 2026-12-08 2026-12-21",
+			"device 2026-12-15 2026-12-21",
+			"page 2026-12-15 2026-12-21",
+		]);
 	});
 });

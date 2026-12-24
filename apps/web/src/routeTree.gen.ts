@@ -104,6 +104,7 @@ import { Route as AuthedAppOrgOrgBrandBrandIndexRouteImport } from './routes/_au
 import { Route as AuthedAppOrgOrgBrandBrandSplatRouteImport } from './routes/_authed/app/org/$org/brand/$brand/$'
 import { Route as AuthedAppOrgOrgBrandBrandActionsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/actions'
 import { Route as AuthedAppOrgOrgBrandBrandActivityRouteImport } from './routes/_authed/app/org/$org/brand/$brand/activity'
+import { Route as AuthedAppOrgOrgBrandBrandAiOverviewsRouteImport } from './routes/_authed/app/org/$org/brand/$brand/ai-overviews'
 import { Route as AuthedAppOrgOrgBrandBrandAutopilotRouteImport } from './routes/_authed/app/org/$org/brand/$brand/autopilot'
 import { Route as AuthedAppOrgOrgBrandBrandBacklinksRouteImport } from './routes/_authed/app/org/$org/brand/$brand/backlinks'
 import { Route as AuthedAppOrgOrgBrandBrandChangesRouteImport } from './routes/_authed/app/org/$org/brand/$brand/changes'
@@ -644,6 +645,12 @@ const AuthedAppOrgOrgBrandBrandActivityRoute =
     path: '/activity',
     getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
   } as any)
+const AuthedAppOrgOrgBrandBrandAiOverviewsRoute =
+  AuthedAppOrgOrgBrandBrandAiOverviewsRouteImport.update({
+    id: '/ai-overviews',
+    path: '/ai-overviews',
+    getParentRoute: () => AuthedAppOrgOrgBrandBrandRoute,
+  } as any)
 const AuthedAppOrgOrgBrandBrandAutopilotRoute =
   AuthedAppOrgOrgBrandBrandAutopilotRouteImport.update({
     id: '/autopilot',
@@ -919,6 +926,7 @@ export interface FileRoutesByFullPath {
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
   '/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
   '/app/org/$org/brand/$brand/activity': typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  '/app/org/$org/brand/$brand/ai-overviews': typeof AuthedAppOrgOrgBrandBrandAiOverviewsRoute
   '/app/org/$org/brand/$brand/autopilot': typeof AuthedAppOrgOrgBrandBrandAutopilotRoute
   '/app/org/$org/brand/$brand/backlinks': typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
   '/app/org/$org/brand/$brand/changes': typeof AuthedAppOrgOrgBrandBrandChangesRoute
@@ -1039,6 +1047,7 @@ export interface FileRoutesByTo {
   '/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
   '/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
   '/app/org/$org/brand/$brand/activity': typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  '/app/org/$org/brand/$brand/ai-overviews': typeof AuthedAppOrgOrgBrandBrandAiOverviewsRoute
   '/app/org/$org/brand/$brand/autopilot': typeof AuthedAppOrgOrgBrandBrandAutopilotRoute
   '/app/org/$org/brand/$brand/backlinks': typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
   '/app/org/$org/brand/$brand/changes': typeof AuthedAppOrgOrgBrandBrandChangesRoute
@@ -1167,6 +1176,7 @@ export interface FileRoutesById {
   '/_authed/app/org/$org/brand/$brand/$': typeof AuthedAppOrgOrgBrandBrandSplatRoute
   '/_authed/app/org/$org/brand/$brand/actions': typeof AuthedAppOrgOrgBrandBrandActionsRoute
   '/_authed/app/org/$org/brand/$brand/activity': typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  '/_authed/app/org/$org/brand/$brand/ai-overviews': typeof AuthedAppOrgOrgBrandBrandAiOverviewsRoute
   '/_authed/app/org/$org/brand/$brand/autopilot': typeof AuthedAppOrgOrgBrandBrandAutopilotRoute
   '/_authed/app/org/$org/brand/$brand/backlinks': typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
   '/_authed/app/org/$org/brand/$brand/changes': typeof AuthedAppOrgOrgBrandBrandChangesRoute
@@ -1295,6 +1305,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/$'
     | '/app/org/$org/brand/$brand/actions'
     | '/app/org/$org/brand/$brand/activity'
+    | '/app/org/$org/brand/$brand/ai-overviews'
     | '/app/org/$org/brand/$brand/autopilot'
     | '/app/org/$org/brand/$brand/backlinks'
     | '/app/org/$org/brand/$brand/changes'
@@ -1415,6 +1426,7 @@ export interface FileRouteTypes {
     | '/app/org/$org/brand/$brand/$'
     | '/app/org/$org/brand/$brand/actions'
     | '/app/org/$org/brand/$brand/activity'
+    | '/app/org/$org/brand/$brand/ai-overviews'
     | '/app/org/$org/brand/$brand/autopilot'
     | '/app/org/$org/brand/$brand/backlinks'
     | '/app/org/$org/brand/$brand/changes'
@@ -1542,6 +1554,7 @@ export interface FileRouteTypes {
     | '/_authed/app/org/$org/brand/$brand/$'
     | '/_authed/app/org/$org/brand/$brand/actions'
     | '/_authed/app/org/$org/brand/$brand/activity'
+    | '/_authed/app/org/$org/brand/$brand/ai-overviews'
     | '/_authed/app/org/$org/brand/$brand/autopilot'
     | '/_authed/app/org/$org/brand/$brand/backlinks'
     | '/_authed/app/org/$org/brand/$brand/changes'
@@ -2293,6 +2306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandActivityRouteImport
       parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
     }
+    '/_authed/app/org/$org/brand/$brand/ai-overviews': {
+      id: '/_authed/app/org/$org/brand/$brand/ai-overviews'
+      path: '/ai-overviews'
+      fullPath: '/app/org/$org/brand/$brand/ai-overviews'
+      preLoaderRoute: typeof AuthedAppOrgOrgBrandBrandAiOverviewsRouteImport
+      parentRoute: typeof AuthedAppOrgOrgBrandBrandRoute
+    }
     '/_authed/app/org/$org/brand/$brand/autopilot': {
       id: '/_authed/app/org/$org/brand/$brand/autopilot'
       path: '/autopilot'
@@ -2565,6 +2585,7 @@ interface AuthedAppOrgOrgBrandBrandRouteChildren {
   AuthedAppOrgOrgBrandBrandSplatRoute: typeof AuthedAppOrgOrgBrandBrandSplatRoute
   AuthedAppOrgOrgBrandBrandActionsRoute: typeof AuthedAppOrgOrgBrandBrandActionsRoute
   AuthedAppOrgOrgBrandBrandActivityRoute: typeof AuthedAppOrgOrgBrandBrandActivityRoute
+  AuthedAppOrgOrgBrandBrandAiOverviewsRoute: typeof AuthedAppOrgOrgBrandBrandAiOverviewsRoute
   AuthedAppOrgOrgBrandBrandAutopilotRoute: typeof AuthedAppOrgOrgBrandBrandAutopilotRoute
   AuthedAppOrgOrgBrandBrandBacklinksRoute: typeof AuthedAppOrgOrgBrandBrandBacklinksRoute
   AuthedAppOrgOrgBrandBrandChangesRoute: typeof AuthedAppOrgOrgBrandBrandChangesRoute
@@ -2605,6 +2626,8 @@ const AuthedAppOrgOrgBrandBrandRouteChildren: AuthedAppOrgOrgBrandBrandRouteChil
       AuthedAppOrgOrgBrandBrandActionsRoute,
     AuthedAppOrgOrgBrandBrandActivityRoute:
       AuthedAppOrgOrgBrandBrandActivityRoute,
+    AuthedAppOrgOrgBrandBrandAiOverviewsRoute:
+      AuthedAppOrgOrgBrandBrandAiOverviewsRoute,
     AuthedAppOrgOrgBrandBrandAutopilotRoute:
       AuthedAppOrgOrgBrandBrandAutopilotRoute,
     AuthedAppOrgOrgBrandBrandBacklinksRoute:

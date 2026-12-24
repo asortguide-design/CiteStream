@@ -160,6 +160,15 @@ export async function getMentionTotals(scope: AnalyticsScope): Promise<MentionTo
 	return row;
 }
 
+export async function getFirstRunAt(scope: AnalyticsScope): Promise<string | null> {
+	const [row] = await queryPg<{ first_run_at: string | null }>(sql`
+		SELECT ${isoInstant(sql`min(first_run_at)`)} AS first_run_at
+		FROM rollup_prompt_runs
+		WHERE ${rollupScope(scope)}
+	`);
+	return row.first_run_at;
+}
+
 export async function getPerPromptDailyRuns(scope: AnalyticsScope): Promise<PerPromptDailyRuns[]> {
 	return queryPg<PerPromptDailyRuns>(sql`
 		SELECT prompt_id, ${localDate(sql`bucket`, scope.timezone)} AS date, ${runSums}

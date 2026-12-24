@@ -17,7 +17,6 @@ const keyOf = (index: number) => `c${index}`;
 
 const LINE = {
 	type: "monotone",
-	dot: false,
 	connectNulls: true,
 	isAnimationActive: false,
 	strokeLinecap: "round",
@@ -40,6 +39,8 @@ export function CompanyTrendChart({
 	height?: number | "fill";
 }) {
 	const fill = height === "fill";
+	// One day is no line at all, so it shows as a dot.
+	const dot = dates.length === 1 ? { r: 3 } : false;
 	const config: ChartConfig = Object.fromEntries(
 		companies.map((c, i) => [keyOf(i), { label: c.name, color: c.color }]),
 	);
@@ -104,6 +105,7 @@ export function CompanyTrendChart({
 									<Line
 										key={c.name}
 										{...LINE}
+										dot={dot}
 										dataKey={keyOf(i)}
 										stroke={`var(--color-${keyOf(i)})`}
 										strokeWidth={1.5}
@@ -118,6 +120,7 @@ export function CompanyTrendChart({
 									<Line
 										key="highlight"
 										{...LINE}
+										dot={dot}
 										dataKey={keyOf(i)}
 										stroke="var(--marker)"
 										strokeWidth={10}
@@ -127,6 +130,7 @@ export function CompanyTrendChart({
 									<Line
 										key={c.name}
 										{...LINE}
+										dot={dot}
 										dataKey={keyOf(i)}
 										stroke={`var(--color-${keyOf(i)})`}
 										strokeWidth={3}

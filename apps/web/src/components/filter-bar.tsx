@@ -131,7 +131,7 @@ function ModelDropdown({ trackedTargets }: { trackedTargets: TrackedTarget[] }) 
 	);
 }
 
-function LookbackDropdown() {
+export function LookbackDropdown() {
 	const urlLookback = useSearch({ from: BRAND_ROUTE_ID, select: (s) => s.lookback });
 	const setFilters = useFilterNavigate();
 	const selected = coerceLookback(urlLookback, DEFAULT_LOOKBACK);
