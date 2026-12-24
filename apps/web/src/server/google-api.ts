@@ -136,11 +136,17 @@ function problemFrom(httpStatus: number, body: unknown): TrafficProblem {
 	return httpStatus === 400 || httpStatus === 404 ? "bad_property" : "unknown";
 }
 
-/** The body Google answered with; a body to send makes it a POST. */
-export async function googleRequest(url: string, token: string, body?: unknown): Promise<unknown> {
+/** The body Google answered with; a body to send makes it a POST unless `method` says otherwise. */
+export async function googleRequest(
+	url: string,
+	token: string,
+	body?: unknown,
+	method: "GET" | "POST" | "PUT" = body ? "POST" : "GET",
+): Promise<unknown> {
 	const response = await send(url, {
+		method,
 		headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
-		...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+		...(body ? { body: JSON.stringify(body) } : {}),
 	});
 	const answer = await jsonOf(response);
 	if (!response.ok) throw new GoogleApiError(problemFrom(response.status, answer));

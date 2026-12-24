@@ -1,8 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { fetchAiVisits, fetchConsoleKeywords, findProperty } from "@/server/search-console";
+import { claimSite, fetchAiVisits, fetchConsoleKeywords, findProperty, siteProofs } from "@/server/search-console";
 
 const { privateKey } = generateKeyPairSync("rsa", {
 	modulusLength: 2048,
@@ -24,11 +24,35 @@ let asked: { url: string; body: Asked }[];
 let scope: string;
 let sites: { siteUrl: string; permissionLevel: string }[];
 let report: (body: Asked) => unknown[];
+let published: boolean;
+let added: string[];
+
+function answerVerification(url: string, text: string, response: ServerResponse) {
+	if (url.endsWith("/token")) {
+		const { site: target, verificationMethod } = JSON.parse(text);
+		response.end(JSON.stringify({ token: `${verificationMethod} ${target.type} ${target.identifier}` }));
+		return;
+	}
+	response.statusCode = published ? 200 : 400;
+	response.end(JSON.stringify(published ? { id: "x" } : { error: { message: "token could not be found" } }));
+}
+
+function answerSites(request: IncomingMessage, response: ServerResponse) {
+	if (request.method === "PUT") {
+		added.push(`${decodeURIComponent(request.url ?? "")} ${scope}`);
+		response.statusCode = 204;
+		response.end();
+		return;
+	}
+	response.end(JSON.stringify(sites.length > 0 ? { siteEntry: sites } : {}));
+}
 
 beforeEach(async () => {
 	asked = [];
 	sites = [];
 	report = () => [];
+	published = true;
+	added = [];
 	server = createServer(async (request, response) => {
 		let text = "";
 		for await (const chunk of request) text += chunk;
@@ -37,8 +61,10 @@ beforeEach(async () => {
 			const claims = new URLSearchParams(text).get("assertion")?.split(".")[1] ?? "";
 			scope = JSON.parse(Buffer.from(claims, "base64url").toString()).scope;
 			response.end(JSON.stringify({ access_token: "tok" }));
-		} else if (request.method === "GET") {
-			response.end(JSON.stringify(sites.length > 0 ? { siteEntry: sites } : {}));
+		} else if (request.url?.startsWith("/siteVerification/")) {
+			answerVerification(request.url, text, response);
+		} else if (request.url?.startsWith("/webmasters/v3/sites") && request.method !== "POST") {
+			answerSites(request, response);
 		} else {
 			const body = JSON.parse(text);
 			asked.push({ url: request.url ?? "", body });
@@ -148,5 +174,31 @@ describe("fetchAiVisits", () => {
 			"device 2026-12-15 2026-12-21",
 			"page 2026-12-15 2026-12-21",
 		]);
+	});
+});
+
+describe("proving a site", () => {
+	const target = { domain: "acme.example", homepage: "https://www.acme.example/" };
+
+	it("offers a record for the whole domain and a tag for the homepage", async () => {
+		await expect(siteProofs(account, target, endpoints)).resolves.toEqual({
+			...target,
+			record: "DNS_TXT INET_DOMAIN acme.example",
+			tag: '<meta name="google-site-verification" content="META SITE https://www.acme.example/" />',
+		});
+	});
+
+	it.each([
+		["DNS_TXT" as const, "sc-domain:acme.example"],
+		["META" as const, "https://www.acme.example/"],
+	])("adds the site to the account once Google finds the %s proof", async (method, property) => {
+		await claimSite(account, method, target, endpoints);
+		expect(added).toEqual([`/webmasters/v3/sites/${property} https://www.googleapis.com/auth/webmasters`]);
+	});
+
+	it("adds nothing while the proof isn't published", async () => {
+		published = false;
+		await expect(claimSite(account, "DNS_TXT", target, endpoints)).rejects.toMatchObject({ problem: "bad_property" });
+		expect(added).toEqual([]);
 	});
 });

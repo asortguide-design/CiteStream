@@ -15,7 +15,12 @@ vi.mock("@workspace/lib/search-data", async (original) => ({
 	...provider,
 }));
 
-const google = vi.hoisted(() => ({ findProperty: vi.fn(), fetchConsoleKeywords: vi.fn() }));
+const google = vi.hoisted(() => ({
+	findProperty: vi.fn(),
+	fetchConsoleKeywords: vi.fn(),
+	siteProofs: vi.fn(),
+	claimSite: vi.fn(),
+}));
 vi.mock("@/server/search-console", () => google);
 
 const KEY_FILE = JSON.stringify({
@@ -194,9 +199,28 @@ describe("data sources", () => {
 		await expect(checkSearch(brandId, "keywords", "search_console")).rejects.toThrow("isn't connected");
 	});
 
-	it("says who to add when the account can't see the site, and stores nothing", async () => {
+	it("offers proofs to an account without access, then connects once Google finds one", async () => {
+		const proofs = { domain: "acme.example", homepage: "https://acme.example/", record: "r", tag: "t" };
 		google.findProperty.mockRejectedValue(new GoogleApiError("no_access"));
-		await expect(connectConsole(brandId, KEY_FILE)).rejects.toThrow("reader@demo.iam.gserviceaccount.com");
+		google.siteProofs.mockResolvedValue(proofs);
+		await expect(connectConsole(brandId, KEY_FILE)).resolves.toEqual({ connected: false, proofs });
 		expect((await getSearchSources(brandId)).console).toBeNull();
+
+		google.claimSite.mockRejectedValueOnce(new GoogleApiError("bad_property"));
+		await expect(connectConsole(brandId, KEY_FILE, "DNS_TXT")).rejects.toThrow("can't see it yet");
+		expect((await getSearchSources(brandId)).console).toBeNull();
+
+		google.claimSite.mockResolvedValue(undefined);
+		google.findProperty
+			.mockRejectedValueOnce(new GoogleApiError("no_access"))
+			.mockResolvedValueOnce("sc-domain:acme.example");
+		await expect(connectConsole(brandId, KEY_FILE, "DNS_TXT")).resolves.toEqual({ connected: true });
+		expect((await getSearchSources(brandId)).console?.propertyUrl).toBe("sc-domain:acme.example");
+	});
+
+	it("names the API to turn on when Google refuses to hand out proofs", async () => {
+		google.findProperty.mockRejectedValue(new GoogleApiError("no_access"));
+		google.siteProofs.mockRejectedValue(new GoogleApiError("api_disabled"));
+		await expect(connectConsole(brandId, KEY_FILE)).rejects.toThrow("Site Verification API");
 	});
 });

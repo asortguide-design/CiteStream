@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SearchData, SearchKind } from "@workspace/lib/search-data/types";
 import { useBrandId } from "@/hooks/use-brand-id";
 import type { SearchProvider, SearchView } from "@/lib/search-data";
+import type { ProofMethod } from "@/server/search-console";
 import {
 	checkSearchFn,
 	connectConsoleFn,
@@ -69,8 +70,14 @@ export function useSourceWrites() {
 			onSuccess,
 		}),
 		connect: useMutation({
-			mutationFn: (keyFile: string) => connectConsoleFn({ data: { brandId, keyFile } }),
-			onSuccess,
+			mutationFn: (input: { keyFile: string; method?: ProofMethod }) =>
+				connectConsoleFn({ data: { brandId, ...input } }),
+			onSuccess: (result) => {
+				if (!result.connected) return;
+				// The Google AI Overviews page opens on this source once it is connected.
+				queryClient.invalidateQueries({ queryKey: ["ai-overviews", brandId] });
+				return onSuccess();
+			},
 			// The variables hold a private key, which has no business staying in memory.
 			gcTime: 0,
 		}),

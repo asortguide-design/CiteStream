@@ -14,7 +14,7 @@ import {
 	type ServiceAccount,
 	sealServiceAccount,
 } from "@/server/google-api";
-import { findProperty } from "@/server/search-console";
+import { claimSite, findProperty, type ProofMethod, type SiteProofs, siteProofs } from "@/server/search-console";
 
 export interface SearchSources {
 	on: Record<SearchProvider, boolean>;
@@ -90,7 +90,26 @@ export function consoleProblemMessage(problem: TrafficProblem, email: string, si
 	}
 }
 
-export async function connectConsole(brandId: string, keyFile: string): Promise<void> {
+export type ConnectResult =
+	| { connected: true }
+	/** The account has no access yet: one of these has to be published first. */
+	| { connected: false; proofs: SiteProofs };
+
+/** The address Search Console files the site under, always with a closing slash. */
+const homepageOf = (website: string) => `${new URL(website.includes("://") ? website : `https://${website}`).origin}/`;
+
+function proofProblemMessage(problem: TrafficProblem, email: string, site: string): string {
+	if (problem === "api_disabled") return m.verification_api_disabled();
+	if (problem === "bad_property") return m.proof_not_found();
+	return consoleProblemMessage(problem, email, site);
+}
+
+/**
+ * Google's own page for adding a user turns new service accounts away with "email not found". So an account
+ * without access isn't sent there: it proves the site is the owner's by itself. The first call answers with
+ * what to publish, and a second one, with the `method` that was used, has Google check it.
+ */
+export async function connectConsole(brandId: string, keyFile: string, method?: ProofMethod): Promise<ConnectResult> {
 	const account = readServiceAccount(keyFile);
 	if (!account) throw new Error(m.not_a_service_account_key());
 	const sealed = await sealServiceAccount(credentialContext(brandId), account);
@@ -98,18 +117,42 @@ export async function connectConsole(brandId: string, keyFile: string): Promise<
 	const [brand] = await db.select({ website: brands.website }).from(brands).where(eq(brands.id, brandId));
 	if (!brand) throw new Error(m.brand_not_found());
 
-	const site = extractDomain(brand.website);
-	try {
-		await save(brandId, {
-			searchConsoleOn: true,
-			propertyUrl: await findProperty(account, site),
-			accountEmail: account.email,
-			encryptedCredentials: sealed,
-		});
-	} catch (error) {
-		if (error instanceof GoogleApiError) throw new Error(consoleProblemMessage(error.problem, account.email, site));
-		throw error;
+	const domain = extractDomain(brand.website);
+	const site = { domain, homepage: homepageOf(brand.website) };
+	const attempt = async <T>(work: () => Promise<T>, message: typeof consoleProblemMessage): Promise<T> => {
+		try {
+			return await work();
+		} catch (error) {
+			if (!(error instanceof GoogleApiError)) throw error;
+			console.error("[search-settings] connecting Search Console failed", { brandId, message: error.message });
+			throw new Error(message(error.problem, account.email, domain));
+		}
+	};
+	const readableProperty = async () => {
+		try {
+			return await findProperty(account, domain);
+		} catch (error) {
+			if (error instanceof GoogleApiError && error.problem === "no_access") return null;
+			throw error;
+		}
+	};
+
+	let propertyUrl = await attempt(readableProperty, consoleProblemMessage);
+	if (!propertyUrl && !method) {
+		return { connected: false, proofs: await attempt(() => siteProofs(account, site), proofProblemMessage) };
 	}
+	if (!propertyUrl && method) {
+		await attempt(() => claimSite(account, method, site), proofProblemMessage);
+		propertyUrl = await attempt(readableProperty, consoleProblemMessage);
+		if (!propertyUrl) throw new Error(m.site_verified_not_listed());
+	}
+	await save(brandId, {
+		searchConsoleOn: true,
+		propertyUrl,
+		accountEmail: account.email,
+		encryptedCredentials: sealed,
+	});
+	return { connected: true };
 }
 
 export const disconnectConsole = (brandId: string) =>

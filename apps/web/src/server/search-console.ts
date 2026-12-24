@@ -59,6 +59,76 @@ export async function findProperty(
 	return property;
 }
 
+const VERIFY_SCOPE = "https://www.googleapis.com/auth/siteverification";
+/** Adding a site to the account's list needs more than reading. Nothing else here asks for it. */
+const ADD_SITE_SCOPE = "https://www.googleapis.com/auth/webmasters";
+
+/** Where the owner puts Google's proof: a record on the domain, or a tag on the homepage. */
+export type ProofMethod = "DNS_TXT" | "META";
+
+export interface SiteProofs {
+	domain: string;
+	/** The one address a homepage tag covers; a domain record covers all of them. */
+	homepage: string;
+	record: string;
+	tag: string;
+}
+
+const proofTarget = (method: ProofMethod, site: Pick<SiteProofs, "domain" | "homepage">) =>
+	method === "DNS_TXT" ? { type: "INET_DOMAIN", identifier: site.domain } : { type: "SITE", identifier: site.homepage };
+
+const proofSchema = z.object({ token: z.string().min(1).max(1000) });
+
+/**
+ * What the owner has to publish for Google to accept the account as an owner of the site. Google gives the
+ * same account the same proof each time, so it can be asked for again rather than stored.
+ */
+export async function siteProofs(
+	account: ServiceAccount,
+	site: Pick<SiteProofs, "domain" | "homepage">,
+	endpoints: ConsoleEndpoints = GOOGLE,
+): Promise<SiteProofs> {
+	const token = await accessToken(account, VERIFY_SCOPE, endpoints.tokenUrl);
+	const proof = async (verificationMethod: ProofMethod) => {
+		const body = { verificationMethod, site: proofTarget(verificationMethod, site) };
+		const parsed = proofSchema.safeParse(
+			await googleRequest(`${endpoints.dataUrl}/siteVerification/v1/token`, token, body),
+		);
+		if (!parsed.success) throw new GoogleApiError("unknown");
+		return parsed.data.token;
+	};
+	const [record, tag] = await Promise.all([proof("DNS_TXT"), proof("META")]);
+	return {
+		...site,
+		record,
+		tag: tag.startsWith("<") ? tag : `<meta name="google-site-verification" content="${tag}" />`,
+	};
+}
+
+/** Has Google look for the published proof; throws `bad_property` when it isn't there yet. */
+export async function claimSite(
+	account: ServiceAccount,
+	method: ProofMethod,
+	site: Pick<SiteProofs, "domain" | "homepage">,
+	endpoints: ConsoleEndpoints = GOOGLE,
+): Promise<void> {
+	const verifyToken = await accessToken(account, VERIFY_SCOPE, endpoints.tokenUrl);
+	await googleRequest(
+		`${endpoints.dataUrl}/siteVerification/v1/webResource?verificationMethod=${method}`,
+		verifyToken,
+		{ site: proofTarget(method, site) },
+	);
+	// Owning a site doesn't list it in Search Console; the account has to add it as well.
+	const property = method === "DNS_TXT" ? `sc-domain:${site.domain}` : site.homepage;
+	const addToken = await accessToken(account, ADD_SITE_SCOPE, endpoints.tokenUrl);
+	await googleRequest(
+		`${endpoints.dataUrl}/webmasters/v3/sites/${encodeURIComponent(property)}`,
+		addToken,
+		undefined,
+		"PUT",
+	);
+}
+
 const reportSchema = z.object({
 	rows: z
 		.array(

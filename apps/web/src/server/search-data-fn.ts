@@ -67,15 +67,20 @@ export const setSearchSourceFn = createServerFn({ method: "POST" })
 	});
 
 export const connectConsoleFn = createServerFn({ method: "POST" })
-	.validator(brandInput.extend({ keyFile: z.string().min(1).max(20_000) }))
+	.validator(
+		brandInput.extend({ keyFile: z.string().min(1).max(20_000), method: z.enum(["DNS_TXT", "META"]).optional() }),
+	)
 	.handler(async ({ data }) => {
 		const session = await requireBrandSession(data.brandId);
-		await connectConsole(data.brandId, data.keyFile);
-		await recordActivity(session, {
-			brandId: data.brandId,
-			kind: "search.connected",
-			subject: PROVIDER_NAMES.search_console,
-		});
+		const result = await connectConsole(data.brandId, data.keyFile, data.method);
+		if (result.connected) {
+			await recordActivity(session, {
+				brandId: data.brandId,
+				kind: "search.connected",
+				subject: PROVIDER_NAMES.search_console,
+			});
+		}
+		return result;
 	});
 
 export const disconnectConsoleFn = createServerFn({ method: "POST" })

@@ -37,6 +37,7 @@ export const setSearchSourceFn = async ({ data }: { data: { provider: SearchProv
 };
 export const connectConsoleFn = async () => {
 	sources = { ...sources, console: { propertyUrl: "sc-domain:acme.example", accountEmail: "reader@demo.example" } };
+	return { connected: true };
 };
 export const disconnectConsoleFn = async () => {
 	sources = { ...sources, console: null };
