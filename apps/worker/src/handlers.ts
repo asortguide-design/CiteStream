@@ -9,6 +9,7 @@ import type { Job, PgBoss } from "pg-boss";
 import { type AnalyzeBrandData, analyzeBrandJob } from "./jobs/analyze-brand";
 import { AUTOPILOT_QUEUES, checkSignalsJob, readLibraryJob, writePagesJob } from "./jobs/autopilot";
 import { brandCheckJob } from "./jobs/brand-check";
+import { CITY_BOARDS_QUEUE, runCityBoardsJob } from "./jobs/city-boards";
 import { DERIVE_RUNS_QUEUE, type DeriveRunsData, deriveRunsJob } from "./jobs/derive-runs";
 import { type GenerateReportData, generateReportJob } from "./jobs/generate-report";
 import { type ProcessPromptData, processPromptJob } from "./jobs/process-prompt";
@@ -24,6 +25,7 @@ import { type RollupCatchUpData, rollupCatchUpJob } from "./jobs/rollup-catch-up
 import { MAINTENANCE_CRON, type ScheduleMaintenanceData, scheduleMaintenanceJob } from "./jobs/schedule-maintenance";
 import { type SuggestPromptsData, type SuggestPromptsResult, suggestPromptsJob } from "./jobs/suggest-prompts";
 import { type SyncAuth0MembershipsData, syncAuth0MembershipsJob } from "./jobs/sync-auth0-memberships";
+import { sendUpdateEmailsJob, UPDATE_EMAILS_QUEUE } from "./jobs/update-emails";
 import { mentionAnalyzer } from "./mention-judge";
 import { JOB_SAMPLE_RATE_ATTRIBUTE, JOB_SPAN_OP, JOB_TRACE_RATE } from "./tracing";
 
@@ -182,6 +184,20 @@ export async function registerHandlers(boss: PgBoss): Promise<void> {
 		withSentry(AUTOPILOT_QUEUES.signals.name, checkSignalsJob, { sampleRate: JOB_TRACE_RATE.cron }),
 	);
 	console.log(`Registered handler: ${AUTOPILOT_QUEUES.signals.name}`);
+
+	await boss.work(
+		UPDATE_EMAILS_QUEUE.name,
+		{ localConcurrency: 1 },
+		withSentry(UPDATE_EMAILS_QUEUE.name, sendUpdateEmailsJob, { sampleRate: JOB_TRACE_RATE.cron }),
+	);
+	console.log(`Registered handler: ${UPDATE_EMAILS_QUEUE.name}`);
+
+	await boss.work(
+		CITY_BOARDS_QUEUE.name,
+		{ localConcurrency: 1 },
+		withSentry(CITY_BOARDS_QUEUE.name, runCityBoardsJob, { sampleRate: JOB_TRACE_RATE.cron }),
+	);
+	console.log(`Registered handler: ${CITY_BOARDS_QUEUE.name}`);
 
 	await boss.work<RefreshRollupsData>(
 		REFRESH_ROLLUPS_QUEUE,

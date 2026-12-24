@@ -1,4 +1,12 @@
-import { IconBooks, IconReport, IconTable, IconTimeline, IconTool, IconUsers } from "@tabler/icons-react";
+import {
+	IconBooks,
+	IconBuildingCommunity,
+	IconReport,
+	IconTable,
+	IconTimeline,
+	IconTool,
+	IconUsers,
+} from "@tabler/icons-react";
 import type { NavItem } from "@/components/nav-main";
 import { m } from "@/paraglide/messages";
 
@@ -19,6 +27,7 @@ export function adminNavItems({
 		{ title: "Brands", link: { to: "/admin" }, icon: IconTable },
 		...(reportsEnabled ? [reports] : []),
 		{ title: m.library(), link: { to: "/admin/library" }, icon: IconBooks },
+		{ title: m.city_boards(), link: { to: "/admin/leaderboards" }, icon: IconBuildingCommunity },
 		{ title: "Users", link: { to: "/admin/users" }, icon: IconUsers },
 		{ title: "Workflows", link: { to: "/admin/workflows" }, icon: IconTimeline },
 		{ title: "Tools", link: { to: "/admin/tools" }, icon: IconTool },

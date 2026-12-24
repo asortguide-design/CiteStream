@@ -6,8 +6,9 @@ vi.mock("../onboarding/llm", () => ({ runStructuredCompletionPrompt: complete })
 vi.mock("../website-excerpt", () => ({ getWebsiteExcerpt: async () => "Glow, a skin clinic" }));
 
 import { createMentionAnalyzer } from "../mention-judge";
+import { checkTarget } from "./ask";
 import { parseCheckInput } from "./input";
-import { checkTarget, runBrandCheck } from "./run";
+import { runBrandCheck } from "./run";
 import { checkScore } from "./types";
 
 const target = { model: "chatgpt", provider: "openai-api", webSearch: true };

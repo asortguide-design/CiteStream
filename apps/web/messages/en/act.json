@@ -326,7 +326,7 @@
 	"contact_email": "Contact Email",
 	"outreach_notes": "Notes",
 	"pitch": "Pitch",
-	"pitch_help": "CiteStream never sends email. Copy the pitch, or open it in your own mail app.",
+	"pitch_help": "CiteStream never sends the pitch for you. Copy it, or open it in your own mail app.",
 	"pitch_subject": "Subject",
 	"pitch_message": "Message",
 	"write_pitch": "Write a Pitch With AI",

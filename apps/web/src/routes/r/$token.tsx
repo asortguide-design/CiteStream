@@ -4,6 +4,7 @@
  */
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@workspace/ui/components/button";
+import { AgencyMark } from "@/components/agency/agency-mark";
 import { Logo } from "@/components/logo";
 import { ReportView } from "@/components/prove/report-view";
 import { useAppName } from "@/hooks/use-app-name";
@@ -24,9 +25,9 @@ const PRINT_CSS = `@media print {
 
 export const Route = createFileRoute("/r/$token")({
 	loader: async ({ params }) => {
-		const report = await openSharedReportFn({ data: { token: params.token } });
-		if (!report) throw notFound();
-		return { report };
+		const shared = await openSharedReportFn({ data: { token: params.token } });
+		if (!shared) throw notFound();
+		return { report: shared.snapshot, look: shared.look };
 	},
 	staleTime: Number.POSITIVE_INFINITY,
 	headers: () => PRIVATE_LINK_HEADERS,
@@ -50,16 +51,17 @@ export const Route = createFileRoute("/r/$token")({
 });
 
 function SharedReportPage() {
-	const { report } = Route.useLoaderData();
+	const { report, look } = Route.useLoaderData();
 	const appName = useAppName();
 	const { clientConfig } = Route.useRouteContext();
-	const check = clientConfig?.brandCheck;
+	// An agency that hides our name hides our free check with it.
+	const check = clientConfig?.brandCheck && !look?.hideCredit;
 	return (
 		<div className="min-h-svh bg-muted/60 print:bg-background">
 			<style>{PRINT_CSS}</style>
 			<div className="mx-auto max-w-[52rem] sm:px-6 sm:py-8 print:max-w-none print:p-0">
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-3 sm:px-0 sm:pt-0 sm:pb-4 print:hidden">
-					<Logo />
+					{look ? <AgencyMark look={look} /> : <Logo />}
 					<div className="flex items-center gap-2">
 						<Button variant="outline" size="sm" onClick={() => window.print()}>
 							{m.print_or_save_pdf()}
@@ -76,6 +78,7 @@ function SharedReportPage() {
 					<ReportView
 						report={report}
 						madeWith={appName}
+						look={look}
 						checkUrl={check ? checkAddress(clientConfig.branding.url) : undefined}
 					/>
 				</main>

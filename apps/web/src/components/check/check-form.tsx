@@ -7,10 +7,10 @@ import { CaptchaError, captchaFailedMessage, useTurnstile } from "@/hooks/use-tu
 import { m } from "@/paraglide/messages";
 import { startBrandCheckFn } from "@/server/brand-check";
 
-type Problem = NonNullable<Awaited<ReturnType<typeof startBrandCheckFn>>["problem"]>;
+export type CheckProblem = NonNullable<Awaited<ReturnType<typeof startBrandCheckFn>>["problem"]>;
 
 // Message functions, not strings, so the text is looked up when it is shown.
-const PROBLEMS: Record<Problem, () => string> = {
+const PROBLEMS: Record<CheckProblem, () => string> = {
 	website: m.check_problem_website,
 	city: m.check_problem_city,
 	rival: m.check_problem_rival,
@@ -21,14 +21,25 @@ const PROBLEMS: Record<Problem, () => string> = {
 	bot: captchaFailedMessage,
 };
 
-const FIELD_OF: Partial<Record<Problem, string>> = {
+const FIELD_OF: Partial<Record<CheckProblem, string>> = {
 	website: "check-website",
 	city: "check-city",
 	rival: "check-rival",
 	rival_is_you: "check-rival",
 };
 
-function Field({
+export interface CheckError {
+	/** The field it belongs under, or none when it is about the whole form. */
+	field?: string;
+	text: string;
+}
+
+export const checkError = (problem: CheckProblem = "could_not_start"): CheckError => ({
+	field: FIELD_OF[problem],
+	text: PROBLEMS[problem](),
+});
+
+export function Field({
 	id,
 	label,
 	optional,
@@ -62,39 +73,12 @@ function Field({
 	);
 }
 
-export function CheckForm() {
-	const navigate = useNavigate();
-	const turnstile = useTurnstile();
-	const [busy, setBusy] = useState(false);
-	const [error, setError] = useState<{ field?: string; text: string } | null>(null);
+/** Website, city and rival, named as `startBrandCheckFn` and `createPitchFn` expect them. */
+export function CheckFields({ error, websiteLabel }: { error: CheckError | null; websiteLabel: string }) {
 	const errorFor = (id: string) => (error?.field === id ? error.text : undefined);
-
-	async function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const form = new FormData(event.currentTarget);
-		const value = (name: string) => String(form.get(name) ?? "");
-		setBusy(true);
-		setError(null);
-		try {
-			const captcha = (await turnstile.getCaptchaHeaders())?.["x-captcha-response"];
-			const started = await startBrandCheckFn({
-				data: { website: value("website"), city: value("city"), rival: value("rival"), captcha },
-			});
-			if (started.token) {
-				await navigate({ to: "/check/$token", params: { token: started.token } });
-				return;
-			}
-			const problem: Problem = started.problem ?? "could_not_start";
-			setError({ field: FIELD_OF[problem], text: PROBLEMS[problem]() });
-		} catch (problem) {
-			setError({ text: problem instanceof CaptchaError ? problem.message : m.check_could_not_start() });
-		}
-		setBusy(false);
-	}
-
 	return (
-		<form onSubmit={submit} className="space-y-5 rounded-lg border bg-card p-6 sm:p-7">
-			<Field id="check-website" label={m.check_website()} error={errorFor("check-website")}>
+		<>
+			<Field id="check-website" label={websiteLabel} error={errorFor("check-website")}>
 				<Input
 					id="check-website"
 					name="website"
@@ -133,6 +117,41 @@ export function CheckForm() {
 					aria-describedby="check-rival-note"
 				/>
 			</Field>
+		</>
+	);
+}
+
+export function CheckForm() {
+	const navigate = useNavigate();
+	const turnstile = useTurnstile();
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<CheckError | null>(null);
+
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const form = new FormData(event.currentTarget);
+		const value = (name: string) => String(form.get(name) ?? "");
+		setBusy(true);
+		setError(null);
+		try {
+			const captcha = (await turnstile.getCaptchaHeaders())?.["x-captcha-response"];
+			const started = await startBrandCheckFn({
+				data: { website: value("website"), city: value("city"), rival: value("rival"), captcha },
+			});
+			if (started.token) {
+				await navigate({ to: "/check/$token", params: { token: started.token } });
+				return;
+			}
+			setError(checkError(started.problem));
+		} catch (problem) {
+			setError({ text: problem instanceof CaptchaError ? problem.message : m.check_could_not_start() });
+		}
+		setBusy(false);
+	}
+
+	return (
+		<form onSubmit={submit} className="space-y-5 rounded-lg border bg-card p-6 sm:p-7">
+			<CheckFields error={error} websiteLabel={m.check_website()} />
 			{turnstile.widget}
 			{error && !error.field && (
 				<p role="alert" className="text-sm text-destructive">

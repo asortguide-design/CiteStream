@@ -28,9 +28,22 @@ export type StartedCheck =
 	| { status: "visitor_limit" }
 	| { status: "site_limit" };
 
-/** `visitor` is an unreadable stand-in for the visitor's address, never the address itself. */
-export async function startCheck(input: CheckInput, visitor: string, siteLimit: number): Promise<StartedCheck> {
+/** Marks checks a signed-in organization ran for its pitches, which strangers' limits don't touch. */
+const ORGANIZATION = "org:";
+export const organizationVisitor = (organizationId: string) => `${ORGANIZATION}${organizationId}`;
+
+/**
+ * `visitor` is an unreadable stand-in for the visitor's address, never the address itself, or an
+ * organization from `organizationVisitor`, which has only its own limit.
+ */
+export async function startCheck(
+	input: CheckInput,
+	visitor: string,
+	siteLimit: number,
+	perVisitor = CHECKS_PER_VISITOR,
+): Promise<StartedCheck> {
 	const key = checkKey(input);
+	const isOrganization = visitor.startsWith(ORGANIZATION);
 	return db.transaction(async (tx) => {
 		// One visitor at a time through here, or a burst of clicks could all pass the count together.
 		await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('brand-check'))`);
@@ -44,12 +57,15 @@ export async function startCheck(input: CheckInput, visitor: string, siteLimit: 
 			.limit(1);
 		if (recent) return { status: "existing", token: recent.token };
 
-		const [{ mine, all }] = await tx
-			.select({ mine: count(sql`CASE WHEN ${brandChecks.visitor} = ${visitor} THEN 1 END`), all: count() })
+		const [{ mine, strangers }] = await tx
+			.select({
+				mine: count(sql`CASE WHEN ${brandChecks.visitor} = ${visitor} THEN 1 END`),
+				strangers: count(sql`CASE WHEN ${brandChecks.visitor} NOT LIKE ${`${ORGANIZATION}%`} THEN 1 END`),
+			})
 			.from(brandChecks)
 			.where(dayAgo);
-		if (mine >= CHECKS_PER_VISITOR) return { status: "visitor_limit" };
-		if (all >= siteLimit) return { status: "site_limit" };
+		if (mine >= perVisitor) return { status: "visitor_limit" };
+		if (!isOrganization && strangers >= siteLimit) return { status: "site_limit" };
 
 		const token = randomBytes(9).toString("base64url");
 		const [{ id }] = await tx

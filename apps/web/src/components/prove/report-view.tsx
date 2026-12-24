@@ -1,5 +1,7 @@
+import type { ReportLook } from "@workspace/lib/agency/look";
 import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
+import { AgencyMark } from "@/components/agency/agency-mark";
 import { Marked, Meter } from "@/components/kit";
 import { TrendLine } from "@/components/prove/trend-line";
 import { RichMessage } from "@/components/rich-message";
@@ -326,11 +328,14 @@ export function emptySections(report: ReportSnapshot, asked: SectionName[]): Sec
 export function ReportView({
 	report,
 	madeWith,
+	look,
 	checkUrl,
 	className,
 }: {
 	report: ReportSnapshot;
 	madeWith: string;
+	/** The agency's own name and logo, when it has set them. */
+	look?: ReportLook | null;
 	/** Address of the free AI Check, when readers of a shared report may use it. */
 	checkUrl?: string;
 	className?: string;
@@ -339,6 +344,8 @@ export function ReportView({
 	return (
 		<article className={cn("space-y-8 bg-background text-foreground", className)}>
 			<header>
+				{/* The bar above the report isn't printed, so on paper the logo goes here. */}
+				{look && <AgencyMark look={look} className="mb-6 hidden print:flex" />}
 				<p className="text-sm text-muted-foreground">
 					{report.brand}, {reportPeriod(report.from, report.to)}
 				</p>
@@ -362,7 +369,12 @@ export function ReportView({
 			{report.value && <ValueEstimate value={report.value} />}
 			<footer className="border-t pt-4 text-xs text-pretty text-muted-foreground break-inside-avoid">
 				<p className="max-w-[75ch]">{m.how_these_figures_are_made()}</p>
-				<p className="mt-2">{m.made_with_on({ appName: madeWith, date: formatLongDate(report.made) })}</p>
+				<p className="mt-2">
+					{look
+						? m.prepared_by_on({ name: look.name, date: formatLongDate(report.made) })
+						: m.made_with_on({ appName: madeWith, date: formatLongDate(report.made) })}
+					{look && !look.hideCredit && ` ${m.made_with({ appName: madeWith })}`}
+				</p>
 				{checkUrl && (
 					<p className="mt-1">
 						<a href={checkUrl} className="font-medium text-foreground underline underline-offset-4">

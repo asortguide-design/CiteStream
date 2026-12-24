@@ -1,0 +1,13 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"email_updates": "Email Updates",
+	"email_updates_for": "Sent to {email}",
+	"email_weekly": "Weekly Summary",
+	"email_weekly_detail": "Every Monday: how often AI named each of your brands, who is ahead, and what to do next.",
+	"email_rival_alerts": "Rival Alerts",
+	"email_rival_alerts_detail": "When a rival passes one of your brands on a question. At most one email a day.",
+	"email_choices_saved": "Saved.",
+	"email_choices_failed": "That didn't save. Try again.",
+	"email_link_not_found": "Link Not Found",
+	"email_link_not_found_body": "This link doesn't match any account. It may have been copied only in part."
+}

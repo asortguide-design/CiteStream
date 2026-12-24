@@ -6,10 +6,9 @@ import { createHmac } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { parseCheckInput } from "@workspace/lib/brand-check/input";
-import { dailyCheckLimit, failCheck, openCheck, startCheck } from "@workspace/lib/brand-check/store";
-import { BRAND_CHECK_JOB_OPTIONS, BRAND_CHECK_QUEUE } from "@workspace/lib/queues/check-jobs";
+import { dailyCheckLimit, openCheck, startCheck } from "@workspace/lib/brand-check/store";
 import { z } from "zod";
-import { getBoss } from "@/lib/boss-client";
+import { queueCheck } from "@/server/check-queue";
 
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -64,16 +63,7 @@ export const startBrandCheckFn = createServerFn({ method: "POST" })
 
 		const check = await startCheck(parsed.input, visitorKey(address), limit);
 		if (check.status === "visitor_limit" || check.status === "site_limit") return { problem: check.status };
-		if (check.status === "started") {
-			try {
-				const boss = await getBoss();
-				await boss.send(BRAND_CHECK_QUEUE, { checkId: check.id }, BRAND_CHECK_JOB_OPTIONS);
-			} catch (error) {
-				console.error("[brand-check] could not hand the check to the worker", error);
-				await failCheck(check.id);
-				return { problem: "could_not_start" as const };
-			}
-		}
+		if (check.status === "started" && !(await queueCheck(check.id))) return { problem: "could_not_start" as const };
 		return { token: check.token };
 	});
 

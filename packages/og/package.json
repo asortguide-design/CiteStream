@@ -10,6 +10,7 @@
 	"exports": {
 		"./render": "./src/render.tsx",
 		"./check-card": "./src/check-card.tsx",
+		"./board-card": "./src/board-card.tsx",
 		"./fonts": "./src/fonts.ts",
 		"./rasterize": "./src/rasterize.ts",
 		"./vite-plugin": "./src/vite-plugin.ts",

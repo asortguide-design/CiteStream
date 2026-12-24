@@ -770,6 +770,21 @@ export const autopilotSettings = pgTable("autopilot_settings", {
 	updatedAt: updatedAtColumn(),
 }).enableRLS();
 
+/** Which emails a person wants. One row each, covering every brand they can open. */
+export const emailPreferences = pgTable("email_preferences", {
+	userId: text("user_id")
+		.primaryKey()
+		.references(() => user.id, { onDelete: "cascade" }),
+	/** The part of the link in each email that opens these choices without signing in. */
+	token: uuid("token").notNull().unique().defaultRandom(),
+	weekly: boolean("weekly").notNull().default(true),
+	rivalAlerts: boolean("rival_alerts").notNull().default(true),
+	weeklySentAt: timestamp("weekly_sent_at", { withTimezone: true }),
+	alertedAt: timestamp("alerted_at", { withTimezone: true }),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
 /** Pages waiting for the worker to write them, a few a day. */
 export const plannedPages = pgTable(
 	"planned_pages",
@@ -1002,6 +1017,22 @@ export const sharedReports = pgTable(
 	(table) => [index("shared_reports_brand_id_created_at_idx").on(table.brandId, table.createdAt)],
 ).enableRLS();
 
+/** How an organization's reports and pitches look to its clients: its own name and logo in place of the app's. */
+export const reportLooks = pgTable("report_looks", {
+	organizationId: text("organization_id")
+		.primaryKey()
+		.references(() => organization.id, { onDelete: "cascade" }),
+	name: text("name").notNull(),
+	/** A small picture as a data: address, so no file storage is needed. */
+	logo: text("logo"),
+	/** An email address, a phone number for WhatsApp, or a web address. */
+	contact: text("contact"),
+	/** Leaves out the app's own name and its free check link. */
+	hideCredit: boolean("hide_credit").notNull().default(false),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
 /** One free AI Check, run from the public /check page by someone who may have no account. */
 export const brandChecks = pgTable(
 	"brand_checks",
@@ -1088,5 +1119,45 @@ export type SiteAudit = typeof siteAudits.$inferSelect;
 export type SearchSnapshot = typeof searchSnapshots.$inferSelect;
 export type BrandFact = typeof brandFacts.$inferSelect;
 export type FactFinding = typeof factFindings.$inferSelect;
+/** A check of a business an agency wants to win, shown under the agency's own name at /p/<token>. */
+export const pitches = pgTable(
+	"pitches",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		organizationId: text("organization_id")
+			.notNull()
+			.references(() => organization.id, { onDelete: "cascade" }),
+		checkId: uuid("check_id")
+			.notNull()
+			.references(() => brandChecks.id, { onDelete: "cascade" }),
+		token: text("token").notNull().unique(),
+		note: text("note").notNull().default(""),
+		createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+		createdAt: createdAtColumn(),
+	},
+	(table) => [index("pitches_organization_id_created_at_idx").on(table.organizationId, table.createdAt)],
+).enableRLS();
+
+/** Which businesses AI names for one kind of business in one city. Public at /top/<slug> once an admin publishes it. */
+export const cityBoards = pgTable("city_boards", {
+	id: uuid("id").defaultRandom().primaryKey().notNull(),
+	slug: text("slug").notNull().unique(),
+	city: text("city").notNull(),
+	/** In the plural, as it reads in a sentence: "skin clinics". */
+	category: text("category").notNull(),
+	/** Written once and asked again each time, so months can be compared. */
+	questions: text("questions").array().notNull().default([]),
+	/** waiting | running | ready | failed */
+	status: text("status").notNull().default("waiting"),
+	startedAt: timestamp("started_at", { withTimezone: true }),
+	published: boolean("published").notNull().default(false),
+	/** Businesses an admin took off the page. */
+	hidden: text("hidden").array().notNull().default([]),
+	result: jsonb("result"),
+	ranAt: timestamp("ran_at", { withTimezone: true }),
+	createdAt: createdAtColumn(),
+	updatedAt: updatedAtColumn(),
+}).enableRLS();
+
 export type SharedReport = typeof sharedReports.$inferSelect;
 export type ActivityEntry = typeof activityLog.$inferSelect;

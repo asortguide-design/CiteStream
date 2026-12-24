@@ -27,7 +27,9 @@ import {
 	IconMessages,
 	IconMoodSmile,
 	IconPencil,
+	IconPhoto,
 	IconPlugConnected,
+	IconPresentation,
 	IconReport,
 	IconRosetteDiscountCheck,
 	IconRoute,
@@ -63,6 +65,11 @@ export function organizationNavGroups(
 		},
 		{ title: m.brands(), link: { to: "/app/org/$org/settings/brands", params }, icon: IconBuildings },
 	];
+
+	items.push(
+		{ title: m.client_pitches(), link: { to: "/app/org/$org/settings/pitches", params }, icon: IconPresentation },
+		{ title: m.report_branding(), link: { to: "/app/org/$org/settings/report-branding", params }, icon: IconPhoto },
+	);
 
 	if (features?.teamInvites) {
 		items.push({ title: m.team(), link: { to: "/app/org/$org/settings/members", params }, icon: IconUsers });

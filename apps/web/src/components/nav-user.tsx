@@ -4,6 +4,7 @@ import {
 	IconExternalLink,
 	IconKey,
 	IconLogout,
+	IconMail,
 	IconPlus,
 	IconRefresh,
 	IconSelector,
@@ -30,6 +31,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useBrandId } from "@/hooks/use-brand-id";
 import { useBranding, useDeploymentFeatures, useDeploymentMode } from "@/hooks/use-deployment-features";
 import { useOrganizations } from "@/hooks/use-organizations";
+import { useLooseRouteContext } from "@/hooks/use-route-context";
 import { resetCrispSession } from "@/lib/crisp";
 import { organizationTree } from "@/lib/organizations/tree";
 import type { OrganizationSummary } from "@/lib/organizations/types";
@@ -169,10 +171,17 @@ function AccountActions({ onNavigate }: { onNavigate: () => void }) {
 	const mode = useDeploymentMode();
 	const canLogOut = mode !== "demo";
 	const canChangePassword = mode === "local" || mode === "cloud";
+	const hasEmailUpdates = useLooseRouteContext().clientConfig?.emailUpdates;
 
 	return (
 		<>
-			{(canChangePassword || canLogOut) && <DropdownMenuSeparator />}
+			{(hasEmailUpdates || canChangePassword || canLogOut) && <DropdownMenuSeparator />}
+			{hasEmailUpdates && (
+				<DropdownMenuItem render={<Link to="/email-updates" onClick={onNavigate} />} className="cursor-pointer">
+					<IconMail />
+					{m.email_updates()}
+				</DropdownMenuItem>
+			)}
 			{canChangePassword && (
 				<DropdownMenuItem render={<Link to="/change-password" onClick={onNavigate} />} className="cursor-pointer">
 					<IconKey />

@@ -9,6 +9,7 @@ const allAdminLinks = [
 	["Brands", "/admin"],
 	["Reports", "/reports"],
 	["Library", "/admin/library"],
+	["City Leaderboards", "/admin/leaderboards"],
 	["Users", "/admin/users"],
 	["Workflows", "/admin/workflows"],
 	["Tools", "/admin/tools"],
@@ -17,6 +18,7 @@ const allAdminLinks = [
 const adminLinksWithoutReports = [
 	["Brands", "/admin"],
 	["Library", "/admin/library"],
+	["City Leaderboards", "/admin/leaderboards"],
 	["Users", "/admin/users"],
 	["Workflows", "/admin/workflows"],
 	["Tools", "/admin/tools"],

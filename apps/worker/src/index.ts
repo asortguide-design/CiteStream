@@ -14,6 +14,7 @@ import { startBackfills } from "./backfills";
 import { getBoss } from "./boss";
 import { registerHandlers } from "./handlers";
 import { AUTOPILOT_QUEUES } from "./jobs/autopilot";
+import { CITY_BOARDS_QUEUE } from "./jobs/city-boards";
 import { DERIVE_RUNS_QUEUE, DERIVE_RUNS_QUEUE_OPTIONS, reprocessDays, requestUnjudgedRuns } from "./jobs/derive-runs";
 import {
 	adoptCurrentStamps,
@@ -22,9 +23,12 @@ import {
 	requestStaleReprocesses,
 } from "./jobs/reprocess";
 import { MAINTENANCE_CRON } from "./jobs/schedule-maintenance";
+import { UPDATE_EMAILS_QUEUE } from "./jobs/update-emails";
 import { configureMentionAnalyzer, mentionAnalyzer } from "./mention-judge";
 import { initializePipeline } from "./rollups-startup";
 import { shutdownTelemetry } from "./telemetry";
+
+const TIMED_QUEUES = [...Object.values(AUTOPILOT_QUEUES), UPDATE_EMAILS_QUEUE, CITY_BOARDS_QUEUE];
 
 /** createQueue leaves an existing queue's policy alone, so a changed policy needs updateQueue too. */
 async function createOrUpdateQueue(
@@ -122,7 +126,7 @@ async function main() {
 		retryLimit: 0,
 		expireInSeconds: 60 * 2,
 	});
-	for (const { name } of Object.values(AUTOPILOT_QUEUES)) {
+	for (const { name } of TIMED_QUEUES) {
 		// At most one waiting, so ticks missed while a long one runs don't pile up.
 		await boss.createQueue(name, { policy: "stately", retryLimit: 0, expireInSeconds: 60 * 30 });
 	}
@@ -157,7 +161,7 @@ async function main() {
 	);
 	console.log("Scheduled refresh-rollups job (every minute)");
 
-	for (const { name, cron } of Object.values(AUTOPILOT_QUEUES)) {
+	for (const { name, cron } of TIMED_QUEUES) {
 		await boss.schedule(name, cron, {}, { tz: "UTC", singletonKey: name });
 		console.log(`Scheduled ${name} job (${cron})`);
 	}

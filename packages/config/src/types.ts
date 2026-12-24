@@ -66,6 +66,8 @@ export interface ClientConfig {
 	turnstileSiteKey?: string;
 	/** The free AI Check at /check is open to visitors. */
 	brandCheck: boolean;
+	/** An email provider is set up, so weekly emails and rival alerts go out. */
+	emailUpdates: boolean;
 }
 
 export interface WebQueryResult {

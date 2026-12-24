@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders, setResponseHeader } from "@tanstack/react-start/server";
 import { getDeployment } from "@workspace/deployment";
+import type { ReportLook } from "@workspace/lib/agency/look";
+import { lookOfBrand } from "@workspace/lib/agency/store";
 import { db } from "@workspace/lib/db/db";
 import { sharedReports, user } from "@workspace/lib/db/schema";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -130,10 +132,10 @@ async function isOwnTeam(brandId: string): Promise<boolean> {
 	);
 }
 
-/** Open to anyone holding the link. Answers with the frozen snapshot, or null, and never says why. */
+/** Open to anyone holding the link. Answers with the frozen snapshot and the owner's own look, or null, and never says why. */
 export const openSharedReportFn = createServerFn({ method: "GET" })
 	.validator(z.object({ token: z.string().max(200) }))
-	.handler(async ({ data }): Promise<ReportSnapshot | null> => {
+	.handler(async ({ data }): Promise<{ snapshot: ReportSnapshot; look: ReportLook | null } | null> => {
 		setResponseHeader("Cache-Control", "private, no-store");
 		const report = await openSharedReport(data.token);
 		if (!report) return null;
@@ -142,5 +144,5 @@ export const openSharedReportFn = createServerFn({ method: "GET" })
 			!isLinkPreview(getRequestHeaders().get("user-agent")) &&
 			!(await isOwnTeam(report.brandId));
 		if (counts) await countReportView(report.id);
-		return report.snapshot;
+		return { snapshot: report.snapshot, look: await lookOfBrand(report.brandId) };
 	});

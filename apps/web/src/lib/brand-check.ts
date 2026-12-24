@@ -21,6 +21,10 @@ export function checkHeadline(result: CheckResult): string {
 	}
 }
 
+/** The worker does the asking; an open page only looks every so often at whether it has finished. */
+export const lookAgain = (check: { status: string } | null | undefined): number | false =>
+	check?.status === "pending" ? 2500 : false;
+
 /** "skin clinic, Gurgaon" */
 export function checkSubject({ category, city }: Pick<CheckResult, "category" | "city">): string {
 	return [category, city].filter(Boolean).join(", ");

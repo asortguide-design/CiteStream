@@ -38,10 +38,9 @@ function Side({ name, count, total, isBrand }: { name: string; count: number; to
 	);
 }
 
-function ShareResult({ token, headline }: { token: string; headline: string }) {
-	const site = useLooseRouteContext().clientConfig?.branding.url.replace(/\/$/, "") ?? "";
-	const url = `${site}/check/${token}`;
-	const picture = `/api/og/check/${token}`;
+/** A page's picture with ways to pass its link on. `path` and `picture` are both on this site. */
+export function ShareResult({ path, picture, headline }: { path: string; picture: string; headline: string }) {
+	const url = `${useLooseRouteContext().clientConfig?.branding.url.replace(/\/$/, "") ?? ""}${path}`;
 	const [copied, setCopied] = useState(false);
 	useEffect(() => {
 		if (!copied) return;
@@ -91,7 +90,7 @@ function ShareResult({ token, headline }: { token: string; headline: string }) {
 	);
 }
 
-function Counted({
+export function Counted({
 	title,
 	note,
 	rows,
@@ -122,42 +121,36 @@ function Counted({
 	);
 }
 
-export function CheckResultView({
-	token,
-	result,
-	checkedAt,
-}: {
-	token: string;
-	result: CheckResult;
-	checkedAt: string;
-}) {
-	const name = useAppName();
-	const canRegister = useLooseRouteContext().clientConfig?.canRegister;
+/** The headline and the count for each side. */
+export function CheckSummary({ result, checkedAt }: { result: CheckResult; checkedAt: string }) {
 	const score = checkScore(result);
-	const headline = checkHeadline(result);
 	// UTC on the server and in the browser alike, so both write the same day.
 	const date = new Date(checkedAt).toLocaleDateString(getLocale(), { dateStyle: "long", timeZone: "UTC" });
+	return (
+		<header>
+			<p className="text-muted-foreground">
+				{getModelMeta(result.model).label} · {checkSubject(result)}
+			</p>
+			<h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+				{checkHeadline(result)}
+			</h1>
+			<dl className="mt-7 divide-y border-y">
+				<Side name={result.brand} count={score.brand} total={score.total} isBrand />
+				{result.rival && <Side name={result.rival} count={score.rival} total={score.total} />}
+			</dl>
+			<p className="mt-3 text-sm text-muted-foreground">{m.check_asked_line({ total: score.total, date })}</p>
+		</header>
+	);
+}
+
+/** Every question with who was named, then the other companies and the sites used. */
+export function CheckDetails({ result }: { result: CheckResult }) {
 	const others = tally(
 		result.answers.map((answer) => answer.named.filter((entry) => entry.toLowerCase() !== result.rival?.toLowerCase())),
 		MOST_LISTED,
 	);
-
 	return (
-		<div className="space-y-12">
-			<header>
-				<p className="text-muted-foreground">
-					{getModelMeta(result.model).label} · {checkSubject(result)}
-				</p>
-				<h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">{headline}</h1>
-				<dl className="mt-7 divide-y border-y">
-					<Side name={result.brand} count={score.brand} total={score.total} isBrand />
-					{result.rival && <Side name={result.rival} count={score.rival} total={score.total} />}
-				</dl>
-				<p className="mt-3 text-sm text-muted-foreground">{m.check_asked_line({ total: score.total, date })}</p>
-			</header>
-
-			<ShareResult token={token} headline={headline} />
-
+		<>
 			<section>
 				<h2 className="text-lg font-semibold">{m.check_questions_title()}</h2>
 				<ol className="mt-3 divide-y border-y">
@@ -200,7 +193,26 @@ export function CheckResultView({
 					none={m.check_sources_none()}
 				/>
 			</div>
+		</>
+	);
+}
 
+export function CheckResultView({
+	token,
+	result,
+	checkedAt,
+}: {
+	token: string;
+	result: CheckResult;
+	checkedAt: string;
+}) {
+	const name = useAppName();
+	const canRegister = useLooseRouteContext().clientConfig?.canRegister;
+	return (
+		<div className="space-y-12">
+			<CheckSummary result={result} checkedAt={checkedAt} />
+			<ShareResult path={`/check/${token}`} picture={`/api/og/check/${token}`} headline={checkHeadline(result)} />
+			<CheckDetails result={result} />
 			<section className="rounded-lg bg-rail p-6 text-rail-foreground sm:p-8">
 				<h2 className="text-2xl font-bold tracking-tight">{m.check_snapshot_title()}</h2>
 				<p className="mt-2 max-w-[60ch] text-pretty text-rail-muted">{m.check_snapshot_body({ name })}</p>
