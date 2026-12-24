@@ -23,6 +23,12 @@ export function isAdmin(session: SessionLike): boolean {
 	return session.user.role === "admin";
 }
 
+export async function requireAdmin() {
+	const session = await requireAuthSession();
+	if (!isAdmin(session)) throw new Error("Unauthorized: Admin access required");
+	return session;
+}
+
 export function hasReportAccess(session: SessionLike): boolean {
 	if (!getDeployment().features.reportGeneration) return false;
 	return session.user.hasReportGeneratorAccess === true;

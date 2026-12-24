@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Spinner } from "@workspace/ui/components/spinner";
+import { FormError } from "@/components/act/confirm-dialog";
 import { EmptyState } from "@/components/kit";
 import { OpportunitiesReport } from "@/components/opportunities-report";
 import { PageHeader } from "@/components/page-header";
 import { useBrandId } from "@/hooks/use-brand-id";
-import { useOpportunities } from "@/hooks/use-opportunities";
+import { useOpportunities, useRewriteOpportunities } from "@/hooks/use-opportunities";
+import { useViewer } from "@/hooks/use-route-context";
 import { pageHead } from "@/lib/route-head";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -23,6 +25,9 @@ export const Route = createFileRoute("/_authed/app/org/$org/brand/$brand/opportu
 function OpportunitiesPage() {
 	const brandId = useBrandId();
 	const { data, isLoading, error, refetch } = useOpportunities(brandId);
+
+	const { isAdmin } = useViewer();
+	const rewrite = useRewriteOpportunities();
 
 	let content: React.ReactNode;
 	if (isLoading) {
@@ -47,7 +52,20 @@ function OpportunitiesPage() {
 	}
 
 	return (
-		<PageHeader title={m.opportunities()} subtitle={m.opportunities_subtitle()}>
+		<PageHeader
+			title={m.opportunities()}
+			subtitle={m.opportunities_subtitle()}
+			actions={
+				isAdmin &&
+				data?.report && (
+					<Button variant="outline" disabled={rewrite.isPending} onClick={() => rewrite.mutate()}>
+						{rewrite.isPending && <Spinner className="size-3.5" />}
+						{m.update_now()}
+					</Button>
+				)
+			}
+		>
+			<FormError message={rewrite.isError ? m.couldnt_update_report() : null} />
 			{data?.report && data.lastEvaluatedAt && (
 				<p className="mb-4 text-sm text-muted-foreground">
 					{m.checked_on_date({

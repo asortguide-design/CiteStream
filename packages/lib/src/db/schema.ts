@@ -251,6 +251,8 @@ export const brandOpportunities = pgTable(
 		report: json("report").notNull(),
 		/** Model/provider that generated it, when known. */
 		model: text("model"),
+		/** Library points behind each opportunity, by its key. Kept out of `report`, which clients and the API read. */
+		libraryPoints: jsonb("library_points").$type<Record<string, string[]>>(),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 	},
 	(table) => ({
@@ -787,6 +789,42 @@ export const plannedPages = pgTable(
 		updatedAt: updatedAtColumn(),
 	},
 	(table) => [index("planned_pages_brand_id_status_idx").on(table.brandId, table.status)],
+).enableRLS();
+
+/** Research the admin collected. It belongs to the deployment, not to a brand, and only admins may read it. */
+export const libraryDocuments = pgTable(
+	"library_documents",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		title: text("title").notNull(),
+		/** Set for a link, whose text the worker fetches. */
+		url: text("url"),
+		text: text("text").notNull().default(""),
+		/** waiting | reading | ready | failed */
+		status: text("status").notNull().default("waiting"),
+		/** unreachable | empty | model: why reading it failed. */
+		failure: text("failure"),
+		startedAt: timestamp("started_at", { withTimezone: true }),
+		createdAt: createdAtColumn(),
+		updatedAt: updatedAtColumn(),
+	},
+	(table) => [index("library_documents_status_idx").on(table.status)],
+).enableRLS();
+
+export const libraryPoints = pgTable(
+	"library_points",
+	{
+		id: uuid("id").defaultRandom().primaryKey().notNull(),
+		documentId: uuid("document_id")
+			.notNull()
+			.references(() => libraryDocuments.id, { onDelete: "cascade" }),
+		/** Most useful first within its document. */
+		rank: integer("rank").notNull(),
+		point: text("point").notNull(),
+		/** The document's own words that back it up. */
+		quote: text("quote").notNull(),
+	},
+	(table) => [index("library_points_document_id_idx").on(table.documentId)],
 ).enableRLS();
 
 export const outreachTargets = pgTable(

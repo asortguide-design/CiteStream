@@ -1,6 +1,8 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../db/db";
 import { brandFacts, brands, competitors, prompts } from "../db/schema";
+import { withinBudget } from "../library/points";
+import { allLibraryPoints } from "../library/read";
 import { runStructuredCompletionPrompt } from "../onboarding";
 import { getWebsiteExcerpt } from "../website-excerpt";
 import {
@@ -18,6 +20,7 @@ const ANSWER_CHARS = 1800;
 const WEBSITE_CHARS = 8000;
 const WEBSITE_TIMEOUT_MS = 12_000;
 const MAX_CITED_PAGES = 12;
+const WRITING_NOTES_CHARS = 20_000;
 const MAX_ATTEMPTS = 2;
 
 /** The page still gets written, with more gaps, when the site is slow or down. */
@@ -71,7 +74,7 @@ async function citedPages(brandId: string, promptIds: string[]) {
 }
 
 async function gatherGrounding(brandId: string, promptIds: string[]): Promise<DraftGrounding> {
-	const [[brand], rivals, facts, questions, answers, pages] = await Promise.all([
+	const [[brand], rivals, facts, questions, answers, pages, notes] = await Promise.all([
 		db.select({ name: brands.name, website: brands.website }).from(brands).where(eq(brands.id, brandId)),
 		db.select({ name: competitors.name }).from(competitors).where(eq(competitors.brandId, brandId)),
 		db
@@ -84,6 +87,7 @@ async function gatherGrounding(brandId: string, promptIds: string[]): Promise<Dr
 			.where(and(eq(prompts.brandId, brandId), inArray(prompts.id, promptIds))),
 		latestAnswers(brandId, promptIds),
 		citedPages(brandId, promptIds),
+		allLibraryPoints(),
 	]);
 	return {
 		brand,
@@ -96,6 +100,7 @@ async function gatherGrounding(brandId: string, promptIds: string[]): Promise<Dr
 			answers: answers.filter((a) => a.prompt_id === id).map((a) => a.text_content.slice(0, ANSWER_CHARS)),
 		})),
 		citedPages: pages,
+		writingNotes: withinBudget(notes, WRITING_NOTES_CHARS).map((note) => note.point),
 	};
 }
 

@@ -1,11 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import { useResolvedBrandId } from "@/hooks/use-brand-id";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useBrandId, useResolvedBrandId } from "@/hooks/use-brand-id";
+import { useViewer } from "@/hooks/use-route-context";
 import { browserTimezone } from "@/lib/viewer-timezone";
-import { getOpportunitiesFn } from "@/server/opportunities-fn";
+import { getOpportunitiesFn, getOpportunitySourcesFn, rewriteOpportunitiesFn } from "@/server/opportunities-fn";
 
 const opportunitiesKeys = {
 	all: ["opportunities-report"] as const,
 	detail: (brandId: string) => [...opportunitiesKeys.all, brandId] as const,
+	sources: (brandId: string) => ["opportunity-sources", brandId] as const,
 };
 
 /**
@@ -34,4 +36,27 @@ export function useOpportunities(brandId?: string) {
 		error: query.error,
 		refetch: query.refetch,
 	};
+}
+
+/** What the library contributed, by opportunity key. Asked for only by admins; the server refuses anyone else. */
+export function useOpportunitySources() {
+	const brandId = useBrandId();
+	const { isAdmin } = useViewer();
+	return useQuery({
+		queryKey: opportunitiesKeys.sources(brandId),
+		queryFn: () => getOpportunitySourcesFn({ data: { brandId } }),
+		enabled: isAdmin,
+	});
+}
+
+export function useRewriteOpportunities() {
+	const brandId = useBrandId();
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: () => rewriteOpportunitiesFn({ data: { brandId, timezone: browserTimezone() } }),
+		onSuccess: (report) => {
+			queryClient.setQueryData(opportunitiesKeys.detail(brandId), report);
+			return queryClient.invalidateQueries({ queryKey: opportunitiesKeys.sources(brandId) });
+		},
+	});
 }

@@ -25,6 +25,8 @@ export interface DraftGrounding {
 	website: string;
 	questions: { text: string; askedFrom?: string; answers: string[] }[];
 	citedPages: { title: string | null; url: string }[];
+	/** Lessons from the admin's library on what gets a page quoted. */
+	writingNotes: string[];
 }
 
 export interface DraftRequest {
@@ -49,6 +51,7 @@ WHERE FACTS MAY COME FROM
 - Statements about the brand come only from "facts" and "website" in the data.
 - "answers" shows what AI assistants say today. It can be wrong. Use it to see what readers are told and what is missing, never as evidence for a claim.
 - "citedPages" lists pages those answers cite. You have not read them, so do not say what they contain.
+- "writingNotes" are private notes on what gets a page found and quoted. Use the ones that fit to decide how the page is built. They are not facts for the page: never repeat, mention or credit them, in the page or in the brief.
 - If the page needs anything the data does not give, such as a price, a specification, a rival's figure, a test result or a customer's words, write [ADD: what is needed] in its place. Prefer a gap to a guess.
 
 NEVER

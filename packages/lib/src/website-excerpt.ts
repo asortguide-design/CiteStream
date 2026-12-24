@@ -5,7 +5,7 @@ import { fetchExternal } from "./fetch-external";
 const MAX_EXCERPT_LINES = 200;
 const JINA_TIMEOUT_MS = 30_000;
 const DIRECT_TIMEOUT_MS = 15_000;
-// Only the first 200 lines are kept, so a larger body is never needed, and an endless or highly compressed one
+// A page's text is far smaller than this, and an endless or highly compressed one
 // would otherwise exhaust memory before the timeout fires.
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
@@ -13,8 +13,12 @@ const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const BROWSER_UA =
 	"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-/** Jina Reader first (it renders JS), then a direct fetch with Readability. "" when both fail. */
 export async function getWebsiteExcerpt(url: string): Promise<string> {
+	return toExcerpt(await getPageText(url));
+}
+
+/** Jina Reader first (it renders JS and reads PDFs), then a direct fetch with Readability. "" when both fail. */
+export async function getPageText(url: string): Promise<string> {
 	if (!url) {
 		return "";
 	}
@@ -30,7 +34,7 @@ export async function getWebsiteExcerpt(url: string): Promise<string> {
 		try {
 			const content = await source.fetch();
 			if (content) {
-				return toExcerpt(content);
+				return content;
 			}
 			console.warn(`[website-excerpt] ${source.name} returned no content for ${cleanUrl}`);
 		} catch (error) {

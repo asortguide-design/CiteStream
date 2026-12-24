@@ -8,10 +8,12 @@ import { CATEGORY_LABELS } from "@/components/act/labels";
 import { AddToBoard } from "@/components/add-to-board";
 import { BrandPromptLink } from "@/components/brand-prompt-link";
 import { Pill, Section } from "@/components/kit";
+import { useOpportunitySources } from "@/hooks/use-opportunities";
 import { useBrandParams } from "@/hooks/use-route-params";
 import { draftSearchFor } from "@/lib/content-formats";
 import { opportunityKey } from "@/lib/opportunity-key";
 import { m } from "@/paraglide/messages";
+import type { OpportunitySource } from "@/server/library-core";
 import type { CitedPage, OpportunitiesReport as OpportunitiesReportData, ReportPrompt } from "@/server/opportunities";
 
 type Opportunity = OpportunitiesReportData["opportunities"][number];
@@ -56,7 +58,25 @@ function PageItem({ page }: { page: CitedPage }) {
 	);
 }
 
-function OpportunityRow({ opportunity: o }: { opportunity: Opportunity }) {
+function LibrarySources({ sources }: { sources: OpportunitySource[] }) {
+	return (
+		<div className="min-w-0 sm:col-span-3">
+			<h4 className="text-xs font-medium text-muted-foreground">
+				{m.from_your_library()} · {m.only_admins_see_this()}
+			</h4>
+			<ul className="mt-1 space-y-2 text-sm">
+				{sources.map((source) => (
+					<li key={source.id} className="max-w-[80ch] text-pretty">
+						{source.point}
+						<span className="block text-xs break-words text-muted-foreground">{source.document}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+function OpportunityRow({ opportunity: o, sources }: { opportunity: Opportunity; sources: OpportunitySource[] }) {
 	const params = useBrandParams();
 	const [open, setOpen] = useState(false);
 	const evidenceId = useId();
@@ -116,6 +136,7 @@ function OpportunityRow({ opportunity: o }: { opportunity: Opportunity }) {
 						<PageItem key={page.url} page={page} />
 					))}
 				</EvidenceList>
+				{sources.length > 0 && <LibrarySources sources={sources} />}
 			</div>
 		</li>
 	);
@@ -141,6 +162,7 @@ export function OpportunitiesReport({ report }: { report: OpportunitiesReportDat
 	const wanted = useSearch({ strict: false, select: (s) => (s as { category?: string }).category });
 	const present = CATEGORIES.filter((category) => report.opportunities.some((o) => o.category === category));
 	const category = CATEGORIES.find((known) => known === wanted);
+	const { data: sources } = useOpportunitySources();
 	const shown = report.opportunities.filter((o) => !category || o.category === category);
 
 	return (
@@ -173,13 +195,17 @@ export function OpportunitiesReport({ report }: { report: OpportunitiesReportDat
 				) : (
 					<ul className="divide-y border-t">
 						{shown.map((opportunity) => (
-							<OpportunityRow key={opportunity.title} opportunity={opportunity} />
+							<OpportunityRow
+								key={opportunity.title}
+								opportunity={opportunity}
+								sources={sources?.[opportunityKey(opportunity)] ?? []}
+							/>
 						))}
 					</ul>
 				)}
 			</Section>
 			<Notes title={m.reality_check()} items={report.risks} />
-			<p className="text-xs text-muted-foreground">{m.suggestions_need_judgment()}</p>
+			<p className="text-xs text-muted-foreground">{m.ai_can_make_mistakes()}</p>
 		</div>
 	);
 }

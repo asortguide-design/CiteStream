@@ -27,14 +27,8 @@ import {
 import { count, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { Client } from "pg";
 import { z } from "zod";
-import { isAdmin, requireAuthSession } from "@/lib/auth/helpers";
+import { requireAdmin } from "@/lib/auth/helpers";
 import { sendImmediatePromptJob } from "@/lib/job-scheduler";
-
-async function requireAdmin() {
-	const session = await requireAuthSession();
-	if (!isAdmin(session)) throw new Error("Unauthorized: Admin access required");
-	return session;
-}
 
 async function organizationSlugs(organizationIds: string[]): Promise<Map<string, string>> {
 	if (organizationIds.length === 0) return new Map();

@@ -8,6 +8,7 @@ const grounding: DraftGrounding = {
 	website: "Rated for 95% efficiency. https://acme.example/about",
 	questions: [{ text: "best kettle", answers: ["Globex wins 80% of tests."] }],
 	citedPages: [{ title: "Kettles, ranked", url: "https://review.example/kettles" }],
+	writingNotes: [],
 };
 
 const generated = (body: string, sources: GeneratedDraft["brief"]["sources"] = []): GeneratedDraft => ({

@@ -17,3 +17,5 @@ export function setMockOpportunities(data: OpportunitiesResponse) {
 }
 
 export const getOpportunitiesFn = async (..._args: unknown[]) => _report;
+export const rewriteOpportunitiesFn = getOpportunitiesFn;
+export const getOpportunitySourcesFn = async (..._args: unknown[]) => ({});

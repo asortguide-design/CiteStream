@@ -211,6 +211,7 @@ function LoadedBoard({ board }: { board: Board }) {
 							{...handlers}
 						/>
 					)}
+					<p className="text-xs text-muted-foreground">{m.ai_can_make_mistakes()}</p>
 				</>
 			)}
 			{(open || search.action === "new") && (

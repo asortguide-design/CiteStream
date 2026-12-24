@@ -140,7 +140,7 @@
 	"couldnt_write_opportunities_detail": "The AI that writes this list didn't give a usable answer. Your data is fine. Try again in a minute.",
 	"no_opportunities_in_category": "No opportunities in this category this week.",
 	"checked_on_date": "Worked out {date}. Refreshed weekly.",
-	"suggestions_need_judgment": "Written by AI from your tracked answers. Use your own judgment before acting on it.",
+	"ai_can_make_mistakes": "AI can make mistakes.",
 	"untitled_draft": "Untitled Draft",
 	"couldnt_write_draft": "The AI didn't finish this draft. Everything you entered is still here, so you can try again or start blank.",
 	"pick_a_question_first": "Pick at least one question for the draft to answer.",
@@ -503,5 +503,64 @@
 	],
 	"wp_connect_to_send": "Connect your site once, then send pages with one click.",
 	"download_html": "Download Web Page (.html)",
-	"wp_checking": "Checking Your Site"
+	"wp_checking": "Checking Your Site",
+	"library": "Library",
+	"library_subtitle": "Research that shapes the opportunities and drafts of every brand. Only admins can see this page or what a suggestion rests on.",
+	"library_is_full": "The library holds up to {max} documents. Remove one to add another.",
+	"link_already_in_library": "That link is already in the library.",
+	"document_already_in_library": "That document is already in the library as \"{title}\".",
+	"add_research": "Add Research",
+	"add_files": "Add Files",
+	"file_types_accepted": "PDF, Word (.docx), .txt or .md. Up to about 300 pages each.",
+	"links_one_per_line": "Links, One per Line",
+	"links_help": "Google Patents, research papers and articles that open without a login.",
+	"add_links": "Add Links",
+	"added_count_documents": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} document added. Reading starts within a minute.",
+				"countPlural=other": "{count} documents added. Reading starts within a minute."
+			}
+		}
+	],
+	"file_kind_not_read": "{name}: only PDF, .docx, .txt and .md files can be read.",
+	"file_has_no_text": "{name}: no text found. It may be a scan or a photo.",
+	"file_too_long": "{name}: too long. Split it into smaller files.",
+	"file_wouldnt_open": "{name}: couldn't be opened.",
+	"not_a_link": "{link}: not a full link. It should start with https.",
+	"couldnt_add_item": "{name}: {reason}",
+	"couldnt_be_added": "couldn't be added",
+	"documents": "Documents",
+	"count_lessons": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} lesson",
+				"countPlural=other": "{count} lessons"
+			}
+		}
+	],
+	"nothing_useful_found": "Nothing useful found",
+	"waiting_to_be_read": "Waiting",
+	"being_read": "Reading",
+	"couldnt_be_read": "Couldn't Be Read",
+	"failure_unreachable": "The page didn't open. Download it and add the file instead.",
+	"failure_empty": "There was almost no text to read.",
+	"failure_model": "The AI didn't finish. Try again in a minute.",
+	"failure_stopped": "Reading stopped halfway. Try again.",
+	"library_empty": "Your library is empty",
+	"library_empty_detail": "Add research above. Each document is read once, and its lessons are used the next time a brand's opportunities or a draft is written.",
+	"show_lessons_from": "Show lessons from {title}",
+	"remove_document_title": "Remove This Document?",
+	"remove_document_detail": "\"{title}\" and its lessons are deleted. Suggestions already written stay as they are.",
+	"remove_document_named": "Remove {title}",
+	"remove_document": "Remove Document",
+	"remove_lesson": "Remove Lesson",
+	"couldnt_remove": "Couldn't remove this.",
+	"from_your_library": "From Your Library",
+	"only_admins_see_this": "Only admins see this.",
+	"couldnt_update_report": "The AI didn't give a usable answer, so the last report is still shown."
 }
