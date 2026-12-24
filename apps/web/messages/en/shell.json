@@ -22,5 +22,13 @@
 	"knowledge_base": "Knowledge Base",
 	"sections": "Sections",
 	"couldnt_load_this": "This didn't load",
-	"couldnt_load_this_detail": "The rest of the app still works. Try again, and if it keeps happening, check that the latest database migration has been applied."
+	"couldnt_load_this_detail": "The rest of the app still works. Try again, and if it keeps happening, check that the latest database migration has been applied.",
+	"asked_on_chatgpt": "Asked on ChatGPT",
+	"asked_on_gemini": "Asked on Gemini",
+	"asked_on_perplexity": "Asked on Perplexity",
+	"rival_slips": "Rival slips",
+	"source_cited": "Source cited",
+	"draft_ready": "Draft ready",
+	"your_page_cited": "Your page cited",
+	"you_are_named": "You're named"
 }

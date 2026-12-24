@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { AnswerLines } from "@/components/answer-lines";
 import FullPageCard from "@/components/full-page-card";
 import { OrganizationDirectory } from "@/components/organization-directory";
 import { invalidateOrganizations, organizationsQuery } from "@/lib/organizations/queries";
@@ -10,7 +11,7 @@ import { syncOrganizationMembershipsFn } from "@/server/organizations";
 
 function OrganizationPickerSkeleton() {
 	return (
-		<FullPageCard title="" subtitle="">
+		<FullPageCard backdrop={<AnswerLines />} title="" subtitle="">
 			<div className="space-y-3">
 				<Skeleton className="h-10 w-full" />
 				<Skeleton className="h-10 w-full" />
@@ -42,14 +43,18 @@ function OrganizationPickerPage() {
 
 	if (organizations.length === 0) {
 		return (
-			<FullPageCard title={m.no_organizations()} subtitle={m.your_account_isnt_member()}>
+			<FullPageCard backdrop={<AnswerLines />} title={m.no_organizations()} subtitle={m.your_account_isnt_member()}>
 				<p className="text-sm text-muted-foreground">{m.ask_admin_to_invite()}</p>
 			</FullPageCard>
 		);
 	}
 
 	return (
-		<FullPageCard title={m.organizations_and_brands()} subtitle={m.pick_brand_or_organization()}>
+		<FullPageCard
+			backdrop={<AnswerLines />}
+			title={m.organizations_and_brands()}
+			subtitle={m.pick_brand_or_organization()}
+		>
 			<OrganizationDirectory organizations={organizations} />
 		</FullPageCard>
 	);

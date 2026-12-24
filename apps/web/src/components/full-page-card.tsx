@@ -18,6 +18,8 @@ interface FullPageCardProps {
 	backButtonText?: string;
 	customBackButton?: ReactNode;
 	className?: string;
+	/** Decoration behind the card, filling the page. */
+	backdrop?: ReactNode;
 }
 
 export default function FullPageCard({
@@ -31,6 +33,7 @@ export default function FullPageCard({
 	backButtonText = m.go_back(),
 	customBackButton,
 	className,
+	backdrop,
 }: FullPageCardProps) {
 	const { isAuthenticated } = useAuth();
 	const markHref = logoHref ?? (isAuthenticated ? "/app" : null);
@@ -43,8 +46,9 @@ export default function FullPageCard({
 		));
 
 	return (
-		<div className="flex min-h-svh items-center justify-center bg-muted p-4 sm:p-8">
-			<div className={cn("w-full max-w-md", className)}>
+		<div className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-muted p-4 sm:p-8">
+			{backdrop}
+			<div className={cn("relative w-full max-w-md", className)}>
 				<div className="flex min-h-8 items-center justify-between gap-3">
 					{markHref ? (
 						<Link to={markHref} aria-label={m.go_to_your_organizations()}>

@@ -208,3 +208,22 @@
 		color-adjust: exact !important;
 	}
 }
+
+@keyframes along-line {
+	from {
+		offset-distance: 0%;
+	}
+	to {
+		offset-distance: 100%;
+	}
+}
+
+.along-line {
+	offset-rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.along-line {
+		animation: along-line linear infinite;
+	}
+}
